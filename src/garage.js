@@ -9,9 +9,11 @@ export const BRANDS={
 export const TYPES={road:'Road',gravel:'Gravel',mtb:'Mountain'};
 const RED={group:'SRAM RED AXS'},FORCE={group:'SRAM Force AXS'};
 const BASE={
- road:{kg:7.3,cda:.32,circ:2.136,rings:[35,48],cas:'10-33',...RED,crr:{road:.0037,gravel:.0126,cobble:.0083,trail:.0345}},
- gravel:{kg:8.4,cda:.352,circ:2.23,rings:[42],cas:'10-46',group:'SRAM RED XPLR AXS',crr:{road:.0050,gravel:.0083,cobble:.0063,trail:.0265}},
- mtb:{kg:11.4,cda:.425,circ:2.32,rings:[34],cas:'10-52',group:'SRAM XX SL Eagle Transmission',crr:{road:.0058,gravel:.0074,cobble:.006,trail:.0208}}};
+ road:{kg:7.3,cda:.32,circ:2.13,tire:'700 x 28 mm',rings:[35,48],cas:'10-33',...RED,crr:{road:.0036,gravel:.0118,cobble:.0080,trail:.0345}},
+ gravel:{kg:8.4,cda:.352,circ:2.205,tire:'700 x 40 mm',rings:[42],cas:'10-46',group:'SRAM RED XPLR AXS',crr:{road:.0045,gravel:.0076,cobble:.0060,trail:.0265}},
+ mtb:{kg:11.4,cda:.425,circ:2.337,tire:'29 x 2.4 in',rings:[34],cas:'10-52',group:'SRAM XX SL Eagle Transmission',crr:{road:.0058,gravel:.0074,cobble:.0059,trail:.0205}}};
+// Everything rolls on 622 mm rims (700c, or 29er). circ is the distance rolled in one turn: 622 mm plus two tires, times pi.
+// crr is the rolling drag of that tire on each kind of surface, at the best pressure for it.
 // kg and a (air drag) are differences from the base. sm = smooth surfaces, ro = rough surfaces: rolling drag times this.
 // sh is the shape, read by bikekit.js. paint: [main, second, lettering]
 export const FRAMES={
@@ -71,4 +73,4 @@ export const full=k=>BRANDS[FRAMES[k].b].name+' '+FRAMES[k].n;
 export const wfull=k=>BRANDS[WHEELS[k].b].name+' '+WHEELS[k].n;
 // one rideable bike from a frame and a pair of wheels, in the form bikes.js works with
 export function build(fk,wk){fk=fixFrame(fk);wk=wheelFor(fk,wk);const f=FRAMES[fk],w=WHEELS[wk],b=BASE[f.t],c=b.crr,sm=f.sm*w.sm,ro=f.ro*w.ro,r=(v,n)=>+v.toFixed(n);
- return{id:fk,wheels:wk,name:full(fk),type:f.t,group:f.group||b.group,rings:f.rings||b.rings,cas:f.cas||b.cas,kg:r(b.kg+f.kg+w.kg,2),cda:r(b.cda+f.a+w.a,4),circ:b.circ,eff:f.eff||1,hub:w.hub,crr:{road:c.road*sm,gravel:c.gravel*ro,cobble:c.cobble*ro,trail:c.trail*ro}};}
+ return{id:fk,wheels:wk,name:full(fk),type:f.t,group:f.group||b.group,rings:f.rings||b.rings,cas:f.cas||b.cas,kg:r(b.kg+f.kg+w.kg,2),cda:r(b.cda+f.a+w.a,4),circ:b.circ,tire:b.tire,eff:f.eff||1,hub:w.hub,crr:{road:c.road*sm,gravel:c.gravel*ro,cobble:c.cobble*ro,trail:c.trail*ro}};}

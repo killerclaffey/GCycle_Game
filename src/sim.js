@@ -1,10 +1,10 @@
 // Ride physics and path following along the road network
 import * as M from './map.js';
 import {clamp,lerp} from './util.js';
-const G=9.8067,RHO=1.2;
+const G=9.8067,RHO=1.2,FMAX=420; // the hardest anyone pushes the wheel along, in newtons. Below it, power is force times speed even at a crawl
 export function step(b,P,grade,dt,o={}){ // b:{v,m,cda,crr}
  const m=b.m,th=Math.atan(grade),dr=1-(o.draft||0);let v=b.v;const n=Math.max(1,Math.ceil(dt/.02)),h=dt/n;
- for(let i=0;i<n;i++){const res=m*G*(Math.sin(th)+(v>.01?b.crr*Math.cos(th):0))+.5*RHO*b.cda*dr*v*v;const drive=P*.976/Math.max(v,1.2);const br=o.brake?m*o.brake:0;const roll=res+br;let a=(drive-roll)/(m+1.2);
+ for(let i=0;i<n;i++){const res=m*G*(Math.sin(th)+(v>.01?b.crr*Math.cos(th):0))+.5*RHO*b.cda*dr*v*v;const drive=Math.min(P*.976/Math.max(v,.08),FMAX);const br=o.brake?m*o.brake:0;const roll=res+br;let a=(drive-roll)/(m+1.2);
   if(v<=.02&&drive<=res&&a<0){v=0;continue;}v=Math.max(0,v+a*h);}
  b.v=Math.min(v,30);return b.v;}
 export function steady(P,grade,m,cda,crr=.004){let lo=0,hi=35;for(let i=0;i<40;i++){const v=(lo+hi)/2,f=(m*G*(Math.sin(Math.atan(grade))+crr)+.5*RHO*cda*v*v)*v;f>P*.976?hi=v:lo=v;}return lo;}

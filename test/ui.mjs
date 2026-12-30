@@ -8,5 +8,5 @@ await p.evaluate(()=>{document.querySelector('[data-t=cafe]').click();document.q
 await p.evaluate(()=>{document.querySelector('[data-do=demo]').click();});const run=s=>p.evaluate(s=>{for(let i=0;i<s*10;i++)RS.tickOnly(.1);},s);await run(40);await shot('free');
 await p.keyboard.press('w');await run(1);await p.keyboard.press('g');await p.keyboard.press('g');await run(30);await shot('panels');
 await p.keyboard.press('b');await shot('bail');await p.evaluate(()=>document.querySelector('.way').click());await run(5);await shot('bailed');
-await p.evaluate(()=>{RS.ride.t=0;RS.endRide();RS.S.ctl='real';RS.pickAt('front-street-crit',['h6',1],100);RS.setDemo(true);RS.startRide();});
+await p.evaluate(()=>{RS.ride.t=0;RS.endRide();RS.pickAt('front-street-crit',['h6',1],100);RS.setDemo(true);RS.startRide();});
 console.log(errs,'page errors');await b.close();

@@ -209,3 +209,12 @@ body.pad #menu :focus,body.pad .modal :focus,body.pad #ctl :focus{outline:4px so
 #gear .tgt p{grid-column:1/-1;margin:9px 0 0;font:700 21px/1 var(--dis);white-space:nowrap;color:#e3edf2;font-variant-numeric:tabular-nums}#gear .tgt p b{font:700 17px/1 var(--ui)!important;display:inline-block;margin-right:3px}#gear .tgt p.up{color:#ffb35c}#gear .tgt p.dn{color:#7cd3e0}#gear .tgt p.ok{color:#a9d766}
 @media(max-width:1330px){#gear .tgt p{font-size:19px}}@media(max-width:1180px){#gear .tgt p{font-size:17px}}
 #turn .cd u{white-space:nowrap}
+
+/* the kept turn: a small reminder with the countdown and a pulsing arrow */
+#tuck{position:absolute;left:50%;bottom:22px;display:flex;align-items:center;gap:10px;background:var(--gl);color:#fff;border-radius:13px;padding:9px 15px;font:600 17px/1 var(--dis);white-space:nowrap;pointer-events:none;opacity:0;visibility:hidden;transform:translate(-50%,70px);transition:transform .35s cubic-bezier(.3,.9,.3,1),opacity .25s,bottom .3s,visibility 0s .35s}
+#tuck.on{opacity:1;visibility:visible;pointer-events:auto;transform:translate(-50%,0);transition:transform .35s cubic-bezier(.3,.9,.3,1),opacity .25s,bottom .3s,visibility 0s}#tuck.hi{bottom:112px}
+#tuck b{font-weight:700;max-width:230px;overflow:hidden;text-overflow:ellipsis}#tuck i{display:flex}#tuck i svg{width:20px;height:20px}#tuck .up{width:22px;height:22px;color:#ffc94d;animation:upp 1.3s ease-in-out infinite}
+#tuck s{width:74px;height:6px;border-radius:4px;background:var(--ln);overflow:hidden}#tuck q{quotes:none;display:block;height:100%;width:calc(var(--f)*100%);background:#7cd3e0;border-radius:4px;transition:width .16s linear}#tuck q::before,#tuck q::after{content:''}#tuck.soon q{background:#ff6f59}#tuck u{text-decoration:none;min-width:30px;text-align:right;font-variant-numeric:tabular-nums}
+@keyframes upp{0%,100%{transform:translateY(2px);opacity:.65}50%{transform:translateY(-3px);opacity:1}}@media(prefers-reduced-motion:reduce){#tuck,#tuck .up{animation:none;transition:none}}
+#turn .cd em{display:flex;gap:12px;align-items:baseline}#turn .cd em small{display:inline;margin:0;font-size:15px;opacity:.8}
+#tlog{margin:6px 0 10px;padding:10px 12px;border-radius:10px;background:#12303f;color:#d8eef6;font:500 13px/1.45 ui-monospace,Menlo,monospace;white-space:pre;overflow:auto;max-height:190px}

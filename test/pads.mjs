@@ -13,4 +13,7 @@ const P=new Pads(),log=[],p={held:{},sec:s};P.fn=(a,b)=>log.push(a+b);await P.da
  for(const b of[0,1,2,3,4,5,6,7,8,12,11,15]){await P.data(d,M(b));await P.data(d,M(b));await P.data(d,M());}
  assert.deepEqual(L,['left left','left up','left rt','left down','right rt','right down','right up','right left','left shift','right shift','left power','right power']);assert.deepEqual(d.side,'left and right');
  L.length=0;await P.data(d,new Uint8Array([0x23,8,...vi(0xffffffff),0x1a,5,8,1,0x10,...vi(120)]));assert.deepEqual(L,['right paddle']);
- const c={d:{name:'Zwift Click'},held:{}};L.length=0;await P.data(c,M(7));await P.data(c,M());await P.data(c,M(12));assert.deepEqual(L,['right minus','right shift']);console.log('new firmware ok');}
+ P.lastGo={};const c={d:{name:'Zwift Click'},held:{}};L.length=0;await P.data(c,M(7));await P.data(c,M());await P.data(c,M(12));assert.deepEqual(L,['right minus','right shift']);
+ // both halves connected and both telling: one press. And a report from the other half in between is not a second press.
+ L.length=0;const l={d:{name:'Zwift Play'},held:{}},r={d:{name:'Zwift Play'},held:{}};await P.data(l,M(2));await P.data(r,M(2));await P.data(l,M());await P.data(r,M());assert.deepEqual(L,['left rt']);L.length=0;for(let i=0;i<4;i++){await P.data(l,M(1));await P.data(l,M());}assert.deepEqual(L,['left up']);
+ await new Promise(q=>setTimeout(q,120));L.length=0;await P.data(l,M(1));await P.data(l,M());await new Promise(q=>setTimeout(q,120));await P.data(l,M(1));assert.deepEqual(L,['left up','left up'],'two real presses count twice');console.log('new firmware ok');}
