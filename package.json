@@ -1,0 +1,18 @@
+{
+  "name": "cycletropolis",
+  "version": "0.3.0",
+  "description": "An original 3D indoor-trainer riding game that runs in one HTML file",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node test/pads.mjs && node test/bikes.mjs && node test/shift.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/bricolage-grotesque": "^6.0.2",
+    "@fontsource-variable/figtree": "^6.0.0",
+    "esbuild": "^0.28.2",
+    "playwright-core": "^1.66.1",
+    "three": "^0.188.0"
+  }
+}

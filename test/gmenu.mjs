@@ -1,0 +1,6 @@
+// the bike and wheel menus, and riding the picks. node test/gmenu.mjs
+import {chromium} from 'playwright-core';const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});const p=await b.newPage({viewport:{width:1280,height:800}});p.on('pageerror',e=>{console.log(e.stack.slice(0,600));process.exitCode=1;});await p.goto(`file://${process.cwd()}/dist/Cycletropolis.html?q=medium`);await p.waitForFunction('window.RS',null,{timeout:50000});await p.evaluate(()=>RS.hold(true));
+const shot=async n=>{await p.evaluate(()=>{for(let i=0;i<6;i++)RS.tickOnly(.1);RS.frame(performance.now());});await p.screenshot({path:`shots/${n}.png`,timeout:60000});};
+await p.click('[data-t=bike]');await p.click('[data-b=mcdone]');await shot('gm1');await p.click('[data-v=mtb]');await p.click('[data-b=bigfoot]');await p.click('[data-pt="1"]');await shot('gm2');await p.click('[data-v=wheels]');await p.click('[data-wh=speakto]');await shot('gm3');
+console.log(await p.evaluate(()=>JSON.stringify([RS.S.bike,RS.S.wh,RS.S.pt])));
+await p.evaluate(()=>{RS.pick('canopy-tour','day');RS.setDemo(true);RS.startRide();RS.setCam(1);for(let i=0;i<60;i++)RS.tickOnly(.1);document.querySelector('#ban').style.display='none';});await shot('gm4');await b.close();

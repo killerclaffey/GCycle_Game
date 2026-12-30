@@ -1,0 +1,34 @@
+# Cycletropolis
+
+A 3D riding game for smart trainers. It runs in one HTML file in Google Chrome or Microsoft Edge, with nothing to install.
+
+**Play:** download [`play/Cycletropolis.html`](play/Cycletropolis.html) and open it in Chrome. Connect a trainer over Bluetooth, or ride with the keyboard.
+
+## What works
+
+- Bluetooth smart trainers (FTMS), built around the Wahoo KICKR CORE: hills, ERG power and ERG heart rate
+- Virtual gears, 1x or 2x, with a choice of chainrings and cassette
+- Zwift Play, Zwift Click, PlayStation and Xbox controllers
+- One river city, eight towns, 83 routes, free roam, climbs and sprints with personal records
+- Bikes and wheels that ride differently, and .fit files you can save after a ride
+
+## Build
+
+    npm install
+    npm run build      # writes dist/Cycletropolis.html
+    npm test           # controllers, gears, shift strength
+
+The browser checks in `test/` (`ride1.mjs`, `ble.mjs`, `opts.mjs` and others) drive the built file with a simulated trainer. They need Chrome at `/usr/bin/google-chrome`. Run them from this folder after a build.
+
+## Where things are
+
+- `src/main.js`, `src/ui.css`: game loop, menus, ride screen
+- `src/trainer.js`, `src/pads.js`: Bluetooth trainer, heart rate and controllers
+- `src/bikes.js`, `src/sim.js`: gears, shift feel, ride physics
+- `src/garage.js`, `src/bikekit.js`, `src/logos.js`: bikes, wheels and their logos
+- `src/rider.js`, `src/social.js`: riders
+- `src/map.js`, `src/routes.js`, `src/segs.js`: roads, routes, climbs and sprints
+- `src/world.js`, `src/kit.js`, `src/env.js`, `src/city.js`: land, models, sky, water, towns
+- `tools/`: road network, route and map-drawing scripts
+
+All models, textures, maps, sound and music are made by the code. The brands and places are made up, and the bike brands are jokes. The game is not connected to Zwift, Wahoo, SRAM or any bike maker.

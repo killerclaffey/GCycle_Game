@@ -1,0 +1,16 @@
+import assert from 'node:assert';import {createECDH,hkdfSync,createCipheriv} from 'node:crypto';import {readPad,makeKeys,deriveKeys,openPacket,Pads} from '../src/pads.js';
+const vi=n=>{const o=[];do{o.push((n&127)|(n>127?128:0));n=Math.floor(n/128);}while(n);return o;};
+const msg=o=>[7,...Array.from({length:8},(_,i)=>[(i+1)<<3,...vi(o[i+1]??(i===7?0:1))]).flat()];
+let r=readPad(msg({1:0,6:0}).slice(1));assert(r.right&&r.shift&&!r.up);r=readPad(msg({1:1,2:0,8:199}).slice(1));assert(!r.right&&r.up&&r.tilt===-100);
+// a pretend controller on the old firmware: same key exchange, real AES-CCM from node
+const own=await makeKeys(),dev=createECDH('prime256v1');dev.generateKeys();const dp=dev.getPublicKey().subarray(1),sec=dev.computeSecret(Buffer.concat([Buffer.from([4]),own.pub])),K=Buffer.from(hkdfSync('sha256',sec,Buffer.concat([dp,own.pub]),Buffer.alloc(0),36));
+const s=await deriveKeys(own,new Uint8Array(dp));const cnt=Buffer.alloc(4);cnt.writeUInt32LE(77);const pt=Buffer.from(msg({1:0,6:0})),c=createCipheriv('aes-256-ccm',K.subarray(0,32),Buffer.concat([K.subarray(32),cnt]),{authTagLength:4});const ct=Buffer.concat([c.update(pt),c.final()]);const pkt=new Uint8Array(Buffer.concat([cnt,ct,c.getAuthTag()]));
+assert.deepEqual([...await openPacket(s,pkt)],[...pt]);
+const P=new Pads(),log=[],p={held:{},sec:s};P.fn=(a,b)=>log.push(a+b);await P.data(p,pkt);await P.data(p,pkt);await P.data({held:{}},new Uint8Array(msg({1:1,6:0})));assert.deepEqual(log,['rightshift','leftshift']);console.log('ok',log);
+
+// newer firmware: one mask where a cleared bit is a press, plus paddles
+{const P=new Pads(),L=[],d={d:{name:'Zwift Play'},held:{}};P.fn=(a,b)=>L.push(a+' '+b);const M=(...bits)=>new Uint8Array([0x23,8,...vi(bits.reduce((v,b)=>v-2**b,0xffffffff)),0x1a,4,8,0,0x10,0]);
+ for(const b of[0,1,2,3,4,5,6,7,8,12,11,15]){await P.data(d,M(b));await P.data(d,M(b));await P.data(d,M());}
+ assert.deepEqual(L,['left left','left up','left rt','left down','right rt','right down','right up','right left','left shift','right shift','left power','right power']);assert.deepEqual(d.side,'left and right');
+ L.length=0;await P.data(d,new Uint8Array([0x23,8,...vi(0xffffffff),0x1a,5,8,1,0x10,...vi(120)]));assert.deepEqual(L,['right paddle']);
+ const c={d:{name:'Zwift Click'},held:{}};L.length=0;await P.data(c,M(7));await P.data(c,M());await P.data(c,M(12));assert.deepEqual(L,['right minus','right shift']);console.log('new firmware ok');}
