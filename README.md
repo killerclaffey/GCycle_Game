@@ -35,4 +35,4 @@ The browser checks in `test/` (`ride1.mjs`, `ble.mjs`, `opts.mjs` and others) dr
 - `src/world.js`, `src/kit.js`, `src/env.js`, `src/city.js`: land, models, sky, water, towns
 - `tools/`: road network, route and map-drawing scripts
 
-All models, textures, maps, sound and music are made by the code. The brands and places are made up, and the bike brands are jokes. The game is not connected to Zwift, Wahoo, SRAM or any bike maker.
+All models, textures and maps are made by the code. The menu theme and game sounds are made by the scripts in `tools/sound/`. The brands and places are made up, and the bike brands are jokes. The game is not connected to Zwift, Wahoo, SRAM or any bike maker.

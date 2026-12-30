@@ -1,6 +1,6 @@
 import {build} from 'esbuild';import fs from 'node:fs';
 const f=n=>fs.readFileSync(`node_modules/@fontsource-variable/${n}`).toString('base64');
-const r=await build({entryPoints:['src/main.js'],bundle:true,minify:true,format:'iife',write:false,target:'chrome110',legalComments:'none',loader:{'.svg':'text'}});
+const r=await build({entryPoints:['src/main.js'],bundle:true,minify:true,format:'iife',write:false,target:'chrome110',legalComments:'none',loader:{'.svg':'text','.ogg':'binary'}});
 const face=(name,pkg,w)=>`@font-face{font-family:"${name}";font-weight:${w};src:url(data:font/woff2;base64,${fs.readFileSync(`node_modules/@fontsource/${pkg}/files/${pkg}-latin-${w}-normal.woff2`).toString('base64')}) format("woff2")}`;
 const css=`@font-face{font-family:"Bricolage Grotesque Variable";font-weight:200 800;src:url(data:font/woff2;base64,${f('bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2')}) format("woff2")}`+[500,600,700].map(w=>face('Barlow','barlow',w)).join('')+[600,700].map(w=>face('Barlow Condensed','barlow-condensed',w)).join('')+fs.readFileSync('src/ui.css','utf8');
 const js=r.outputFiles[0].text.replace(/<\/script/gi,'<\\/script');

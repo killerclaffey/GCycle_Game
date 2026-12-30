@@ -1,43 +1,37 @@
-// Everything you hear is synthesised live. The tune is generated from an original chord loop.
+import z_pr from'../assets/sound/pr.ogg';
+import z_segment_start from'../assets/sound/segment-start.ogg';
+import z_segment_finish from'../assets/sound/segment-finish.ogg';
+import z_level_up from'../assets/sound/level-up.ogg';
+import z_spare_change from'../assets/sound/spare-change.ogg';
+import z_power_up from'../assets/sound/power-up.ogg';
+import z_turn_ahead from'../assets/sound/turn-ahead.ogg';
+import z_turn_picked from'../assets/sound/turn-picked.ogg';
+import z_gear_shift from'../assets/sound/gear-shift.ogg';
+import z_secret_found from'../assets/sound/secret-found.ogg';
+import theme from'../assets/sound/theme.ogg';
+// The menu theme and the game sounds are rendered by tools/sound/*.py. Road, bike and weather sounds are made live.
+const SFX={'pr':z_pr,'segment-start':z_segment_start,'segment-finish':z_segment_finish,'level-up':z_level_up,'spare-change':z_spare_change,'power-up':z_power_up,'turn-ahead':z_turn_ahead,'turn-picked':z_turn_picked,'gear-shift':z_gear_shift,'secret-found':z_secret_found},LOOP={theme:[theme,.12,51.42857]};
 export class Audio{constructor(){this.vol={music:.5,fx:.7};}
  start(){if(this.c){this.c.resume();return;}const c=this.c=new(window.AudioContext||window.webkitAudioContext)();this.m=c.createDynamicsCompressor();this.m.connect(c.destination);this.mus=c.createGain();this.fx=c.createGain();this.mus.connect(this.m);this.fx.connect(this.m);this.setVol();
   const b=this.nb=c.createBuffer(1,c.sampleRate*3,c.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<d.length;i++){l=l*.6+(Math.random()*2-1)*.4;d[i]=l;}
   const loop=(type,f,q)=>{const s=c.createBufferSource();s.buffer=b;s.loop=true;const bi=c.createBiquadFilter();bi.type=type;bi.frequency.value=f;bi.Q.value=q;const g=c.createGain();g.gain.value=0;s.connect(bi).connect(g).connect(this.fx);s.start(0,Math.random()*2);return{g,f:bi};};
   this.wind=loop('bandpass',420,.5);this.tyre=loop('bandpass',950,.7);this.surf=loop('lowpass',520,.3);this.rain=loop('highpass',3800,.3);this.grit=loop('bandpass',2600,.8);
-  const dl=c.createDelay(1);dl.delayTime.value=.34;const fb=c.createGain();fb.gain.value=.32;const wet=c.createGain();wet.gain.value=.3;dl.connect(fb).connect(dl);dl.connect(wet).connect(this.mus);this.dl=dl;this.next=c.currentTime+.2;this.st=0;this.ph=0;this.bird=0;}
+  const dl=c.createDelay(1);dl.delayTime.value=.34;const fb=c.createGain();fb.gain.value=.32;const wet=c.createGain();wet.gain.value=.3;dl.connect(fb).connect(dl);dl.connect(wet).connect(this.mus);this.dl=dl;this.buf={};const dec=(k,u)=>c.decodeAudioData(u.buffer.slice(u.byteOffset,u.byteOffset+u.byteLength)).then(b=>{this.buf[k]=b;}).catch(()=>{});for(const k in SFX)dec(k,SFX[k]);for(const k in LOOP)dec(k,LOOP[k][0]);this.next=c.currentTime+.2;this.st=0;this.ph=0;this.bird=0;}
  setVol(){if(this.c){this.mg=null;if(!this.riding)this.mus.gain.value=this.vol.music*1.15;this.fx.gain.value=this.vol.fx*.8;}}
  tone(f,t,d,g,type='triangle',out,a=.01){const c=this.c,o=c.createOscillator(),e=c.createGain();o.type=type;o.frequency.value=f;e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(g,t+a);e.gain.exponentialRampToValueAtTime(.0004,t+d);o.connect(e);e.connect(out||this.mus);if(!out)e.connect(this.dl);o.start(t);o.stop(t+d+.05);return o;}
  hit(t,f,g,d){const c=this.c,s=c.createBufferSource();s.buffer=this.nb;const b=c.createBiquadFilter();b.type='highpass';b.frequency.value=f;const e=c.createGain();e.gain.setValueAtTime(g,t);e.gain.exponentialRampToValueAtTime(.0004,t+d);s.connect(b).connect(e).connect(this.mus);s.start(t,Math.random()*2,d+.05);}
- // ---- the menu theme: B minor to D major, 126 to the minute, with a hook you can hum. Rides have no music, so you can play your own.
- saw(f,t,d,g,cut,o={}){const c=this.c,e=c.createGain(),lp=c.createBiquadFilter();lp.type='lowpass';lp.Q.value=o.q||1.2;lp.frequency.setValueAtTime(cut*(o.sweep||1),t);lp.frequency.exponentialRampToValueAtTime(Math.max(120,cut),t+(o.st||.12));const a=o.a||.008,r=o.r||.12;e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(g,t+a);e.gain.setTargetAtTime(g*(o.sus??.7),t+a,.12);e.gain.setTargetAtTime(0,t+d,r/3);for(const dt of o.det||[-9,0,8]){const q=c.createOscillator();q.type=o.type||'sawtooth';q.frequency.value=f;q.detune.value=dt;q.connect(lp);q.start(t);q.stop(t+d+r+.05);}lp.connect(e);e.connect(o.out||this.pump);if(o.wet)e.connect(this.dl);}
- music(){const c=this.c,B=60/126/4,N=m=>440*2**((m-69)/12);if(!this.pump){this.pump=c.createGain();this.pump.connect(this.mus);this.dl.delayTime.value=B*3;this.st=0;}
-  const CH=[[35,[59,62,66]],[31,[59,62,67]],[38,[57,62,66]],[33,[57,61,64]],[35,[59,62,66]],[31,[59,62,67]],[33,[57,61,64]],[38,[57,62,66]]];
-  // [step, note, length] for each bar of the hook
-  const TH=[[[0,78,3],[3,78,3],[6,81,2],[8,83,4],[12,81,4]],[[0,78,3],[3,76,3],[6,74,2],[8,76,7]],[[0,78,3],[3,78,3],[6,81,2],[8,86,4],[12,85,4]],[[0,83,3],[3,81,3],[6,78,2],[8,76,5],[14,74,2]],[[0,78,3],[3,78,3],[6,81,2],[8,83,4],[12,81,4]],[[0,86,3],[3,83,3],[6,81,2],[8,83,7]],[[0,85,3],[3,83,3],[6,81,2],[8,85,3],[11,86,3],[14,88,2]],[[0,86,11],[12,81,2],[14,83,2]]];
-  while(this.next<c.currentTime+.35){const s=this.st,t=Math.max(this.next,c.currentTime+.005),bar=Math.floor(s/16),k=s%16,[bs,ch]=CH[bar%8],riding=true,e=[.2,.3,.6,.15,.4,.75][Math.floor(bar/8)%6],sec=Math.floor(bar/8)%6; // 0 groove, 1 hook quiet, 2 hook big, 3 breathe, 4 groove, 5 hook big
-   const big=sec===2||sec===5,calm=sec===3,hook=big||sec===1||calm,drums=riding&&!calm,fill=bar%8===7&&k>=12;
-   if(k===0){for(const n of ch)this.saw(N(n),t,B*15.4,big?.03:.022,(big?1900:900)+e*1500,{a:.03,r:.3,sweep:.6,st:.5,sus:.9});}
-   if(big&&(k===0||k===3||k===6||k===10||k===13))for(const n of ch)this.saw(N(n+12),t,B*1.6,.021+.008*e,2600+e*2200,{sweep:1.8,st:.1,r:.08,sus:.4});
-   if(!calm&&(k%2===0||k===7||k===15)){const oc=k%4===2?12:0;this.saw(N(bs+oc),t,B*1.5,.1,320+e*520+(k%4===2?260:0),{sweep:2.6,st:.09,det:[-4,4],r:.05,sus:.5});}else if(calm&&k===0)this.saw(N(bs),t,B*15,.08,260,{det:[0],a:.05,r:.4});
-   if(drums){if(k%4===0){this.kick(t);const g=this.pump.gain;g.cancelScheduledValues(t);g.setValueAtTime(.42,t);g.linearRampToValueAtTime(1,t+B*3.3);}
-    if(k===4||k===12){this.hit(t,1500,.12+.05*e,.16);this.hit(t+.012,2400,.07,.1);}if(k%4===2)this.hit(t,7500,.05+.03*e,.09);if(e>.45||big)this.hit(t,9500,k%2?.018:.012,.035);if(fill&&k%2===0||fill&&e>.6)this.hit(t,1100,.05+.02*(k-12),.09);}
-   if(bar%16===0&&k===0&&riding)this.hit(t,5200,.09,1.6);
-   // a rolling arpeggio that opens up with effort
-   if(riding&&(sec===0||sec===4||e>.7)&&k!==15){const n=[...ch,ch[0]+12,ch[1]+12,ch[2]+12][[0,2,3,1,4,3,5,2,0,3,4,2,5,4,3,1][k]];this.tone(N(n+12),t,.16,.02+.018*e,'square',this.pump,.004);}
-   if(hook)for(const [q,n,l] of TH[bar%8])if(q===k){if(big){this.saw(N(n),t,B*l*.94,.062,2400+e*2600,{det:[-12,-4,5,11],sweep:1.7,r:.14,wet:1});if(e>.75)this.saw(N(n+12),t,B*l*.9,.02,4200,{det:[-7,7],r:.1});if(bar%8>3)this.saw(N(n-([1,6,11].includes(n%12)?4:3)),t,B*l*.9,.022,1900,{det:[-6,6],r:.12});}else{this.tone(N(n),t,B*l+.35,calm?.085:.07,'triangle',null,.006);this.tone(N(n+12),t,.25,.02,'sine',null,.004);}}
-   this.next=t+B;this.st++;}}
- kick(t){const c=this.c,o=c.createOscillator(),e=c.createGain();o.frequency.setValueAtTime(165,t);o.frequency.exponentialRampToValueAtTime(47,t+.1);e.gain.setValueAtTime(.34,t);e.gain.exponentialRampToValueAtTime(.001,t+.24);o.connect(e).connect(this.mus);o.start(t);o.stop(t+.27);this.hit(t,3500,.03,.02);}
+ // ---- the menu theme loops with no gap. Rides have no music, so you can play your own.
+ music(k){if(this.song===k)return;if(this.src){const o=this.src;this.src=null;o.stop(this.c.currentTime+2.5);}this.song=null;const b=k&&this.buf[k];if(!b)return;const q=this.src=this.c.createBufferSource(),[,a,L]=LOOP[k];q.buffer=b;q.loop=true;q.loopStart=a;q.loopEnd=a+L;q.connect(this.mus);q.start(this.c.currentTime+.03,.26);this.song=k;}
+ play(k,g=1,rate=1){if(!this.c||!this.buf[k])return;const q=this.c.createBufferSource(),e=this.c.createGain();q.buffer=this.buf[k];q.playbackRate.value=rate;e.gain.value=g;q.connect(e).connect(this.fx);q.start();this.last=k;}
  // ---- foley: short filtered bursts and a few resonant pings
  burst(t,f,q,g,d,type='bandpass'){const c=this.c,s=c.createBufferSource();s.buffer=this.nb;const b=c.createBiquadFilter();b.type=type;b.frequency.value=f;b.Q.value=q;const e=c.createGain();e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(g,t+.0015);e.gain.exponentialRampToValueAtTime(.0003,t+d);s.connect(b).connect(e).connect(this.fx);s.start(t,Math.random()*2.5,d+.03);}
  ping(t,f,g,d){this.tone(f,t,d,g,'sine',this.fx,.0012);}
  clip(on=true){if(!this.c)return;const t=this.c.currentTime+.02;(on?[0,.62]:[0,.38]).forEach((o,i)=>{const a=t+o;if(on){this.burst(a,900,2,.3,.05);this.burst(a+.035,2600,5,.75,.045);this.ping(a+.036,1850+i*120,.09,.05);this.ping(a+.036,3420+i*90,.05,.035);this.burst(a+.04,260,1.5,.5,.09);}else{this.burst(a,1900,4,.55,.04);this.ping(a,1480,.06,.05);this.burst(a+.03,700,2,.25,.07);}});}
- // kind: axs = little motor, then the chain lands; cable = lever click, then a clunk
- gear(up,kind='axs',load=0){if(!this.c)return;const t=this.c.currentTime+.004;let a=t+.02;this.burst(t,3100,6,.22,.02);if(kind==='axs'){const c=this.c,o=c.createOscillator(),e=c.createGain(),b=c.createBiquadFilter();o.type='sawtooth';o.frequency.setValueAtTime(up?410:520,t+.01);o.frequency.linearRampToValueAtTime(up?560:380,t+.1);b.type='bandpass';b.frequency.value=1900;b.Q.value=2.5;e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(.13,t+.018);e.gain.setValueAtTime(.13,t+.085);e.gain.linearRampToValueAtTime(0,t+.115);o.connect(b).connect(e).connect(this.fx);o.start(t);o.stop(t+.13);a=t+.115;}else{this.burst(t+.012,1700,4,.3,.03);a=t+.06;}
-  for(let i=0;i<3;i++)this.burst(a+i*.032,2300-(i*350)+(up?300:0),4,(.36-.08*i)*(1+load*.6),.028);this.burst(a+.07,up?540:430,2.5,.32+.3*load,.075);this.ping(a+.068,up?1240:990,.045+.03*load,.09);}
+ gear(up,kind,load=0){this.play('gear-shift',.75+.35*load,up?1.03:.95);}
  hub(t,style,v){if(style==='silent')return;if(style==='bees'){this.burst(t,3600,3,.2,.012);this.ping(t,1720,.045,.014);}else if(style==='loud'){this.burst(t,2900,5,.17,.014);this.ping(t,2350,.02,.012);}else this.burst(t,2500,6,.055,.011);}
  blip(n=0){if(!this.c)return;const t=this.c.currentTime;this.tone(660*2**(n/12),t,.14,.1,'sine',this.fx);}
- fanfare(){if(!this.c)return;const t=this.c.currentTime;[62,66,69,74,78].forEach((n,i)=>this.tone(440*2**((n-69)/12),t+i*.09,.6,.12,'triangle',this.fx));}
- update(dt,{rough=0,cobble=0,wet=0,eff=0,riding=false,hubS='quiet',v,cad,moss,tide,rainOn,storm=0,paused}){if(!this.c||this.c.state!=='running')return;this.eff=(this.eff||0)+(Math.min(1,Math.max(0,eff))-(this.eff||0))*Math.min(1,dt*.5);this.riding=riding;const t=this.c.currentTime,s=(p,x)=>p.setTargetAtTime(x,t,.25);const want=riding||!(this.vol.music>0)?0:this.vol.music*1.15;if(want!==this.mg){this.mg=want;this.mus.gain.cancelScheduledValues(t);this.mus.gain.setTargetAtTime(want,t,want?.5:.35);}if(want)this.music();else{if(riding)this.st=0;this.next=t+.1;}
+ fanfare(){this.play('segment-finish',.9);}
+ update(dt,{rough=0,cobble=0,wet=0,eff=0,riding=false,hubS='quiet',v,cad,moss,tide,rainOn,storm=0,paused}){if(!this.c||this.c.state!=='running')return;this.eff=(this.eff||0)+(Math.min(1,Math.max(0,eff))-(this.eff||0))*Math.min(1,dt*.5);this.riding=riding;const t=this.c.currentTime,s=(p,x)=>p.setTargetAtTime(x,t,.25);const want=riding||!(this.vol.music>0)?0:this.vol.music*1.15;if(want!==this.mg){this.mg=want;this.mus.gain.cancelScheduledValues(t);this.mus.gain.setTargetAtTime(want,t,want?.5:.35);}this.music(want?'theme':null);
   s(this.wind.g.gain,Math.min(.5,(v/16)**2*.42)+.03);s(this.wind.f.frequency,300+v*30);s(this.tyre.g.gain,Math.min(.12,v*.011)*(1+wet*1.3));s(this.grit.g.gain,rough*Math.min(.2,v*.02)*(.75+.25*Math.sin(t*23)));s(this.surf.g.gain,tide*.3*(.6+.4*Math.sin(t*.7)));s(this.rain.g.gain,Math.max(rainOn?moss*.1:0,storm*.34));
   // pawls: a slow tick when rolling gently, a swarm at speed
   if(cad<3&&v>.8){const r=Math.min(hubS==='bees'?190:hubS==='loud'?90:46,v*(hubS==='bees'?15:hubS==='loud'?9:5));this.hn=Math.max(this.hn||0,t);let n=0;while(this.hn<t+Math.max(.05,dt*1.6)&&n++<40){this.hub(this.hn,hubS,v);this.hn+=1/r*(.94+Math.random()*.12);}}else this.hn=0;
