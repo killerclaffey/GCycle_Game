@@ -6,11 +6,12 @@
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
-    "test": "node test/pads.mjs && node test/bikes.mjs && node test/shift.mjs"
+    "test": "node test/purse.mjs && node test/pads.mjs && node test/bikes.mjs && node test/shift.mjs"
   },
   "dependencies": {
     "@fontsource-variable/bricolage-grotesque": "^6.0.2",
-    "@fontsource-variable/figtree": "^6.0.0",
+    "@fontsource/barlow": "^6.0.2",
+    "@fontsource/barlow-condensed": "^6.0.2",
     "esbuild": "^0.28.2",
     "playwright-core": "^1.66.1",
     "three": "^0.188.0"

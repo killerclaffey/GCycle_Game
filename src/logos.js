@@ -1,6 +1,6 @@
 // Every brand's lettering and badge, drawn from scratch on a canvas. Parodies: new shapes, with the joke in the badge.
 import {BRANDS} from './garage.js';
-const DIS='"Bricolage Grotesque Variable",sans-serif',UI='"Figtree Variable",sans-serif';
+const DIS='"Bricolage Grotesque Variable",sans-serif',UI='Barlow,sans-serif';
 // chunky angular capitals for Schlep, on a 10 by 10 grid with cut corners
 const G={S:[10,[[2,0],[10,0],[9,3],[4,3],[4,3.7],[9,3.7],[10,5],[8.4,10],[0,10],[1,7],[6,7],[6,6.2],[1.4,6.2],[.4,5]]],C:[9.4,[[2.4,0],[10,0],[9,3],[4.8,3],[3.8,7],[8,7],[7,10],[0,10]]],H:[10.8,[[2,0],[5.4,0],[4.6,3.4],[7,3.4],[7.8,0],[11.2,0],[8.8,10],[5.4,10],[6.2,6.4],[3.8,6.4],[3,10],[-.4,10]]],L:[8,[[2,0],[5.4,0],[3.8,7],[8.2,7],[7.4,10],[-.4,10]]],E:[9,[[2,0],[10,0],[9.3,2.7],[4.8,2.7],[4.6,3.7],[8.6,3.7],[8,6.2],[4,6.2],[3.8,7.3],[8,7.3],[7.3,10],[-.4,10]]],P:[10,[[2,0],[10,0],[11,1.4],[9.8,6],[8,7.2],[3.8,7.2],[3.1,10],[-.4,10]],[[4.8,2.8],[7.4,2.8],[6.9,4.6],[4.3,4.6]]]};
 const poly=(x,P)=>{P.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.closePath();};

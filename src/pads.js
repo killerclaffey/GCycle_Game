@@ -41,7 +41,7 @@ export class Pads{
 }
 
 // PlayStation, Xbox and any other pad the browser maps to its standard layout
-export const PADACT={up:['Harder gear',[5,7]],down:['Easier gear',[4,6]],left:['Road to the left',[14]],right:['Road to the right',[15]],cam:['Change camera',[12]],flip:['Turn around',[13]],wave:['Wave',[0]],bail:['Ways out',[1]],clean:['Hide numbers',[2]],panels:['More numbers',[3]],opts:['Options',[9]],bar:['On-screen buttons',[8]],front:['Front chainring (2x)',[10]]};
+export const PADACT={up:['Harder gear',[5,7]],down:['Easier gear',[4,6]],left:['Road to the left',[14]],right:['Road to the right',[15]],cam:['Change camera',[8]],flip:['Turn around',[13]],wave:['Take a photo',[0]],bail:['Ways out',[1]],clean:['Hide numbers',[2]],panels:['More numbers',[3]],opts:['Options',[9]],bar:['On-screen buttons',[12]],front:['Front chainring (2x)',[10]],mode:['Trainer mode',[11]]};
 export const padKind=id=>/054c|dualsense|dualshock|playstation|wireless controller/i.test(id)?'ps':/045e|xbox|xinput/i.test(id)?'xb':'std';
 const NM={ps:['✕','○','□','△','L1','R1','L2','R2','Create','Options','L3','R3','D-pad up','D-pad down','D-pad left','D-pad right','PS','Touchpad'],xb:['A','B','X','Y','LB','RB','LT','RT','View','Menu','Left stick','Right stick','D-pad up','D-pad down','D-pad left','D-pad right','Xbox','Share']};
 export const btnName=(i,k)=>(NM[k]||NM.xb)[i]||'Button '+i;

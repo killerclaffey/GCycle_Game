@@ -4,7 +4,7 @@ const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--
 await p.goto(`file://${process.cwd()}/dist/Cycletropolis.html?q=low`);await p.waitForFunction('window.RS',null,{timeout:60000});await p.evaluate(()=>RS.hold(true));
 const shot=async n=>{await p.evaluate(()=>{for(let i=0;i<3;i++)RS.tickOnly(.05);RS.frame(performance.now());});await p.screenshot({path:`shots/ui-${n}.png`});};
 await shot('ride');for(const t of['bike','rider','cafe','log','set']){await p.evaluate(t=>document.querySelector(`[data-t=${t}]`).click(),t);await shot(t);}
-await p.evaluate(()=>{document.querySelector('[data-t=cafe]').click();document.querySelector('[data-cafe=petal]').click();});await shot('cafestart');
+await p.evaluate(()=>{document.querySelector('[data-t=cafe]').click();document.querySelector('[data-shop=petal]').click();document.querySelector('[data-cafe=petal]').click();});await shot('cafestart');
 await p.evaluate(()=>{document.querySelector('[data-do=demo]').click();});const run=s=>p.evaluate(s=>{for(let i=0;i<s*10;i++)RS.tickOnly(.1);},s);await run(40);await shot('free');
 await p.keyboard.press('w');await run(1);await p.keyboard.press('g');await p.keyboard.press('g');await run(30);await shot('panels');
 await p.keyboard.press('b');await shot('bail');await p.evaluate(()=>document.querySelector('.way').click());await run(5);await shot('bailed');

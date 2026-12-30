@@ -1,3 +1,5 @@
+<p align="center"><img src="assets/logo/logo-on-light.svg" alt="Cycletropolis" width="420"></p>
+
 # Cycletropolis
 
 A 3D riding game for smart trainers. It runs in one HTML file in Google Chrome or Microsoft Edge, with nothing to install.
@@ -9,14 +11,16 @@ A 3D riding game for smart trainers. It runs in one HTML file in Google Chrome o
 - Bluetooth smart trainers (FTMS), built around the Wahoo KICKR CORE: hills, ERG power and ERG heart rate
 - Virtual gears, 1x or 2x, with a choice of chainrings and cassette
 - Zwift Play, Zwift Click, PlayStation and Xbox controllers
-- One river city, eight towns, 83 routes, free roam, climbs and sprints with personal records
+- One river city, eight towns, 83 routes, free roam, climbs, sprints and power challenges with personal records
+- Switch between virtual gears, ERG and heart rate ERG while you ride; the shift buttons move the target
+- Levels and Spare Change, earned from real rides (nothing to spend it on yet)
 - Bikes and wheels that ride differently, and .fit files you can save after a ride
 
 ## Build
 
     npm install
     npm run build      # writes dist/Cycletropolis.html
-    npm test           # controllers, gears, shift strength
+    npm test           # levels, controllers, gears, shift strength
 
 The browser checks in `test/` (`ride1.mjs`, `ble.mjs`, `opts.mjs` and others) drive the built file with a simulated trainer. They need Chrome at `/usr/bin/google-chrome`. Run them from this folder after a build.
 
