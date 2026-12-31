@@ -116,3 +116,7 @@ body #trk .say{isolation:isolate}body #trk .say:not(:empty):before{inset:-30px 0
 body #trk .ky{display:none}body #trk{width:92vw}body #trk .box{gap:14px}body #trk .say{left:4vw;width:92vw;bottom:24vh}body #trk .pw{width:90px}
 #saving{right:18px;bottom:18px}
 #hud:has(#turn.on button:nth-child(3)) #stop{bottom:200px!important}#hud:has(#turn.on) #ban{display:none}body #trk .box{flex-wrap:wrap;justify-content:center;width:92vw;gap:6px 16px}#ban:before{opacity:.82}#think{left:6vw!important;right:6vw!important;top:auto!important;bottom:27vh!important;transform:none!important;max-width:none;width:max-content;margin:auto}}
+/* signs to the other worlds */
+.pl.wy{display:flex;align-items:center;gap:9px}.pl.wy svg{width:26px;height:26px;color:var(--sun);filter:drop-shadow(0 0 5px #000)}.pl.wy.l svg{transform:scaleX(-1)}.pl.wy.u svg{transform:rotate(-90deg)}.pl.wy.ul svg{transform:rotate(-135deg)}.pl.wy.dl svg{transform:rotate(135deg)}.pl.wy.r{flex-direction:row-reverse}
+.pl,.pl:hover{text-shadow:0 0 2px rgb(var(--night)),0 0 4px rgba(var(--night),.95),0 0 9px rgba(var(--night),.95),0 0 20px rgba(var(--night),.85)}
+@media(max-width:720px){.pl.wy svg{width:19px;height:19px}.pl.wy{gap:5px}.hb[data-m=sound]{display:none}}
