@@ -1,5 +1,5 @@
 // Bikes, gears and the four ways to control the trainer. Pure maths, tested in test/bikes.mjs
-import {clamp,lerp} from './util.js';import {surfOf} from './surf.js';
+import {clamp,lerp} from './util.js';import {FRAMES,TIRES,rubber,build} from './garage.js';import {surfOf} from './surf.js';import {fitOf,holdOf} from './terrain.js';
 const G=9.8067,RHO=1.2;
 // cassettes are the tooth counts SRAM publishes for each group
 export const C={'11-28':[11,12,13,14,15,16,17,19,22,25,28],'11-32':[11,12,13,14,15,17,19,22,25,28,32],'10-42':[10,12,14,16,18,21,24,28,32,36,42],'10-30':[10,11,12,13,14,15,17,19,21,24,27,30],'10-33':[10,11,12,13,14,15,17,19,21,24,28,33],'10-36':[10,11,12,13,15,17,19,21,24,28,32,36],'10-46':[10,11,12,13,15,17,19,21,24,28,32,38,46],'10-52':[10,12,14,16,18,21,24,28,32,38,44,52]};
@@ -13,7 +13,7 @@ export const massOf=(b,kg)=>kg+b.kg+1.5;
 const list=a=>a.map((ratio,i)=>({n:i+1,ratio}));
 export const GEARS={road:list([.75,.85,.95,1.06,1.18,1.31,1.45,1.59,1.74,1.89,2.06,2.23,2.42,2.61,2.82,3.03,3.26,3.5,3.75,4.01,4.28,4.57,4.88,5.2]),mtb:list([.6,.77,.97,1.2,1.45,1.74,2.06,2.42,2.82,3.26,3.75,4.28])};
 // a bike with one real gear gets a list of one, so the trainer is set to it once and never moved
-export const gearsOf=(type,one)=>one?[{n:1,ratio:one}]:type==='mtb'?GEARS.mtb:GEARS.road;
+export const gearsOf=(type,one,few)=>one?[{n:1,ratio:one}]:few?list(few):type==='mtb'?GEARS.mtb:GEARS.road;
 export const cadAt=(v,ratio,circ)=>v/(ratio*circ)*60;
 export function bestGear(L,v,circ,cad=88){let b=0,e=1e9;L.forEach((g,i)=>{const d=Math.abs(Math.log(Math.max(20,cadAt(v,g.ratio,circ))/cad));if(d<e){e=d;b=i;}});return b;}
 export const natural=(fg,o)=>steadyV(o.ftp*.65,fg,o.m,o.cda,o.crr)/(82/60*o.circ);
@@ -38,4 +38,14 @@ export function hrErg(s,{bpm,ok,target,ftp,cap=.95,dt}){if(s.w===undefined){s.w=
 export const ergEase=(w,cad)=>cad>0&&cad<58?w*clamp((cad-12)/46,.45,1):w;
 export const steadyV=(P,grade,m,cda,crr)=>{let lo=0,hi=30;const s=Math.sin(Math.atan(grade))+crr;for(let i=0;i<26;i++){const v=(lo+hi)/2;(m*G*s+.5*RHO*cda*v*v)*v>P*.976?hi=v:lo=v;}return Math.max(lo,.3);};
 // how long a route takes on a bike at a steady power
-export function rideTime(path,b,kg,P){const m=massOf(b,kg),cda=cdaOf(b,kg);let t=0;for(const g of path.L){const e=g.e,k=Math.max(4,Math.round(e.n/24));for(let i=0;i<e.n;i+=k){const j=Math.min(e.n,i+k),len=(j-i)*e.st,gr=g.d*(e.Y[j]-e.Y[i])/len;t+=len/Math.min(19,steadyV(P*(gr<-.03?.45:gr>.03?1.08:1),gr,m,cda,crrOf(b,e.surf)));}}return t;}
+// with the bike and tires suited to each road or not, and the speed they hold on steep descents. wet: 0 dry to 1 soaked
+export function rideTime(path,b,kg,P,wet=0){const m=massOf(b,kg),cda=cdaOf(b,kg);let t=0;for(const g of path.L){const e=g.e,fk=fitOf(b,e,g.d,wet),k=Math.max(4,Math.round(e.n/24));for(let i=0;i<e.n;i+=k){const j=Math.min(e.n,i+k),len=(j-i)*e.st,gr=g.d*(e.Y[j]-e.Y[i])/len;t+=len/Math.min(19,holdOf(b,e,gr,wet),(e.vm?.[g.d>0?0:1][i]??99)+1,steadyV(P*(b.eff||1)*(gr<-.03?.45:gr>.03?1.08:1),gr,m,cda,crrOf(b,e.surf)*fk));}}return t;}
+// The kind of bike and tires that would be quickest over a route, worked out by riding it with an average of every bike and tire of each kind
+let REP=null;
+const reps=()=>REP??=(()=>{const mean=(L,k,d=0)=>L.reduce((a,x)=>a+(x[k]??d),0)/L.length,B={},T={};
+ for(const k in FRAMES){const f=FRAMES[k];if(f.spec!=='fun'&&!f.egg)(B[f.t+' '+f.spec]??=[]).push(build(k));}
+ for(const k in TIRES)if(k!=='stock'&&['road','gravel','mtb'].includes(TIRES[k].t))(T[TIRES[k].t+' '+(TIRES[k].use||TIRES[k].grade)]??=[]).push({...TIRES[k],...rubber({road:'regular',gravel:'gist',mtb:'goody'}[TIRES[k].t],k)});
+ const o=[];for(const q in B){const [t,spec]=q.split(' '),b=B[q];for(const r in T){const [t2,u]=r.split(' ');if(t2!==t)continue;const L=T[r],sm=mean(L,'sm',1),ro=mean(L,'ro',1),c=n=>mean(b.map(x=>x.crr),n);
+  o.push({use:u,b:{type:t,spec,kg:mean(b,'kg')+mean(L,'kg'),cda:mean(b,'cda'),eff:1,crr:{road:c('road')*sm,gravel:c('gravel')*ro,cobble:c('cobble')*ro,trail:c('trail')*ro},rub:{use:L[0].use,grade:L[0].grade,w:mean(L,'w'),g:mean(L,'g')}}});}}
+ return o;})();
+export function bestWith(path,kg=75,P=200,wet=0,type){let m=null;for(const q of reps()){if(type&&q.b.type!==type)continue;const t=rideTime(path,q.b,kg,P,wet);if(!m||t<m.t)m={t,type:q.b.type,spec:q.b.spec,use:q.use};}return m;}
