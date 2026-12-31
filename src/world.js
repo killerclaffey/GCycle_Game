@@ -27,7 +27,7 @@ export class World{
   await step(.92,'Hanging the mountains');this.backdrop();}
  // let go of everything this world put on the graphics card, before the next one loads
  dispose(){this.release(this.root);LAMPS.used=0;LAMPS.p.forEach(p=>p.set(0,-999,0));this.anim=[];}
- release(root){root.removeFromParent();const T=new Set(),done=m=>{if(!m||T.has(m))return;T.add(m);for(const k of['map','emissiveMap','normalMap','roughnessMap'])m[k]?.dispose();for(const u of Object.values(m.uniforms||{}))if(u?.value?.isTexture&&!u.shared)u.value.dispose();m.dispose();};root.traverse(o=>{o.geometry?.dispose();if(o.isInstancedMesh)o.dispose();[].concat(o.material||[]).forEach(done);});root.clear();}
+ release(root){root.removeFromParent();const T=new Set(),done=m=>{if(!m||T.has(m))return;T.add(m);for(const k of['map','emissiveMap','normalMap','roughnessMap'])m[k]?.dispose();for(const u of Object.values(m.uniforms||{}))if(u?.value?.isTexture&&!u.shared)u.value.dispose();m.dispose();};root.traverse(o=>{o.geometry?.dispose();if(o.isInstancedMesh)o.dispose();o.skeleton?.dispose();[].concat(o.material||[]).forEach(done);});root.clear();}
  h(x,z){return M.heightAt(this.H,x,z);}
  dRoad(x,z){const i=clamp(Math.round((x+HALF)/CELL),0,N-1),j=clamp(Math.round((z+HALF)/CELL),0,N-1);return this.D[j*N+i];}
  slope(x,z){return Math.hypot(this.h(x+6,z)-this.h(x-6,z),this.h(x,z+6)-this.h(x,z-6))/12;}
