@@ -4,12 +4,14 @@ import * as THREE from 'three';
 const FIN={ // metal, rough, clear coat, coat roughness, glitter, color shift
  gloss:[0,.5,1,.035,0,0],satin:[.05,.48,.12,.45,0,0],matte:[0,.72,0,1,0,0],metal:[.72,.34,1,.03,.25,0],glitter:[.55,.36,1,.02,1,0],pearl:[.18,.34,1,.03,.3,.55],cham:[.7,.3,1,.025,.3,1],chamglit:[.66,.32,1,.02,1,1],candy:[.85,.26,1,.02,.35,0],chrome:[1,.08,1,.02,0,0],carbon:[.12,.38,1,.05,0,0],rawsat:[.1,.46,.2,.4,0,0],neon:[0,.4,1,.03,0,0]};
 const SCH={solid:0,fade:1,split:2,splat:3,tips:4,weave:5,pond:6,bands:7,speck:8,rise:9,blocks:10,decor:11,nose:12,shards:13,plaid:14,sunset:15,cuffs:16,dip:17,tail:18,lid:19,sock:20};
-const GL=`
-varying vec3 vOp;varying float vRole;uniform vec3 pc[3],ps[3];uniform float pCr,pNight,pGlow,pMode,pGlit,pShift,pMetal,pRough;
+const NOISE=`
 float h31(vec3 p){p=fract(p*vec3(.1031,.11369,.13787));p+=dot(p,p.yzx+33.33);return fract((p.x+p.y)*p.z);}
 vec3 h33(vec3 p){return vec3(h31(p),h31(p+17.3),h31(p+41.7));}
 float pn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h31(i),h31(i+vec3(1,0,0)),f.x),mix(h31(i+vec3(0,1,0)),h31(i+vec3(1,1,0)),f.x),f.y),mix(mix(h31(i+vec3(0,0,1)),h31(i+vec3(1,0,1)),f.x),mix(h31(i+vec3(0,1,1)),h31(i+vec3(1,1,1)),f.x),f.y),f.z);}
-// round drops of random size, one try per cell
+`;
+const GL=`
+varying vec3 vOp;varying float vRole;uniform vec3 pc[3],ps[3];uniform float pCr,pNight,pGlow,pMode,pGlit,pShift,pMetal,pRough;
+${NOISE}// round drops of random size, one try per cell
 float drops(vec3 p,float s,float amt,float px){float d=0.;vec3 b=floor(p/s);for(int k=0;k<8;k++){vec3 c=b+vec3(k&1,(k>>1)&1,(k>>2)&1)-.0;vec3 r=h33(c);if(r.x<amt){vec3 q=(c+(r.yzx-.5)*.6)*s;float R=s*(.1+.3*r.z*r.z);d=max(d,1.-smoothstep(R-px,R+px,distance(p,q)));}}return d;}
 vec3 paintAt(vec3 p,float role,float px){vec3 c=mix(pc[0],pc[1],role);
  if(pMode>.5&&pMode<1.5){float t=smoothstep(-.3,.42,p.z*.9-(p.y-.6)*.35);c=mix(pc[1],pc[0],smoothstep(.12,.62,t));c=mix(c,pc[2],smoothstep(.62,1.,t));}
@@ -41,13 +43,22 @@ vec3 paintAt(vec3 p,float role,float px){vec3 c=mix(pc[0],pc[1],role);
   vec2 u=vec2(z*.86+y*.5,y*.86-z*.5)*62.;vec2 b=abs(fract(u)-.5);float k=.62+.24*step(b.x,.22)+.24*step(b.y,.22);vec3 g=pc[2]*k;g=mix(g,vec3(1.),.35*(step(abs(b.x-.36),.035)+step(abs(b.y-.36),.035)));c=mix(c,mix(g,pc[2],smoothstep(.004,.012,px)),m);}
  return c;}
 `;
+// road dirt, thickest low down and behind the wheels. d: 0 clean to 1 filthy
+const MUD=`
+float mudAt(vec3 p,float d){if(d<.01)return 0.;float n=pn(p*vec3(19.,15.,13.))*.62+pn(p*vec3(71.,64.,58.))*.38,lo=smoothstep(.95,.2,p.y)*.55+smoothstep(.1,.0,abs(p.z+.12))*.12;return smoothstep(1.02,1.42,n+lo+d*.56)*(.55+.45*d);}
+`,MUDLIT=`vec3 mudLit(vec3 l,vec3 n){
+#if NUM_DIR_LIGHTS > 0
+l+=directionalLights[0].color*max(dot(n,directionalLights[0].direction),0.);
+#endif
+return vec3(.17,.12,.078)*(l*.32+.04);}
+`;
 // 0 by day, 1 at night. Neon paint is the only one that uses it
 export const NIGHT={value:0};
-export function paintMat(P){const f=FIN[P.f||'gloss'],m=new THREE.MeshPhysicalMaterial({color:'#ffffff',metalness:f[0],roughness:f[1],clearcoat:f[2],clearcoatRoughness:f[3],envMapIntensity:1.7});
+export function paintMat(P){const f=FIN[P.f||'gloss'],m=new THREE.MeshPhysicalMaterial({color:'#ffffff',metalness:f[0],roughness:f[1],clearcoat:f[2],clearcoatRoughness:f[3],envMapIntensity:1.7});m.userData.dirt=0;
  const col=h=>new THREE.Color(h),c=[P[0],P[1],P.c||P[1]].map(col),s=(P.sh||[P[0],P[1],P[0]]).map(col);
- m.onBeforeCompile=x=>{Object.assign(x.uniforms,{pNight:NIGHT,pCr:{value:P.cr?1:0},pGlow:{value:P.f==='neon'?1:0},pc:{value:c},ps:{value:s},pMode:{value:SCH[P.s||'solid']},pGlit:{value:P.g??f[4]},pShift:{value:f[5]},pMetal:{value:f[0]},pRough:{value:f[1]}});
+ m.onBeforeCompile=function(x){Object.assign(x.uniforms,{pDirt:this.dirtU??={value:this.userData.dirt||0},pNight:NIGHT,pCr:{value:P.cr?1:0},pGlow:{value:P.f==='neon'?1:0},pc:{value:c},ps:{value:s},pMode:{value:SCH[P.s||'solid']},pGlit:{value:P.g??f[4]},pShift:{value:f[5]},pMetal:{value:f[0]},pRough:{value:f[1]}});
   x.vertexShader='attribute float role;varying vec3 vOp;varying float vRole;\n'+x.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvOp=position;vRole=role;');
-  x.fragmentShader=x.fragmentShader.replace('#include <metalnessmap_fragment>','float metalnessFactor=mix(metalness,1.,pCr*step(.5,vRole));').replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(roughness,.08,pCr*step(.5,vRole));').replace('#include <clearcoat_pars_fragment>','#include <clearcoat_pars_fragment>\n'+GL).replace('#include <clearcoat_normal_fragment_begin>',`
+  x.fragmentShader=x.fragmentShader.replace('#include <metalnessmap_fragment>','float metalnessFactor=mix(metalness,1.,pCr*step(.5,vRole));').replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(roughness,.08,pCr*step(.5,vRole));').replace('#include <clearcoat_pars_fragment>','#include <clearcoat_pars_fragment>\n'+GL+'uniform float pDirt;\n'+MUD+MUDLIT).replace('#include <clearcoat_normal_fragment_begin>',`
  vec3 pV=normalize(vViewPosition);float px=length(fwidth(vOp))*.6+.00008,nv=saturate(dot(normal,pV));vec3 glitz=vec3(0.);
  diffuseColor.rgb=paintAt(vOp,vRole,px);
  if(pShift>.01){float t=1.-nv;t=clamp(t*1.25+(normal.y*.5)*.22,0.,1.);vec3 sh=t<.45?mix(ps[0],ps[1],smoothstep(.05,.45,t)):mix(ps[1],ps[2],smoothstep(.45,.88,t));diffuseColor.rgb=mix(diffuseColor.rgb,sh,pShift*(1.-vRole*.0));}
@@ -59,9 +70,9 @@ export function paintMat(P){const f=FIN[P.f||'gloss'],m=new THREE.MeshPhysicalMa
   #endif
   vec3 q=reflect(-pV,fn);float sk=step(.955,h31(cl+7.))*pow(saturate(q.y*.5+.5),5.);glitz+=vec3(.9)*sk*near;glitz*=dot_;
   glitz*=mix(vec3(1.),diffuseColor.rgb*3.+.2,.55)*pGlit*.5;normal=normalize(mix(normal,fn,.16*pGlit*near));}
-#include <clearcoat_normal_fragment_begin>`).replace('#include <opaque_fragment>','outgoingLight+=glitz+diffuseColor.rgb*pGlow*(.22+.75*pNight);\n#include <opaque_fragment>');};
+#include <clearcoat_normal_fragment_begin>`).replace('#include <opaque_fragment>','{float mu=mudAt(vOp,pDirt);outgoingLight=mix(outgoingLight,mudLit(irradiance,normal)*(.8+.5*pn(vOp*90.)),mu);glitz*=1.-mu;}\noutgoingLight+=glitz+diffuseColor.rgb*pGlow*(.22+.75*pNight);\n#include <opaque_fragment>');};
  m.customProgramCacheKey=()=>'bikepaint';return m;}
 // parts carry their own metal and roughness per vertex
-export function partsMat(){const m=new THREE.MeshStandardMaterial({vertexColors:true,metalness:1,roughness:1,envMapIntensity:1.2});m.onBeforeCompile=x=>{x.vertexShader='attribute vec2 mr;varying vec2 vMr;\n'+x.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvMr=mr;');x.fragmentShader='varying vec2 vMr;\n'+x.fragmentShader.replace('#include <metalnessmap_fragment>','float metalnessFactor=vMr.x;').replace('#include <roughnessmap_fragment>','float roughnessFactor=vMr.y;');};m.customProgramCacheKey=()=>'bikeparts';return m;}
+export function partsMat(){const m=new THREE.MeshStandardMaterial({vertexColors:true,metalness:1,roughness:1,envMapIntensity:1.2});m.userData.dirt=0;m.onBeforeCompile=function(x){x.uniforms.pDirt=this.dirtU??={value:this.userData.dirt||0};x.vertexShader='attribute vec2 mr;varying vec2 vMr;varying vec3 vOp;\n'+x.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvMr=mr;vOp=position;');x.fragmentShader='varying vec2 vMr;varying vec3 vOp;uniform float pDirt;\n'+NOISE+MUD+x.fragmentShader.replace('#include <lights_physical_pars_fragment>','#include <lights_physical_pars_fragment>\n'+MUDLIT).replace('#include <metalnessmap_fragment>','float metalnessFactor=vMr.x;').replace('#include <roughnessmap_fragment>','float roughnessFactor=vMr.y;').replace('#include <opaque_fragment>','{float mu=mudAt(vOp,pDirt);outgoingLight=mix(outgoingLight,mudLit(irradiance,normal)*(.8+.5*pn(vOp*90.)),mu*.85);}\n#include <opaque_fragment>');};m.customProgramCacheKey=()=>'bikeparts';return m;}
 // a flat picture of the paint for the menu
 export const chip=P=>{const c=P.sh||[P[0],P.c||P[0],P[1]];return P.sh||['fade','rise','pond','sunset'].includes(P.s)?`linear-gradient(135deg,${c[0]},${c[1]} 50%,${c[2]})`:P.s==='splat'||P.s==='speck'?`radial-gradient(circle at 30% 35%,${P[1]} 14%,transparent 16%),radial-gradient(circle at 68% 62%,${P.c||P[1]} 11%,transparent 13%),radial-gradient(circle at 72% 24%,${P[1]} 8%,transparent 10%),${P[0]}`:`linear-gradient(115deg,${P[0]} 62%,${P[1]} 62%)`;};

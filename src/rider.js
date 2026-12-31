@@ -10,10 +10,12 @@ export const OPT={eyes:['#5a3b24','#3f7fb5','#4d8f4a','#7a7f86','#2a1f1c'],skin:
 const BB=V(0,.285,-.02),REAR=V(0,.34,-.43),CR=.17;
 const cache=new Map();const memo=(k,f)=>{if(!cache.has(k))cache.set(k,f());return cache.get(k);};
 let PM,BM;const HS=1.02;
+// a private copy of a shared material, so only this bike gets dirty
+const own=m=>{const c=m.clone();c.onBeforeCompile=m.onBeforeCompile;c.customProgramCacheKey=m.customProgramCacheKey;return c;};
 export class Rider{
  constructor(look={},o={}){PM=PM||mat({roughness:.55});this.g=new THREE.Group();this.lean=new THREE.Group();this.g.add(this.lean);this.o=o;this.phase=Math.random()*6;this.w=0;this.setLook({...DEF,...look});}
  setLook(L){this.look=L;const old=[...this.lean.children];old.forEach(c=>this.lean.remove(c));this.cl?.forEach(g=>g.dispose());this.cl=[];const M=g=>{const m=new THREE.Mesh(g,PM);m.castShadow=true;m.receiveShadow=!this.o.bot;this.lean.add(m);return m;};
-  const F=FRAMES[L.fid]?L.fid:'regular',T=FRAMES[F].t,W0=wheelFor(F,L.wid),W=L.fit?wheelKey(W0,L.fit,F):W0,tw=BKit.tireOf(F),own=L.own,pal=own?Object.assign([L.bike,K.C(L.bike).multiplyScalar(.45).getStyle(),K.C(L.bike).getHSL({}).l>.55?'#23262b':'#ffffff'],{f:L.fin||'gloss'}):FRAMES[F].paint[L.pt||0]||FRAMES[F].paint[0];this.kind=FRAMES[F].sh.drop?'gravel':T==='mtb'?'xc':FRAMES[F].sh.st[1]>.03?'aero':T==='gravel'?'gravel':'endure';this.bar=FRAMES[F].sh.bar;BM=BM||partsMat();
+  const F=FRAMES[L.fid]?L.fid:'regular',T=FRAMES[F].t,W0=wheelFor(F,L.wid),W=L.fit?wheelKey(W0,L.fit,F):W0,tw=BKit.tireOf(F),ownC=L.own,pal=ownC?Object.assign([L.bike,K.C(L.bike).multiplyScalar(.45).getStyle(),K.C(L.bike).getHSL({}).l>.55?'#23262b':'#ffffff'],{f:L.fin||'gloss'}):FRAMES[F].paint[L.pt||0]||FRAMES[F].paint[0];this.kind=FRAMES[F].sh.drop?'gravel':T==='mtb'?'xc':FRAMES[F].sh.st[1]>.03?'aero':T==='gravel'?'gravel':'endure';this.bar=FRAMES[F].sh.bar;BM=BM||partsMat();
   this.dec=[];this.lods=[];this.nr=undefined;if(L.moto){this.kind='moto';this.bar=null;this.hd_=null;this.fr=M(memo('mo'+L.bike,()=>BR.moto(L.bike)));this.fp=this.fr;this.wr=M(memo('mor',()=>BR.motoWheel(0)));this.wr.position.set(...BR.AX.rear);this.wf=M(memo('mof',()=>BR.motoWheel(1)));this.wf.position.set(...BR.AX.front);this.ck=this.pd=null;this.lean.add(BR.plates());this.body();return;}
   // each bike piece has a full model for close up and a light one for the distance
   const dec=(k,f,par)=>{const [g,m]=memo(k,f),o=new THREE.Mesh(g,m);o.renderOrder=2;par.add(o);this.dec.push(o);},B=(k,f,mt=BM)=>{const o=new THREE.Mesh(memo(k+'|1',()=>f(0)),mt);o.castShadow=true;o.receiveShadow=!this.o.bot;this.lean.add(o);this.lods.push([o,()=>memo(k+'|0',()=>f(1)),()=>memo(k+'|1',()=>f(0))]);return o;};
@@ -22,8 +24,10 @@ export class Rider{
   this.wr=B('w'+W+tw,lo=>BKit.wheel(W,tw,T,0,lo));this.wr.position.copy(REAR);this.wf=B('v'+W+tw,lo=>BKit.wheel(W,tw,T,1,lo));const G=BKit.geoOf(F);this.wf.position.copy(G.FRONT);this.hd_=G.BAR?[.315,G.BAR.y+.052,G.BAR.z-.018]:null;for(const w of[this.wr,this.wf])dec('r'+W+tw+(w===this.wf?'f':''),()=>BKit.rimDecal(W,tw,w===this.wf),w);
   this.ck=B('c'+T,lo=>BKit.crank(T,lo));this.ck.position.copy(BB);this.pd=[-1,1].map(x=>{const o=B('pd'+T,()=>BKit.pedal(T));o.userData.s=x;return o;});if(!this.o.bot)this.near(true);
   // parts from the garage: private copies, so the near and far models are the same from here on
-  if(L.fit){dressParts(this,F,W0,L.fit);const own=[this.fp,this.wr,this.wf,this.ck];for(const l of this.lods)if(own.includes(l[0])){const g=l[0].geometry;l[1]=l[2]=()=>g;}}
+  if(L.fit){dressParts(this,F,W0,L.fit);const mine=[this.fp,this.wr,this.wf,this.ck];for(const l of this.lods)if(mine.includes(l[0])){const g=l[0].geometry;l[1]=l[2]=()=>g;}}
+  if(L.dirt!==undefined){for(const m of this.mud||[])m.dispose();this.mud=[];const P=own(BM),Q=own(this.fr.material);this.mud=[P,Q];this.fr.material=Q;for(const o of[this.fp,this.wr,this.wf,this.ck])o.material=P;this.setDirt(L.dirt);}
   this.body();}
+ setDirt(d){this.dirt=d;for(const m of this.mud||[]){m.userData.dirt=d;if(m.dirtU)m.dirtU.value=d;}}
  // the rider: one skinned mesh for the body, one for the head
  body(){const L=this.look,k='b'+[L.jersey,L.accent,L.shorts,L.skin,L.socks,L.build,JSON.stringify(L.wear)].join();const g=this.bg=new THREE.Group();this.lean.add(g);const {B,sk}=BD.skeleton(g),m=this.bm=new THREE.SkinnedMesh(memo(k+'|1',()=>BD.bodyGeo(L)),BD.bodyMat(L));m.castShadow=true;m.receiveShadow=!this.o.bot;m.boundingSphere=new THREE.Sphere(V(0,.85,.05),1.1);g.add(m);m.bind(sk,new THREE.Matrix4());this.B=B;this.J={};this.lods.push([m,()=>memo(k+'|0',()=>BD.bodyGeo(L,1)),()=>memo(k+'|1',()=>BD.bodyGeo(L))]);
   this.hd=new THREE.Mesh(this.hg(this.mood||0,this.o.bot),PM);this.hd.scale.setScalar(HS);this.hd.castShadow=true;this.hd.receiveShadow=!this.o.bot;g.add(this.hd);this.lods.push([this.hd,()=>this.hg(this.mood||0,1),()=>this.hg(this.mood||0)]);this.W??={climb:0,stand:0,sprint:0,draft:0,tuck:0,drop:0};this.pose();}

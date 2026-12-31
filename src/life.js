@@ -1,6 +1,6 @@
 // People, oncoming traffic and gulls that keep the road ahead busy
 import * as THREE from 'three';
-import * as M from './map.js';
+import * as M from './map.js';import {loose} from './surf.js';
 import * as K from './kit.js';
 import {mat} from './env.js';
 import {clamp} from './util.js';import {Person} from './people.js';
@@ -32,7 +32,7 @@ export class Life{
   this.fresh=0;
   // oncoming cars, on the far side of the road from you
   for(const c of this.cars){if(c.s>=0){c.s-=c.v*dt;if(c.s<s-45||c.s<2)c.s=-1;}
-   if(c.s<0){c.m.visible=false;c.w=(c.w??this.R()*9)-dt;if(c.w>0)continue;c.w=1+this.R()*5;const d=240+this.R()*110;if(d>span)continue;path.at(s+d,o);const b=this.busy(o.edge,0,o.x,o.z),rg=M.regionAt(o.x,o.z);if(c.t==='bus'&&b<.4||c.t==='tractor'&&!(rg==='petal'||rg==='rim'||rg==='lake')||c.t==='pickup'&&b>.9)continue;if(this.R()>.25+b*.75)continue;if(o.edge.surf==='trail'||o.edge.surf==='gravel'&&this.R()<.7)continue;if(this.cars.some(k=>k!==c&&k.s>0&&Math.abs(k.s-s-d)<26))continue;c.s=s+d;c.v=c.t==='tractor'?5:b>.7?7.5:12;}
+   if(c.s<0){c.m.visible=false;c.w=(c.w??this.R()*9)-dt;if(c.w>0)continue;c.w=1+this.R()*5;const d=240+this.R()*110;if(d>span)continue;path.at(s+d,o);const b=this.busy(o.edge,0,o.x,o.z),rg=M.regionAt(o.x,o.z);if(c.t==='bus'&&b<.4||c.t==='tractor'&&!/petal|rim|lake|basin|wash|otter/.test(rg)||c.t==='pickup'&&b>.9)continue;if(this.R()>.25+b*.75)continue;if(o.edge.surf==='trail'||o.edge.surf==='seasonal'||loose(o.edge.surf)&&this.R()<.7)continue;if(this.cars.some(k=>k!==c&&k.s>0&&Math.abs(k.s-s-d)<26))continue;c.s=s+d;c.v=c.t==='tractor'?5:b>.7?7.5:12;}
    path.at(c.s,o);const L=-2.25;c.m.visible=true;c.m.position.set(o.x-o.dz*L,o.y+.02,o.z+o.dx*L);const yw=Math.atan2(-o.dx,-o.dz);c.y=c.y===undefined?yw:c.y+Math.atan2(Math.sin(yw-c.y),Math.cos(yw-c.y))*Math.min(1,dt*8);c.m.rotation.set(Math.atan(o.grade),c.y,0,'YXZ');}
   const gw=(weights[M.RK.indexOf('tide')]||0)>.3||M.shore(meP.x,meP.z)<230;for(const u of this.gulls){u.g.visible=gw;if(!gw)continue;const a=t*(.16+u.i*.013)+u.i*1.9,r=22+u.i*7;u.g.position.set(meP.x+Math.cos(a)*r+Math.sin(t*.05+u.i)*20,Math.max(meP.y,3)+13+u.i*1.8+Math.sin(t*.7+u.i)*2,meP.z+Math.sin(a)*r);u.g.rotation.set(0,-a,.3);const f=Math.sin(t*6+u.i*2)*(.5+.3*Math.sin(t*.6+u.i));u.a.rotation.z=-f;u.b.rotation.z=f;}}
 }

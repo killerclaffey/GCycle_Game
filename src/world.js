@@ -26,7 +26,8 @@ export class World{
   await step(.86,'Unrolling the tulips');this.ground();this.roadside();
   await step(.92,'Hanging the mountains');this.backdrop();}
  // let go of everything this world put on the graphics card, before the next one loads
- dispose(){this.scene.remove(this.root);const T=new Set(),done=m=>{if(!m||T.has(m))return;T.add(m);for(const k of['map','emissiveMap','normalMap','roughnessMap'])m[k]?.dispose();m.dispose();};this.root.traverse(o=>{o.geometry?.dispose();if(o.isInstancedMesh)o.dispose();[].concat(o.material||[]).forEach(done);});this.root.clear();LAMPS.used=0;LAMPS.p.forEach(p=>p.set(0,-999,0));this.anim=[];}
+ dispose(){this.release(this.root);LAMPS.used=0;LAMPS.p.forEach(p=>p.set(0,-999,0));this.anim=[];}
+ release(root){root.removeFromParent();const T=new Set(),done=m=>{if(!m||T.has(m))return;T.add(m);for(const k of['map','emissiveMap','normalMap','roughnessMap'])m[k]?.dispose();for(const u of Object.values(m.uniforms||{}))if(u?.value?.isTexture&&!u.shared)u.value.dispose();m.dispose();};root.traverse(o=>{o.geometry?.dispose();if(o.isInstancedMesh)o.dispose();[].concat(o.material||[]).forEach(done);});root.clear();}
  h(x,z){return M.heightAt(this.H,x,z);}
  dRoad(x,z){const i=clamp(Math.round((x+HALF)/CELL),0,N-1),j=clamp(Math.round((z+HALF)/CELL),0,N-1);return this.D[j*N+i];}
  slope(x,z){return Math.hypot(this.h(x+6,z)-this.h(x-6,z),this.h(x,z+6)-this.h(x,z-6))/12;}
@@ -230,9 +231,9 @@ export class World{
   add('rock',K.rock(2),K.rock(2,undefined,undefined,{d:0}),0);add('redrock',K.rock(7,'#8a5a44','#d29a6c'),K.rock(7,'#8a5a44','#c98f64',{d:0}),0);add('mossrock',K.rock(4,'#5c6652','#93b04f'),K.rock(4,'#5c6652','#88a44c',{d:0}),0);
   add('basalt',K.basalt(3),K.basalt(3,9),0);add('log',K.driftlog(),K.rod([-3,.3,0],[3,.45,.4],.42,'#c4b7a5',{seg:4}),0,{farK:.5});
  }
- scatter(){const R=rng(1234),idx=Object.fromEntries(this.sp.map((s,i)=>[s.id,i]));const CS=128,CN=HALF*2/CS;this.CS=CS;this.CN=CN;this.cells=Array.from({length:CN*CN},()=>[]);
+ scatter(){const R=rng(1234),idx=Object.fromEntries(this.sp.map((s,i)=>[s.id,i]));const CS=128,CN=Math.ceil(HALF*2/CS);this.CS=CS;this.CN=CN;this.cells=Array.from({length:CN*CN},()=>[]);
   // coarse distance to road
-  const g=32,G=HALF*2/g,cd=new Float32Array(G*G).fill(999);for(const e of EDGES)for(let i=0;i<=e.n;i+=3){const a=(e.X[i]+HALF)/g|0,b=(e.Z[i]+HALF)/g|0;for(let q=-9;q<=9;q++)for(let p=-9;p<=9;p++){const x=a+p,z=b+q;if(x<0||z<0||x>=G||z>=G)continue;const d=Math.hypot(p,q)*g,k=z*G+x;if(d<cd[k])cd[k]=d;}}
+  const g=32,G=Math.ceil(HALF*2/g),cd=new Float32Array(G*G).fill(999);for(const e of EDGES)for(let i=0;i<=e.n;i+=3){const a=(e.X[i]+HALF)/g|0,b=(e.Z[i]+HALF)/g|0;for(let q=-9;q<=9;q++)for(let p=-9;p<=9;p++){const x=a+p,z=b+q;if(x<0||z<0||x>=G||z>=G)continue;const d=Math.hypot(p,q)*g,k=z*G+x;if(d<cd[k])cd[k]=d;}}
   const w=new Float64Array(M.NR);let tot=0;const put=(sp,x,z,s,sy=0)=>{const y=this.h(x,z)+sy;const cx=clamp((x+HALF)/CS|0,0,CN-1),cz=clamp((z+HALF)/CS|0,0,CN-1);const t=.86+R()*.28;this.cells[cz*CN+cx].push([idx[sp],x,y,z,R()*6.283,s,t*(.95+R()*.1),t,t*(.95+R()*.1)]);tot++;};
   const st=8.5,n=HALF*2/st|0;for(let j=0;j<n;j++)for(let i=0;i<n;i++){const x=-HALF+(i+R())*st,z=-HALF+(j+R())*st;const cdv=cd[clamp((z+HALF)/g|0,0,G-1)*G+clamp((x+HALF)/g|0,0,G-1)];const keep=cdv<130?1:cdv<290?.5:.1;const u=R();if(u>keep)continue;const h=this.h(x,z);if(h<2.6||h<(this.wetAt?.(x,z)??-9))continue;const d=this.dRoad(x,z);if(d<9.5||d<17&&Object.values(NODES).some(n=>Math.hypot(n[0]-x,n[1]-z)<19)||d<15&&this.roadNear(x,z)<9)continue;const cy=M.city(x,z);const s=M.shore(x,z);const sl=this.slope(x,z);
    M.regionWeights(x,z,w);let k=0,r=R();for(;k<M.NR-1;k++){r-=w[k];if(r<0)break;}const reg=RK[k];const cl=fbm(x*.008,z*.008,3)*.5+.5,q=R(),v=R();const o={x,z,h,d,s,sl,reg,cl,q,v,cy,w,put,R};this.plant(o);}
