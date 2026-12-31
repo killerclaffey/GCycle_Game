@@ -6,7 +6,7 @@
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
-    "test": "node test/purse.mjs && node test/save.mjs && node test/online.mjs && node test/pads.mjs && node test/bikes.mjs && node test/physics.mjs && node test/tricks.mjs"
+    "test": "node test/cave.mjs && node test/purse.mjs && node test/save.mjs && node test/online.mjs && node test/pads.mjs && node test/bikes.mjs && node test/physics.mjs && node test/tricks.mjs"
   },
   "dependencies": {
     "@fontsource-variable/bricolage-grotesque": "^6.0.2",
