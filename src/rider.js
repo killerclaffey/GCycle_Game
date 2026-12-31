@@ -26,7 +26,7 @@ export class Rider{
  body(){const L=this.look,k='b'+[L.jersey,L.accent,L.shorts,L.skin,L.socks,L.build,JSON.stringify(L.wear)].join();const g=this.bg=new THREE.Group();this.lean.add(g);const {B,sk}=BD.skeleton(g),m=this.bm=new THREE.SkinnedMesh(memo(k+'|1',()=>BD.bodyGeo(L)),BD.bodyMat(L));m.castShadow=true;m.receiveShadow=!this.o.bot;m.boundingSphere=new THREE.Sphere(V(0,.85,.05),1.1);g.add(m);m.bind(sk,new THREE.Matrix4());this.B=B;this.J={};this.lods.push([m,()=>memo(k+'|0',()=>BD.bodyGeo(L,1)),()=>memo(k+'|1',()=>BD.bodyGeo(L))]);
   this.hd=new THREE.Mesh(this.hg(this.mood||0,this.o.bot),PM);this.hd.scale.setScalar(HS);this.hd.castShadow=true;this.hd.receiveShadow=!this.o.bot;g.add(this.hd);this.lods.push([this.hd,()=>this.hg(this.mood||0,1),()=>this.hg(this.mood||0)]);this.W??={climb:0,stand:0,sprint:0,draft:0,tuck:0,drop:0};this.pose();}
  bodyOff(){this.bg.visible=false;}
-hg(m,lo=0){const L=this.look;return memo('h'+(lo?1:0)+[L.skin,L.hair,L.style,L.helmet,L.eyes,L.plume,L.tache,L.glass,L.lens,L.beard,L.bare,L.accent,JSON.stringify(L.face),m],()=>head(L,m,lo?1:0));}
+hg(m,lo=0){const L=this.look;return memo('h'+(lo?1:0)+[L.skin,L.hair,L.style,L.helmet,L.eyes,L.plume,L.tache,L.glass,L.lens,L.beard,L.bare,L.accent,L.fc,L.seed,JSON.stringify(L.face),m],()=>head(L,m,lo?1:0));}
  // work out every expression ahead of time, so a change of mood never costs a frame
  moods(){for(const m of[0,1,2])this.hg(m);}
  near(v,close=v){const k=v?close?2:1:0;if(this.nr!==k){this.nr=k;for(const o of this.dec)o.visible=v;for(const [o,a,b] of this.lods)o.geometry=k===2?b():a();}}

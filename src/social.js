@@ -2,7 +2,7 @@
 import * as THREE from 'three';import {Rider} from './rider.js';import {step} from './sim.js';import {clamp} from './util.js';
 export const MUSK={name:'The Three Stravatiers',jersey:'#2456b8',accent:'#fff6e5',pattern:'cross',shorts:'#1b2440',helmet:'#2456b8',socks:'#c8402f'};
 const {name:_n,...LOOK}=MUSK;
-const TRIO=[['Wattos',{skin:'#e6b08a',hair:'#241a17',bike:'#c8402f',style:'long',build:'slim'}],['Porthole',{skin:'#9a6240',hair:'#241a17',bike:'#f4b740',style:'curly',build:'strong'}],['Aeromis',{skin:'#f6d2b8',hair:'#a5642c',bike:'#eef2f0',style:'long',build:'mid'}]];
+const TRIO=[['Wattos',{fc:2,skin:'#e6b08a',hair:'#241a17',bike:'#c8402f',style:'long',build:'slim'}],['Porthole',{fc:7,skin:'#9a6240',hair:'#241a17',bike:'#f4b740',style:'curly',build:'strong'}],['Aeromis',{fc:5,skin:'#f6d2b8',hair:'#a5642c',bike:'#eef2f0',style:'long',build:'mid'}]];
 export const HOLD=300;
 const SHOUT=['All for one! And one for the KOM!','En garde. Or at least, on our wheel.','We do not stop. Not even for pastry.','Elbows in, moustaches out.'];
 const TALK={
@@ -18,7 +18,7 @@ const pick=a=>a[Math.random()*a.length|0];
 export class Social{
  // c: {scene,bots,me(),PH,ftp(),kg(),path(),toast,banner,fanfare,tag(),onHold(n)}
  constructor(c,world='hub'){this.c=c;this.w=world;const mk=(name,look,sp)=>{const r=new Rider(look,{bot:true});c.scene.add(r.g);r.g.visible=false;const b={r,name,sp,off:1,wkg:3,ph:{v:0,m:80,cda:.32,crr:.0042},s:0,lat:1.7,home:1.7,t:0,cad:92,tag:c.tag(name),p:{},vis:false,gap:1e6};c.bots.push(b);return b;};
-  this.trio=TRIO.map(([n,l],i)=>mk(n,{...LOOK,...l,plume:1,tache:1,fid:['sfive','aeroadnt','mcdone'][i],wid:'foursure',own:1},'sv'));this.gary=mk('Gary',{skin:'#e6b08a',hair:'#c9c4bd',style:'short',jersey:'#8db548',accent:'#e35d9a',pattern:'dots',shorts:'#5a3150',helmet:'#f4b740',bike:'#e35d9a',socks:'#fff3df',tache:1,build:'strong',fid:'session',pt:1},'gary');this.brenda=mk('Brenda, 80',{skin:'#f3cbb0',hair:'#ece9e4',style:'bun',jersey:'#d9839f',accent:'#fff6e5',trim2:'#8c4a6b',shorts:'#5b6478',socks:'#fff3df',build:'mid',bike:'#8fd0c4',eyes:'#4d7fa8',glass:'round',bare:1,face:{age:1,jaw:.98,cheek:1.12,long:-.004},lips:'#c4585f',wear:{top:'knit',leg:'long',shoe:'#b9a3c9',sit:1},moto:1},'brenda');this.all=[...this.trio,this.gary,this.brenda];this.reset();}
+  this.trio=TRIO.map(([n,l],i)=>mk(n,{...LOOK,...l,plume:1,tache:1,fid:['sfive','aeroadnt','mcdone'][i],wid:'foursure',own:1},'sv'));this.gary=mk('Gary',{fc:1,skin:'#e6b08a',hair:'#c9c4bd',style:'short',jersey:'#8db548',accent:'#e35d9a',pattern:'dots',shorts:'#5a3150',helmet:'#f4b740',bike:'#e35d9a',socks:'#fff3df',tache:1,build:'strong',fid:'session',pt:1},'gary');this.brenda=mk('Brenda, 80',{fc:6,skin:'#f3cbb0',hair:'#ece9e4',style:'bun',jersey:'#d9839f',accent:'#fff6e5',trim2:'#8c4a6b',shorts:'#5b6478',socks:'#fff3df',build:'mid',bike:'#8fd0c4',eyes:'#4d7fa8',glass:'round',bare:1,face:{age:1,jaw:.98,cheek:1.12,long:-.004},lips:'#c4585f',wear:{top:'knit',leg:'long',shoe:'#b9a3c9',sit:1},moto:1},'brenda');this.all=[...this.trio,this.gary,this.brenda];this.reset();}
  reset(){this.sv={st:'wait',t:200+Math.random()*240,hold:0,lost:0};this.b={st:'wait',t:0,cool:0};this.g={st:'wait',t:420+Math.random()*480,n:0};for(const b of this.all)this.hide(b);}
  hide(b){b.off=1;b.vis=false;b.r.g.visible=false;b.gap=1e6;b.tag.style.display='none';this.say(b,'');}
  say(b,t){b.sayT=t?6.5:0;b.tag.innerHTML=(t?`<q>${t}</q>`:'')+b.name;}
