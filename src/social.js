@@ -15,6 +15,8 @@ const BYE=['Oh no. The oven.','I parked in a loading zone. In April.','My mother
 const NEAR=['Nearly there, dear.','Not far now, love.','Just around this corner, dear.','You are doing ever so well.','Is it the bike, dear? It might be the bike.','I would wait, but I have scones in.','Same again tomorrow?'];
 const gap=(b,me)=>b.s-me.s;
 const pick=a=>a[Math.random()*a.length|0];
+// Trailville's trails are for mountain bikes and very few people, so the regulars stay on the pavement there
+export const onTrail=s=>M.W==='trail'&&!/paved|brick/.test(s||'');
 export class Social{
  // c: {scene,bots,me(),PH,ftp(),kg(),path(),toast,banner,fanfare,tag(),onHold(n)}
  constructor(c,world='hub'){this.c=c;this.w=world;const mk=(name,look,sp)=>{const r=new Rider(look,{bot:true});c.scene.add(r.g);r.g.visible=false;const b={r,name,sp,off:1,wkg:3,ph:{v:0,m:80,cda:.32,crr:.0042},s:0,lat:1.7,home:1.7,t:0,cad:92,tag:c.tag(name),p:{},vis:false,gap:1e6};c.bots.push(b);return b;};
@@ -37,10 +39,10 @@ export class Social{
     if(v.age>900||!free){v.st='go';v.age=0;}}
    if(v.st==='go'&&(Math.abs(L[0].s-me.s)>230||v.age>60)){L.forEach(b=>this.hide(b));v.st='wait';v.t=540+Math.random()*540;}}
   // Brenda: on any big climb, once you have started to suffer, she comes past
-  {const b=this.b,B=this.brenda;b.cool-=dt;if(b.st==='wait'){const hard=climb&&!climb.top&&climb.up>18&&me.p.grade>.035&&PH.v<8;b.t=hard?b.t+dt:0;if(b.t>14&&b.cool<0&&(v.st==='wait'||v.st==='hang')&&me.s>45){this.show(B,me.s-34,me.lat+(me.lat>0?-1.5:1.5));B.ph.v=PH.v+3;b.st='pass';b.age=0;b.said=0;}}
+  {const b=this.b,B=this.brenda;b.cool-=dt;if(b.st==='wait'){const hard=climb&&!climb.top&&climb.up>18&&me.p.grade>.035&&PH.v<8;b.t=hard?b.t+dt:0;if(b.t>14&&b.cool<0&&!onTrail(surf)&&(v.st==='wait'||v.st==='hang')&&me.s>45){this.show(B,me.s-34,me.lat+(me.lat>0?-1.5:1.5));B.ph.v=PH.v+3;b.st='pass';b.age=0;b.said=0;}}
    else{b.age+=dt;const d=B.s-me.s;if(!b.said&&d>-1.5){b.said=1;this.say(B,b.n?pick(NEAR):NEAR[0]);b.n=1;c.bell?.();}if(d>130||b.age>90){this.hide(B);b.st='wait';b.t=0;b.cool=240;}}}
   const g=this.g,G=this.gary;
-  if(g.st==='wait'){if(moving)g.t-=dt;if(g.t<=0&&v.st==='wait'&&this.room(300)){const k=/gravel|trail|two|wide|narrow|hardpack|seasonal|champagne|cobble/.test(surf||'')?'sfive':'session';G.r.setLook({...G.r.look,fid:k});g.k=k;this.show(G,me.s-30,me.lat+(me.lat>0?-1.35:1.35));G.ph.v=PH.v+2;g.st='with';g.age=0;g.stay=95+Math.random()*60;g.say=9;g.n=0;g.used=[];}}
+  if(g.st==='wait'){if(moving)g.t-=dt;if(g.t<=0&&v.st==='wait'&&!onTrail(surf)&&this.room(300)){const k=/gravel|trail|two|wide|narrow|hardpack|seasonal|champagne|cobble/.test(surf||'')?'sfive':'session';G.r.setLook({...G.r.look,fid:k});g.k=k;this.show(G,me.s-30,me.lat+(me.lat>0?-1.35:1.35));G.ph.v=PH.v+2;g.st='with';g.age=0;g.stay=95+Math.random()*60;g.say=9;g.n=0;g.used=[];}}
   else if(g.st==='with'){g.age+=dt;g.say-=dt;G.home=me.lat+(me.lat>0?-1.35:1.35);if(g.say<0&&Math.abs(G.s-me.s)<8){g.say=15+Math.random()*7;const pool=g.n===1?[WRONG[g.k]]:g.n===0?['Hello! I am Gary.']:[...TALK.any,...(TALK[M.W==='hub'?region:this.w]||[]),...(TALK[M.W==='hub'?region:this.w]||[])].filter(q=>!g.used.includes(q));const q=pick(pool);g.used.push(q);g.n++;this.say(G,q);}if(g.age>g.stay&&g.say>4){g.st='bye';g.age=0;g.back=Math.random()<.5;this.say(G,pick(BYE));}}
   else if(g.st==='bye'){g.age+=dt;if(g.age>3&&(Math.abs(G.s-me.s)>120||g.age>40)){this.hide(G);g.st='wait';g.t=1500+Math.random()*1500;}}}
  room(n){const p=this.c.path(),me=this.c.me();return p.loop?p.total>n*1.5:me.s>60&&p.total-me.s>150;}
