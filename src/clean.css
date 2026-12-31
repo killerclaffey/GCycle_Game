@@ -110,7 +110,7 @@ body #trk .box{background:none;padding:4px 0;border-radius:0;text-shadow:0 1px 2
 /* a test, a lesson or a race has your whole attention: the road choices, stops, chat and segment step aside */
 #hud.fx :is(#turn,#stop,#chat,#sv),body:has(#hud.fx) #trk .say,#hud.fx #tp .dw{display:none!important}#hud.fx:after{opacity:0}
 /* signs to the other worlds */
-.pl.wy{display:flex;align-items:center;gap:9px}.pl.wy svg{width:26px;height:26px;color:var(--sun);filter:drop-shadow(0 0 5px #000)}.pl.wy.l svg{transform:scaleX(-1)}.pl.wy.r{flex-direction:row-reverse}
+.pl.wy{display:flex;align-items:center;gap:9px}.pl.wy svg{width:26px;height:26px;color:var(--sun);filter:drop-shadow(0 0 5px #000)}.pl.wy.l svg{transform:scaleX(-1)}.pl.wy.u svg{transform:rotate(-90deg)}.pl.wy.ul svg{transform:rotate(-135deg)}.pl.wy.dl svg{transform:rotate(135deg)}.pl.wy.r{flex-direction:row-reverse}
 /* one screen for devices, and the save file */
 .cx{font-size:18px;line-height:1.45}.dvl{display:flex;flex-direction:column}.dev.dv{display:grid;grid-template-columns:34px 1fr auto;gap:16px;align-items:center;border-top:1px solid var(--ln);padding:14px 0}.dv:last-child{border-bottom:1px solid var(--ln)}.dv svg{width:34px;height:34px;color:#85847f}.dv.on svg{color:var(--ink)}.dv b{display:block;font:600 23px/1.1 var(--dis)}.dv span{color:var(--dim);font-size:15.5px}.dv em{font:600 19px/1 var(--dis);color:var(--dim);font-style:normal}.dv.on em{color:var(--good)}
 .dvb{display:flex;flex-direction:column;align-items:flex-end;gap:4px}.dvb .lnk{color:var(--dim);font-size:15px}.dev.dv svg{align-self:start;margin-top:3px}.dv.new{box-shadow:inset 3px 0 var(--salmon);background:rgba(246,241,230,.13);padding:14px 12px}.dv.new svg{color:var(--ink)}.dv.new em{color:var(--ink)}
@@ -146,3 +146,4 @@ body #trk .ky{display:none}body #trk{width:92vw}body #trk .box{gap:14px}body #tr
 
 /* the museum is out */
 .shr .s-musb,.shr .s-hist{display:none}
+.pl,.pl:hover{text-shadow:0 0 2px rgb(var(--night)),0 0 4px rgba(var(--night),.95),0 0 9px rgba(var(--night),.95),0 0 20px rgba(var(--night),.85)}
