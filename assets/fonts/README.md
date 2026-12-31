@@ -22,5 +22,19 @@ Logo lettering is cut from open fonts under the SIL Open Font License 1.1, a few
 - `karen`: bowlby-one
 - `nerd`: varela-round
 - `scram`: titillium-web
+- `pw`: oxanium
+- `col`: cinzel
+- `bia`: lobster
+- `bat`: abril-fatface
+- `rib`: uncial-antiqua
+- `slow`: bungee
+- `argo`: syne
+- `neon`: tilt-neon
+- `zz`: dela-gothic-one
+- `puff`: chewy
+- `winn`: shrikhand
+- `snz`: knewave
+- `grov`: josefin-sans
+- `pain`: russo-one
 
 License text: https://openfontlicense.org

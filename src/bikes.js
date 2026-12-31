@@ -13,7 +13,8 @@ export const massOf=(b,kg)=>kg+b.kg+1.5;
 // the flat and 11% on a climb at a steady cadence. The parts drawn on a bike only matter for how it looks and sounds.
 const list=a=>a.map((ratio,i)=>({n:i+1,ratio}));
 export const GEARS={road:list([.75,.85,.95,1.06,1.18,1.31,1.45,1.59,1.74,1.89,2.06,2.23,2.42,2.61,2.82,3.03,3.26,3.5,3.75,4.01,4.28,4.57,4.88,5.2]),mtb:list([.6,.77,.97,1.2,1.45,1.74,2.06,2.42,2.82,3.26,3.75,4.28])};
-export const gearsOf=type=>type==='mtb'?GEARS.mtb:GEARS.road;
+// a bike with one real gear gets a list of one, so the trainer is set to it once and never moved
+export const gearsOf=(type,one)=>one?[{n:1,ratio:one}]:type==='mtb'?GEARS.mtb:GEARS.road;
 export const cadAt=(v,ratio,circ)=>v/(ratio*circ)*60;
 export function bestGear(L,v,circ,cad=88){let b=0,e=1e9;L.forEach((g,i)=>{const d=Math.abs(Math.log(Math.max(20,cadAt(v,g.ratio,circ))/cad));if(d<e){e=d;b=i;}});return b;}
 export const natural=(fg,o)=>steadyV(o.ftp*.65,fg,o.m,o.cda,o.crr)/(82/60*o.circ);

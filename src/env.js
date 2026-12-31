@@ -1,5 +1,5 @@
 // Sky, light, fog, water and shared materials
-import * as THREE from 'three';
+import * as THREE from 'three';import {NIGHT} from './paint.js';
 import {HALF,N} from './map.js';
 import {lerp} from './util.js';
 export const U={time:{value:0},wind:{value:1},far:{value:900},cam:{value:new THREE.Vector3()},night:{value:0}};
@@ -80,7 +80,7 @@ export class Env{
   this.fogC=new THREE.Color();this.fogD=.0002;this.tgtC=new THREE.Color();this.weather=true;this.set('day');}
  set(k){this.key=k;const T=this.T=TIMES[k],u=this.skyU;u.top.value.set(T.top);u.mid.value.set(T.mid);u.hor.value.set(T.hor);u.cl.value.set(T.cloud);u.sh.value.set(T.shade);u.sunc.value.set(T.sun);u.night.value=T.night;
   const e=T.el*Math.PI/180,a=T.az*Math.PI/180;this.dir=new THREE.Vector3(Math.sin(a)*Math.cos(e),Math.sin(e),Math.cos(a)*Math.cos(e));u.sd.value.copy(this.dir);
-  this.sun.color.set(T.sun);this.sun.intensity=T.si;this.hemi.color.set(T.mid).lerp(new THREE.Color('#fff'),.45);this.hemi.intensity=T.amb*.75;this.wU.lum.value=T.lum||(T.night>.9?.5:1);U.night.value=T.night>.3?T.night:0;this.r.toneMappingExposure=T.exp;
+  this.sun.color.set(T.sun);this.sun.intensity=T.si;this.hemi.color.set(T.mid).lerp(new THREE.Color('#fff'),.45);this.hemi.intensity=T.amb*.75;this.wU.lum.value=T.lum||(T.night>.9?.5:1);U.night.value=NIGHT.value=T.night>.3?T.night:0;this.r.toneMappingExposure=T.exp;
   // small image-based light from a gradient room
   const s=new THREE.Scene(),g=new THREE.SphereGeometry(10,24,16),p=g.attributes.position,c=new Float32Array(p.count*3),q=new THREE.Color(),gr=new THREE.Color('#d2cfbd').multiplyScalar(T.night>.9?.35:.8);
   for(let i=0;i<p.count;i++){const y=p.getY(i)/10;if(y<0)q.set(T.hor).lerp(gr,Math.min(1,-y*4));else q.set(T.hor).lerp(new THREE.Color(T.top),Math.min(1,y*1.4));c.set([q.r,q.g,q.b],i*3);}g.setAttribute('color',new THREE.BufferAttribute(c,3));
