@@ -55,5 +55,8 @@ Logo lettering is cut from open fonts under the SIL Open Font License 1.1, a few
 - `bs`: permanent-marker
 - `prov`: staatliches
 - `decaf`: lilita-one
+- `exl`: orbitron
+- `park`: michroma
+- `lunch`: comfortaa
 
 License text: https://openfontlicense.org

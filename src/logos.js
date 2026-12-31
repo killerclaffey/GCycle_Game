@@ -8,6 +8,7 @@ function schlep(x,h){x.save();x.scale(h/10,h/10);let w=0;for(const c of'SCHLEP')
 // lettering style: [text, slant, letter spacing, stretch, cut line]. Each brand has its own few letters, see assets/fonts
 const ST={part:['CAPITALIZED',-.1,-.045,.86],sir:['sirv\u00e9lo',0,.012,1.1],lore:['loredale',0,-.055,1],ditch:['DITCH',-.2,.05,1,1],scoot:['SCOOT',-.24,-.02,1.22],med:['MEDIUM',0,.01,1.02],reas:['REASON',0,.1,.9],loaf:['lo\u00e4f',0,-.03,1.12],guack:['Guac',-.06,-.02,.92],old:['OT',-.1,.02,1.25],gg:['GORILLA GRAVY',0,.01,.82],divot:['divot',-.12,-.02,1.2],good:['Goody',0,0,1.1],allow:['ALLOWED',0,.17,1],big:['BIGFOOT',-.06,.01,.98],
  resv:['RESERVATION',0,.12,.95],rink:['RED INK',0,.05,1.05],champ:['Champagnolo',0,0,1],havoc:['HAVOC',-.22,-.02,1.15],gath:['GATHER',0,.04,1.1],heavy:['HEAVYWEIGHT',0,.0,.92],
+ exl:['EX LABS',0,.06,1],park:['PARKINGSPACE',-.1,0,.86],lunch:['lunch',0,-.02,1.1],
  jel:['Jel\u00e9e',-.06,0,1.05],zip:['ZIPPY',-.1,.02,1.15],ched:['DC CHED',-.08,.01,1.08],ind:['industry 4.5',0,-.01,1.04],karen:['KAREN QUEEN',0,.05,.86],nerd:['nerd',0,.05,1.1],scram:['SCRAM',-.14,.02,1.2],
  pw:['C-WORKS',-.2,.03,1.1],col:['COLDNACHO',0,.02,.95],bia:['Bianchovy',0,0,1.05],bat:['BATTAGLEAM',0,.03,.95],rib:['Ribbitwell',0,0,1],slow:['SLOWVAGEN',.2,-.02,1.08],argo:['ARGONOPE',0,.04,.92],neon:['Radon 86',0,.03,1.05],zz:['4Z',-.12,-.02,1.15],snz:['SANTA SNUZ',-.06,.0,1.12],ally:['ALLEGED',0,.3,1.0],willy:['Willy',0,.0,1.15],prov:['PROVINCE',0,.05,1.08],frac:['FRACTION',0,.04,.92],sph:['SPHERE',0,.02,1.05],pin:['PINOCCHIO',-.16,-.01,1.05],oy:['OYVEY',-.14,.05,.95],nuke:['FALLOUT',0,.05,1.15],jone:['Joneses',0,.0,1.05],stain:['STAIN',0,.03,1.15],closed:['CLOSED',0,.2,1.12],bs:['BS BIKES',0,.02,1],decaf:['decaf',-.12,-.01,1.12],pain:['NOOBHURT',-.12,.01,1],puff:['Puffy',0,.01,1.15],winn:['Schwinnebago',0,0,1],grov:['grovel',0,.16,1]};
 export const LF=Object.keys(ST);
@@ -49,6 +50,12 @@ const BD={
  prov:['#1f2a33','#f2efe6',sq,x=>{x.lineWidth=5;x.beginPath();x.roundRect(13,28,74,44,8);x.stroke();T(x,'42069',50,51,24);for(const [a,b] of[[21,35],[79,35],[21,65],[79,65]]){cir(x,a,b,2.4);x.fill();}}],
  // a winged W with a bell on it
  willy:['#a4582c','#fbeede',shield,x=>{x.lineJoin='miter';ln(x,9,[24,34],[37,68],[50,42],[63,68],[76,34]);cir(x,50,26,7);x.fill();}],
+ // a name badge with the name taken off
+ exl:['#10191c','#d5dde0',sq,x=>{x.lineWidth=4;x.beginPath();x.roundRect(20,30,60,48,7);x.stroke();x.fillRect(42,18,16,8);ln(x,3,[50,26],[50,34]);cir(x,36,51,7);x.fill();x.beginPath();x.arc(36,69,11,Math.PI,0);x.fill();x.fillRect(53,46,20,8);x.fillRect(53,59,14,6);}],
+ // the last one left, and it is between two pillars
+ park:['#127a72','#f4f4f1',sq,x=>{T(x,'P',50,42,56);ln(x,5,[22,70],[22,88]);ln(x,5,[78,70],[78,88]);ln(x,3,[34,80],[66,80]);}],
+ // a sandwich, cut corner to corner
+ lunch:['#f0b23a','#4a2a14',disc,x=>{x.beginPath();x.moveTo(20,44);x.lineTo(50,22);x.lineTo(80,44);x.closePath();x.fill();x.fillStyle='#3f8a3a';x.beginPath();x.moveTo(16,49);for(let i=0;i<=8;i++)x.lineTo(16+i*8.5,i%2?58:50);x.lineTo(84,49);x.fill();x.fillStyle='#c4303a';x.fillRect(19,59,62,6);x.fillStyle='#4a2a14';x.beginPath();x.roundRect(18,67,64,10,4);x.fill();}],
  // one over a bigger one
  frac:['#101214','#f2f3f3',sq,x=>{T(x,'1',50,29,36);x.fillRect(22,48,56,5);T(x,'2',50,74,36);}],
  // a ball that swears it is a cube
