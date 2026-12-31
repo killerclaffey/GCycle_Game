@@ -1,0 +1,9 @@
+// What a full race field costs: every rider packed around you, in each world. node tools/bikes/race.mjs [file.html] [quality]
+import {createRequire} from 'module';import path from 'node:path';const {chromium}=createRequire(import.meta.url)('playwright');
+const f=path.resolve(process.argv[2]||'dist/Cycletropolis.html'),b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']}),p=await b.newPage({viewport:{width:640,height:360}});p.on('pageerror',e=>console.log('ERR',e.stack.slice(0,500)));
+for(const Q of (process.argv[3]||'low,medium,high').split(',')){await p.goto('file://'+f+'?q='+Q);await p.waitForFunction('window.RS?.home',null,{timeout:90000});
+ for(const w of['hub','trail','cloud'])console.log(Q,w,JSON.stringify(await p.evaluate(async w=>{RS.hold(true);if(RS.M.W!==w)await RS.travel(w);RS.setDemo(true);const r=RS.M.ROUTES.filter(r=>r.km>5)[0]||RS.M.ROUTES[0];RS.pick(r.id);RS.startRide();RS.me.s=RS.path.total*.3;RS.placeBots();RS.snap?.();
+  let n=0;const T=[];for(let i=0;i<14;i++){const B=RS.bots.filter(b=>!b.sp);B.forEach((b,k)=>{b.s=RS.me.s+(k%2?1:-1)*(k>>1)*2.2;});const t=performance.now();RS.frame(performance.now()+i*33);if(i>5)T.push(performance.now()-t);}
+  let all=0,bike=0,sh=0;const R=new Set([RS.me.r?.g||RS.me.g,...RS.bots.map(b=>b.r.g)]);RS.scene.traverseVisible(o=>{if(!o.isMesh)return;const t=(o.geometry.index?.count??o.geometry.attributes.position.count)/3*(o.isInstancedMesh?o.count:1);all+=t;let q=o;while(q&&!R.has(q))q=q.parent;if(q){bike+=t;if(o.castShadow)sh+=t;}});
+  n=RS.bots.filter(b=>b.vis).length;T.sort((a,b)=>a-b);const o={riders:n,total:(all/1e6).toFixed(2)+'M',riding:(bike/1e6).toFixed(2)+'M',shadows:(sh/1e6).toFixed(2)+'M',ms:+T[4].toFixed(0)};RS.ride.t=0;RS.endRide();return o;},w)));}
+await b.close();

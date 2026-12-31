@@ -49,7 +49,7 @@ const shM=new THREE.MeshBasicMaterial({map:shTex,transparent:true,depthWrite:fal
 /* ---- a bike with nobody on it. The game's own materials stay as they are: these are copies lit by the studio ---- */
 const copy=m=>{const c=m.clone();c.onBeforeCompile=m.onBeforeCompile;c.customProgramCacheKey=m.customProgramCacheKey;return c;};
 class Bike extends Rider{body(){this.W={};this.pose();}
- pose(){const f=this.phase=1.05;this.wr.rotation.x=this.w;this.wf.rotation.x=this.wf_||0;this.ck.rotation.x=f;for(const s of[1,-1]){const a=f+(s>0?0:Math.PI),o=this.pd[s>0?1:0];o.position.set(s*.108,.285-Math.cos(a)*.17,-.02-Math.sin(a)*.17);o.rotation.x=0;}}
+ pose(){const f=this.phase=1.05;this.wr.rotation.x=this.w;this.wf.rotation.x=this.wf_||0;this.ck.rotation.x=f;this.dv?.turn(f);for(const s of[1,-1]){const a=f+(s>0?0:Math.PI),o=this.pd[s>0?1:0];o.position.set(s*(.108+(this.dx||0)),.285-Math.cos(a)*.17,-.02-Math.sin(a)*.17);o.rotation.x=0;}}
  dress(){const old=this.fp.material,P=partsMat();this.ms=[];const seen=new Map();this.g.traverse(o=>{if(!o.isMesh)return;const m=o.material;if(!seen.has(m)){const c=m===old&&!this.mud?P:copy(m);if('envMap'in c&&!m.isMeshBasicMaterial)c.envMap=ENV;if(m.userData.dirt)c.userData.dirt=m.userData.dirt;seen.set(m,c);this.ms.push([c,m===old?1.15:Math.min(1.5,m.envMapIntensity??1)]);}o.material=seen.get(m);if(shop())o.castShadow=false;});return this;}
  free(){for(const [m] of this.ms)m.dispose();this.cl?.forEach(g=>g.dispose());}
  light(l){for(const [m,k] of this.ms)if('envMapIntensity'in m)m.envMapIntensity=k*l;}}

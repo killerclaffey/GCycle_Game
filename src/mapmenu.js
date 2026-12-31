@@ -122,7 +122,7 @@ export function makeMenu(R,getBike,HM,shadow=3072){survey(HM);sites();sd=11;cons
  SC.render=()=>R.render(scene,cam);return SC;}
 
 /* the bike on the roof of the Bike Shop: the one you ride, with nobody on it */
-class Display extends Rider{body(){this.W={};this.pose();}pose(){const f=1.05;this.ck.rotation.x=f;for(const s of[1,-1]){const a=f+(s>0?0:Math.PI),o=this.pd[s>0?1:0];o.position.set(s*.108,.285-Math.cos(a)*.17,-.02-Math.sin(a)*.17);o.rotation.x=0;}}}
+class Display extends Rider{body(){this.W={};this.pose();}pose(){const f=1.05;this.ck.rotation.x=f;this.dv?.turn(f);for(const s of[1,-1]){const a=f+(s>0?0:Math.PI),o=this.pd[s>0?1:0];o.position.set(s*(.108+(this.dx||0)),.285-Math.cos(a)*.17,-.02-Math.sin(a)*.17);o.rotation.x=0;}}}
 export function displayBike(look,env){const b=new Display(look,{}),own=b.fp.material,P=partsMat(),seen=new Map();b.g.traverse(o=>{if(!o.isMesh)return;const m=o.material;if(!seen.has(m)){let c=P;if(m!==own){c=m.clone();c.onBeforeCompile=m.onBeforeCompile;c.customProgramCacheKey=m.customProgramCacheKey;}if('envMap'in c&&!m.isMeshBasicMaterial)c.envMap=env;seen.set(m,c);}o.material=seen.get(m);});b.g.userData.free=()=>{for(const c of seen.values())c.dispose();b.cl?.forEach(g=>g.dispose());};return b.g;}
 /* ---- the words over the map. ctx() -> {logo,coin,coins,level,xp,sound,dev:{on,busy,off,name},bike:{name,maker,logo,nums},nums:{place:[[value,label]]}} ---- */
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;'),cl=(x,a,b)=>Math.min(b,Math.max(a,x));

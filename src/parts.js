@@ -77,7 +77,7 @@ function swap(b,mesh,jobs){const g=mesh.geometry=keep(b,mesh.geometry.clone()),c
 const hex=c=>c==='oil'?'oil':COL[c][1],on=f=>f&&f.c&&f.c!=='stock';
 const boltM={},keep=(b,g)=>{(b.cl??=[]).push(g);return g;};
 // b.cl collects what this bike alone uses, so it can be freed when the parts change
-export function dressParts(b,k,wid,fit,env){b.ms??=[];const F=G.FRAMES[k],tw=BKit.tireOf(k),R=.342-tw,geo=BKit.geoOf(k),wj=[],fj=[];
+export function dressParts(b,k,wid,fit,env){b.ms??=[];const F=G.FRAMES[k],tw=BKit.tireOf(k),geo=BKit.geoOf(k),R=(geo.wr||.342)-tw,wj=[],fj=[];
  if(on(fit.hubs))wj.push([HC,hex(fit.hubs.c),[.95,.24],null,(x,y,z)=>x*9+Math.atan2(y,z)/6.283]);
  if(on(fit.spokes))wj.push([SC,hex(fit.spokes.c),[.7,.32],null,(x,y,z)=>Math.atan2(y,z)/6.283]);
  if(on(fit.tires)){const side=F.t==='gravel'?'#a67c4e':F.t==='road'?'#232528':'#26282b';wj.push([side,hex(fit.tires.c),[0,.75],(x,y,z)=>Math.hypot(y,z)>R-tw*.75]);}
@@ -92,6 +92,7 @@ export function dressParts(b,k,wid,fit,env){b.ms??=[];const F=G.FRAMES[k],tw=BKi
  // drivetrain: cranks, rings, cassette and derailleur in the maker's own finish
  const gr=kinds('group',k,wid).L.includes(fit.group?.k)?fit.group.k:'stock',GR={ultimato:['#3a3f45','#5b6268','#aab1b5','#3a3f45'],durable:['#16181c','#1f2226','#c9ced1','#16181c'],rouge:['#101113','#d9dde0','#b9c0c4','#b01f2a'],champ:['#0e0f11','#d8dcde','#c9a86a','#c9ced1'],extra:['#4a4f55','#23262a','#aab1b5','#4a4f55'],seagull:['#101113','#c9a24a','#c9a24a','#101113']}[gr];
  if(GR){const c=['champ','rouge','seagull'].includes(gr)?[.3,.16]:[.9,.24],j=[['#121417',GR[0],c],['#15171a',GR[0],c],['#aeb5b9',GR[1],[.95,.22]],['#8c9498',GR[1],[.95,.26]]];if(b.ck)swap(b,b.ck,j);const back=(x,y,z)=>z<-.3&&y<.5;fj.push(['#c3c9cc',GR[2],null,back],['#202428',GR[3],[.7,.25],(x,y,z)=>back(x,y,z)&&x<-.03]);}
+ b.dv?.dress((o,j)=>swap(b,o,j),{chain:on(fit.chain)?hex(fit.chain.c):null,group:GR});
  // bottle
  const bot=BKit.BOTTLE[k],bt=fit.bottle||{};
  if(bot){const [O,U]=bot,at=(x,y,z)=>{const d=V(x,y,z).sub(O),h=d.dot(U);return[h,Math.sqrt(Math.max(0,d.lengthSq()-h*h))];},inB=(x,y,z)=>{const [h,q]=at(x,y,z);return h>-.004&&h<.19&&q<.0385;};
@@ -109,6 +110,6 @@ export function dressParts(b,k,wid,fit,env){b.ms??=[];const F=G.FRAMES[k],tw=BKi
  {const c=on(fit.bb)?fit.bb.c:fit.bb&&fit.bb.k!=='stock'?'silver':'black';for(const x of[-1,1])for(const [r,w,o] of[[.0262,.011,.0445],[.022,.006,.0525]]){const g=keep(b,new THREE.CylinderGeometry(r,r,w,40).rotateZ(Math.PI/2)),m=new THREE.MeshStandardMaterial({color:c==='oil'?'#ffffff':c==='black'?'#24272b':COL[c][1],vertexColors:c==='oil',metalness:.95,roughness:.25,envMap:env||null});if(c==='oil'){const p=g.attributes.position,a=[];for(let i=0;i<p.count;i++){const q=slick(Math.atan2(p.getY(i),p.getZ(i))/6.283);a.push(q.r,q.g,q.b);}g.setAttribute('color',new THREE.Float32BufferAttribute(a,3));}const e=new THREE.Mesh(g,m);e.position.set(x*o,.285,-.02);b.lean.add(e);b.ms.push([m,1.2]);}}
  const X=V(-1,0,0),rr=(F.t==='mtb'?.066:F.t==='gravel'?.083:.098)*.74;let i=0;
  if(b.ck){for(let j=0;j<4;j++)bolt(b.ck,V(-.0525,Math.cos(j*1.571)*rr,Math.sin(j*1.571)*rr),X,.0062,i++);bolt(b.ck,V(-.0885,0,0),X,.0095,i++);}
- bolt(b.wf,V(-.0535,0,0),X,.0085,i++,.007);bolt(b.lean,V(-.071,.324,-.446),X,.0065,i++);
+ bolt(b.wf,V(-.0535,0,0),X,.0085,i++,.007);bolt(b.lean,V(-.071-(geo.dx||0),geo.REAR.y-.016,geo.REAR.z-.016),X,.0065,i++);
  if(!F.sh.quill&&!F.sh.bar&&!F.sh.vstem)for(const x of[-1,1])for(const y of[-1,1])bolt(b.lean,V(x*.0125,B.y+y*.0095,B.z+.0165),V(0,0,1),.0046,i++,.005);
 }

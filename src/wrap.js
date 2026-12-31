@@ -1,0 +1,18 @@
+// Stickers that follow the tube they are on. The tube is sliced across, like bread, and each slice says how far out its skin is,
+// so a logo bends round any shape of tube at its true size instead of standing off it as a flat card.
+import * as THREE from 'three';
+const TAU=Math.PI*2;
+// skin: frame geometry. c: middle of the sticker on the tube's own axis. A: along the tube, N: out through the sticker, W: round the tube. la, lb: size along and around.
+// rn, rw: the tube's half size toward N and W, used to tell the tube from anything bolted near it. uv: [u0,v0,width,height] of the picture, turn: the picture's width goes round the tube, not along it
+export function wrap(skin,{c,A,N,W,la,lb,rn,rw,uv,turn=0,lift=.0005,n=Math.max(6,Math.round(la/.0085)),m=Math.max(8,Math.round(lb/.005))}){const p=skin.attributes.position.array,ix=skin.index?.array,T=(ix?ix.length:p.length/3)/3,R=Math.max(rn,rw)*1.5,cols=Array.from({length:n+1},()=>[]),q=[0,0,0,0,0,0,0,0,0],st=la/n;
+ for(let t=0;t<T;t++){let far=0,lo=9,hi=-9;for(let j=0;j<3;j++){const i=(ix?ix[t*3+j]:t*3+j)*3,x=p[i]-c.x,y=p[i+1]-c.y,z=p[i+2]-c.z,a=x*A.x+y*A.y+z*A.z,b=x*N.x+y*N.y+z*N.z,d=x*W.x+y*W.y+z*W.z;q[j*3]=a;q[j*3+1]=b;q[j*3+2]=d;lo=Math.min(lo,a);hi=Math.max(hi,a);if(Math.hypot(b,d)<R*1.6)far++;}if(!far||hi<-la/2||lo>la/2)continue;
+  for(let i=Math.max(0,Math.ceil((lo+la/2)/st)),e=Math.min(n,Math.floor((hi+la/2)/st));i<=e;i++){const s=i*st-la/2,h=[];for(let j=0;j<3;j++){const u=j*3,v=(j+1)%3*3,du=q[u]-s,dv=q[v]-s;if(du*dv<0||du===0&&dv!==0){const k=du/(du-dv);h.push(q[u+1]+(q[v+1]-q[u+1])*k,q[u+2]+(q[v+2]-q[u+2])*k);}}if(h.length>=4)cols[i].push(h);}}
+ const K=36,F=1.75,gap=(f)=>1/Math.pow(Math.pow(Math.abs(Math.cos(f))/rn,2.4)+Math.pow(Math.abs(Math.sin(f))/rw,2.4),1/2.4);
+ // how far out the skin is at each angle of each slice
+ const rad=cols.map(S=>Array.from({length:2*K+1},(_,k)=>{const f=(k/K-1)*F,cs=Math.cos(f),sn=Math.sin(f),g=gap(f);let r=0;for(const [x0,y0,x1,y1] of S){const d0=x0*sn-y0*cs,d1=x1*sn-y1*cs;if(d0*d1>0||d0===d1)continue;const t=d0/(d0-d1),x=x0+(x1-x0)*t,y=y0+(y1-y0)*t,l=x*cs+y*sn;if(l>r&&l<g*1.45)r=l;}return r>g*.55?r:0;}));
+ for(let k=0;k<=2*K;k++){for(let i=0;i<=n;i++)if(!rad[i][k]){let a=i,b=i;while(a>=0&&!rad[a][k])a--;while(b<=n&&!rad[b][k])b++;const g=gap((k/K-1)*F);rad[i][k]=-(a<0&&b>n?g:a<0?Math.abs(rad[b][k]):b>n?Math.abs(rad[a][k]):Math.max(Math.abs(rad[a][k]),Math.abs(rad[b][k])));}for(let i=0;i<=n;i++)rad[i][k]=Math.abs(rad[i][k]);}
+ const P=[],U=[],I=[];for(let i=0;i<=n;i++){const X=[],Y=[],L=[];for(let k=0;k<=2*K;k++){const f=(k/K-1)*F,r=rad[i][k]+lift;X.push(Math.cos(f)*r);Y.push(Math.sin(f)*r);}L[K]=0;for(let k=K+1;k<=2*K;k++)L[k]=L[k-1]+Math.hypot(X[k]-X[k-1],Y[k]-Y[k-1]);for(let k=K-1;k>=0;k--)L[k]=L[k+1]-Math.hypot(X[k]-X[k+1],Y[k]-Y[k+1]);
+  for(let j=0,k=0;j<=m;j++){const s=(j/m-.5)*lb;while(k<2*K-1&&L[k+1]<s)k++;const t=Math.min(1,Math.max(0,(s-L[k])/(L[k+1]-L[k]||1))),b=X[k]+(X[k+1]-X[k])*t,d=Y[k]+(Y[k+1]-Y[k])*t,a=i*st-la/2;P.push(c.x+A.x*a+N.x*b+W.x*d,c.y+A.y*a+N.y*b+W.y*d,c.z+A.z*a+N.z*b+W.z*d);const g=i/n,h=j/m;U.push(uv[0]+(turn?h:g)*uv[2],uv[1]+(turn?g:h)*uv[3]);}}
+ const flip=A.clone().cross(W).dot(N)<0;for(let i=0;i<n;i++)for(let j=0;j<m;j++){const a=i*(m+1)+j,b=a+m+1;flip?I.push(a,a+1,b,b,a+1,b+1):I.push(a,b,a+1,a+1,b,b+1);}
+ return{P,U,I};}
+export function join(L){const P=[],U=[],I=[];for(const s of L){const o=P.length/3;for(const v of s.P)P.push(v);for(const v of s.U)U.push(v);for(const v of s.I)I.push(v+o);}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setIndex(I);g.computeVertexNormals();return g;}
