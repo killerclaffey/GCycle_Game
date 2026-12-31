@@ -1,6 +1,7 @@
 // The whole of a rider's progress as one save: what is in it, reading one back, and joining two together.
 // Used by the save file (autosave.js) and by cloud saves (online/account.js). No page or browser code here, so it runs in the tests.
 import {levelOf} from './purse.js';
+// the names in here are from before the game was renamed. They stay, or older saves would stop loading
 export const VERSION=1,APP='cycletropolis',PREFIX='rainshadow.';
 // Every key the game keeps in the browser is in one of these two lists. test/save.mjs fails when a new one is in neither.
 export const KEYS=['settings','purse','rides','prs','pbs','done','stamps','eggs','kits','wear','padmap','trio','rode-cloud','serial','tricks','trickn'];
@@ -26,8 +27,8 @@ const CLEAN={
  wear:v=>map(v,w=>isO(w)?deep(w):undefined),padmap:v=>isO(v)?deep(v):undefined,tricks:v=>isO(v)?deep(v):undefined,
  trio:pos,serial:pos,trickn:pos,...Object.fromEntries(SETS.map(k=>[k,ids]))};
 export function clean(data){const o={};if(isO(data))for(const k of KEYS)if(data[k]!==undefined&&data[k]!==null){const v=CLEAN[k](data[k]);if(v!==undefined)o[k]=v;}return o;}
-export function parse(text){let s;try{s=JSON.parse(text);}catch{throw Error('That file is not a Cycletropolis save.');}
- if(!isO(s)||s.app!==APP||!isO(s.data))throw Error('That file is not a Cycletropolis save.');if(!(s.v>=1))throw Error('That save is damaged.');if(s.v>VERSION)throw Error('That save is from a newer version of the game. Update the game first.');
+export function parse(text){let s;try{s=JSON.parse(text);}catch{throw Error('That file is not a Grand Cyclissimo save.');}
+ if(!isO(s)||s.app!==APP||!isO(s.data))throw Error('That file is not a Grand Cyclissimo save.');if(!(s.v>=1))throw Error('That save is damaged.');if(s.v>VERSION)throw Error('That save is from a newer version of the game. Update the game first.');
  return{app:APP,v:VERSION,at:isNaN(Date.parse(s.at))?new Date(0).toISOString():new Date(s.at).toISOString(),data:clean(s.data)};}
 
 // a few numbers to recognize a save by
