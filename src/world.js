@@ -4,7 +4,7 @@ import {buildLocal} from './local.js';
 import * as THREE from 'three';
 import * as M from './map.js';import {HALF,CELL,N,EDGES,EMAP,NODES,RK} from './map.js';
 import {siteCafes,buildCafes,arch} from './cafes.js';import {buildSegs,segColor} from './segs.js';
-import {turns,leadsTo,portalOpen} from './sim.js';
+import {turns,leadsTo,portalOpen} from './sim.js';import {roadOut} from './roadout.js';
 import * as K from './kit.js';
 import {mat,U,NOISE,LAMPS} from './env.js';
 import {rng,clamp,lerp,sstep,fbm,vnoise,hash2} from './util.js';
@@ -170,7 +170,7 @@ export class World{
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nr,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(ix);const T=new THREE.CanvasTexture(c);T.colorSpace=THREE.SRGBColorSpace;T.anisotropy=8;this.root.add(new THREE.Mesh(g,new THREE.MeshStandardMaterial({map:T,roughness:.7})));
   this.inst(K.merge([K.at(K.cyl(.09,.08,3.6,'#7b868c',8),-1.2,-.3,-.02),K.at(K.cyl(.09,.08,3.6,'#7b868c',8),1.2,-.3,-.02),K.at(K.box(3.6,2.1,.08,'#8d979c'),0,1.3,0)]),post);}
  // roads to other worlds: a tunnel under a green hill once that world is in the build, a gate and a promise until then
- portals(){for(const e of EDGES)if(e.portal){const on=portalOpen(e),nm=(M.worldName(e.portal)==='trail'?'Trailville':M.worldName(e.portal)==='cloud'?'Cloud County':M.worldName(e.portal)).toUpperCase(),s=Math.min(46,e.len*.4),q=M.edgePoint(e,s-7,{}),v=M.edgeDir(e,s-7),l=[];arch(this,e,s,1,{cloud:'#b8743a',trail:'#4f8a4a',hub:'#2f6f9a'}[e.portal]||'#4f8a4a',nm,on?'Straight on through the hill':'Opening soon');
+ portals(){for(const e of EDGES)if(e.portal){if(portalOpen(e)){roadOut(this,e);continue;}const on=portalOpen(e),nm=(M.worldName(e.portal)==='trail'?'Trailville':M.worldName(e.portal)==='cloud'?'Cloud County':M.worldName(e.portal)).toUpperCase(),s=Math.min(46,e.len*.4),q=M.edgePoint(e,s-7,{}),v=M.edgeDir(e,s-7),l=[];arch(this,e,s,1,{cloud:'#b8743a',trail:'#4f8a4a',hub:'#2f6f9a'}[e.portal]||'#4f8a4a',nm,on?'Straight on through the hill':'Opening soon');
   if(!on){for(const o of[-2.7,0,2.7]){for(const k of[-1,1])l.push(K.at(K.box(.1,1.25,.6,'#e9edf0'),o+k*1.05,0,0));for(let i=0;i<8;i++)for(const y of[.62,1.02])l.push(K.at(K.box(.3,.26,.06,i%2?'#ffffff':'#ff6f59',{sharp:1}),o-1.05+i*.3,y,0));}this.stat(K.merge(l),{p:[q.x,q.y,q.z],ry:Math.atan2(-v[0],-v[1])});continue;}
   const a=Math.min(82,e.len*.55),A=M.edgePoint(e,a,{}),d=M.edgeDir(e,a),L=e.len-a+14,g=new THREE.Group();g.position.set(A.x,A.y,A.z);g.rotation.y=Math.atan2(d[0],d[1]); // +z runs into the hill
   const sh=new THREE.Shape();sh.moveTo(-15,-2);sh.lineTo(-13,8.6);sh.quadraticCurveTo(0,12.6,13,8.6);sh.lineTo(15,-2);const ho=new THREE.Path();ho.moveTo(-5.4,-2.1);ho.lineTo(-5.4,2.6);ho.absarc(0,2.6,5.4,Math.PI,0,true);ho.lineTo(5.4,-2.1);sh.holes.push(ho);const face=new THREE.ExtrudeGeometry(sh,{depth:1.4,bevelEnabled:false,curveSegments:20});l.push(K.paint(face,'#a79f92',{top:'#d6cfc0'}));for(let i=0;i<=14;i++){const t=Math.PI*i/14;l.push(K.at(K.box(1.25,1.3,.5,i===7?'#f4b740':'#c9c2b4',{b:.06}),Math.cos(t)*6.1,2.6+Math.sin(t)*6.1-.65,-.12,0,0));}

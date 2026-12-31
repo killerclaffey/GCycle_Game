@@ -95,7 +95,7 @@ body #trk .box{background:none;padding:4px 0;border-radius:0;text-shadow:0 1px 2
 #chat{isolation:isolate}#chat:not(:empty):before{inset:-34px -70px -70px -56px;background:rgb(var(--night));opacity:.8;filter:blur(22px);border-radius:60px}
 #think{background:rgba(var(--night),.74)!important;color:#fff!important;border-radius:0!important;box-shadow:0 0 18px 14px rgba(var(--night),.74)!important;padding:2px 8px!important}#think:empty{display:none}
 #home .worlds{isolation:isolate}#home .worlds:before{inset:-26px -60px;background:radial-gradient(closest-side,rgba(var(--night),.7),rgba(var(--night),.6) 60%,transparent)}#home .worlds button{opacity:1!important}
-body #trk .say{isolation:isolate}body #trk .say:not(:empty):before{inset:-30px 0}
+body #trk .say{isolation:isolate}body #trk .say:not(:empty):before{inset:-44px -12vw}
 #tp .lv{isolation:isolate;position:relative;color:#fff!important}#tp .lv *{color:#fff}#tp .lv:before{content:"";position:absolute;inset:-16px -46px -20px;z-index:-1;background:rgb(var(--night));opacity:.6;filter:blur(16px);border-radius:40px;pointer-events:none}
 .tag:before{background:radial-gradient(closest-side,rgba(var(--night),.9),rgba(var(--night),.82) 65%,rgba(var(--night),.4) 86%,transparent)}
 /* ---- phones, held upright ---- */
@@ -116,5 +116,15 @@ body #trk .say{isolation:isolate}body #trk .say:not(:empty):before{inset:-30px 0
 body #trk .ky{display:none}body #trk{width:92vw}body #trk .box{gap:14px}body #trk .say{left:4vw;width:92vw;bottom:24vh}body #trk .pw{width:90px}
 #saving{right:18px;bottom:18px}
 #hud:has(#turn.on button:nth-child(3)) #stop{bottom:200px!important}#hud:has(#turn.on) #ban{display:none}body #trk .box{flex-wrap:wrap;justify-content:center;width:92vw;gap:6px 16px}#ban:before{opacity:.82}#think{left:6vw!important;right:6vw!important;top:auto!important;bottom:27vh!important;transform:none!important;max-width:none;width:max-content;margin:auto}}
+/* signs to the other worlds */
+.pl.wy{display:flex;align-items:center;gap:9px}.pl.wy svg{width:26px;height:26px;color:var(--sun);filter:drop-shadow(0 0 5px #000)}.pl.wy.l svg{transform:scaleX(-1)}.pl.wy.u svg{transform:rotate(-90deg)}.pl.wy.ul svg{transform:rotate(-135deg)}.pl.wy.dl svg{transform:rotate(135deg)}.pl.wy.r{flex-direction:row-reverse}
+.pl,.pl:hover{text-shadow:0 0 2px rgb(var(--night)),0 0 4px rgba(var(--night),.95),0 0 9px rgba(var(--night),.95),0 0 20px rgba(var(--night),.85)}
+@media(max-width:720px){.pl.wy svg{width:19px;height:19px}.pl.wy{gap:5px}.hb[data-m=sound]{display:none}}
+/* the autosave wheel comes and goes, and brings its own shade */
+#saving{isolation:isolate;opacity:0;visibility:hidden;pointer-events:none;text-shadow:0 1px 3px #000;transition:opacity .4s,visibility 0s .4s}#saving.on{opacity:1;visibility:visible;transition:opacity .2s}#saving.done svg{animation-play-state:paused}#saving:before{content:"";position:absolute;inset:-22px -40px;z-index:-1;background:rgb(var(--night));opacity:.8;filter:blur(18px);border-radius:50px}
+/* while it shows, the Ride button's corner is its own */
+body:has(#saving.on) .mbike{opacity:0}.mbike{transition:opacity .3s}
+/* online, behind ?online=local */
+.segl .cmp{display:flex}.segl .cmp span{flex:1}.segl .cmp b{width:104px;text-align:right;margin:0}.segl .cmp b.win{color:var(--sun)}.segl .cmp.hd{border-top:0}.segl .cmp.hd b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tag.real{color:var(--sun)}
 
 #menu .det .bw{font-weight:600}

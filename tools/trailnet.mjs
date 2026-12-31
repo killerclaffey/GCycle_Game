@@ -1,4 +1,4 @@
-// Trailville's streets, greenway and trails: node tools/trailnet.mjs > src/trailnet.js
+// Trailville's streets, greenway and trails: node tools/trailnet.mjs > src/trailnet.js. Run tools/ways.mjs after it
 import * as W from '../src/trail.js';const M=W.design;import {layout} from './lay.mjs';import {tidy,spur} from './junc.mjs';import {writeFileSync} from 'node:fs';import {fbm} from '../src/util.js';
 const L=layout(M,16),{N,E,S,put,cut,smooth,resample,route,arm,rg}=L;const P=(k,a,b)=>N[k]=[a,b];
 const pave=(n,o={})=>({name:n,surf:'paved',kind:'greenway',lvl:'green',mg:.05,passes:200,...o}),street=n=>({name:n,surf:'brick',kind:'street',lvl:'green',mg:.05});

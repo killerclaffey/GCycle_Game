@@ -1,4 +1,4 @@
-// Designs the road network: node tools/net.mjs > writes src/net.js
+// Designs the road network: node tools/net.mjs > writes src/net.js. Run tools/ways.mjs after it
 // Town and farm roads are surveyed lines with rounded corners. Everything else is routed over the terrain the way
 // a road engineer would: least effort between two places, limited grade, no tight bends, following shore and contour.
 import {tidy,spur} from './junc.mjs';import {writeFileSync} from 'node:fs';import * as M from '../src/map.js';import {clamp,lerp,rng} from '../src/util.js';
