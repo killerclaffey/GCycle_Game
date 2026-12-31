@@ -1,0 +1,13 @@
+// The open road to another world: a sign at the roadside, the road running on, and that world on the horizon. No tunnel and no gate.
+import * as THREE from 'three';import * as M from './map.js';import {distant} from './mapmenu.js';
+export const placeName=k=>({trail:'Trailville',cloud:'Cloud County',hub:'Crankwater Valley'})[k]||k;
+export function roadOut(w,e){const a=Math.min(82,e.len*.55),end=e.len-1,at=u=>{const p=M.edgePoint(e,Math.min(u,end),{}),d=M.edgeDir(e,Math.min(u,end)),v=Math.max(0,u-end);return[p.x+d[0]*v,p.z+d[1]*v,p.y,d];},LEN=520,std=o=>new THREE.MeshStandardMaterial({roughness:.95,...o});
+ // the road past the end of the map
+ const P=[],I=[],h0=at(end)[2];let y=h0,n=0;for(let u=e.len-6;u<e.len+LEN;u+=8){const [x,z,,d]=at(u),g=w.h(x,z);if(u>e.len)y+=Math.max(-.5,Math.min(.5,g+.25-y));for(const s of[-4.2,4.2])P.push(x-d[1]*s,Math.max(y,g+.12)+.02,z+d[0]*s);if(n){const k=n*2;I.push(k-2,k-1,k,k-1,k+1,k);}n++;}
+ const q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.Float32BufferAttribute(P,3));q.setIndex(I);q.computeVertexNormals();w.root.add(new THREE.Mesh(q,std({color:e.surf==='gravel'?'#b9a587':'#77828f',side:2})));
+ for(let u=4;u<e.len+LEN;u+=9){const [x,z]=at(u);w.take(x,z,15+u*.055);}
+ // the sign
+ const [sx,sz,,d]=at(Math.min(44,e.len*.3)),X=sx-d[1]*9.2,Z=sz+d[0]*9.2,c=document.createElement('canvas');c.width=1024;c.height=512;const x=c.getContext('2d');x.fillStyle='#1f5a43';x.fillRect(0,0,1024,512);x.strokeStyle=x.fillStyle='#fff';x.lineWidth=14;x.strokeRect(24,24,976,464);x.font='700 150px "Barlow Condensed"';x.fillText(placeName(e.portal),80,225,690);x.font='600 92px "Barlow Condensed"';x.fillText('Straight ahead',80,372);x.translate(880,256);x.beginPath();[[0,-150],[85,-30],[32,-30],[32,150],[-32,150],[-32,-30],[-85,-30]].forEach((p,i)=>i?x.lineTo(...p):x.moveTo(...p));x.fill();const T=new THREE.CanvasTexture(c);T.colorSpace=THREE.SRGBColorSpace;T.anisotropy=8;
+ const G=new THREE.Group(),add=(g,m,...p)=>{const o=new THREE.Mesh(g,m);o.position.set(...p);o.castShadow=true;G.add(o);};G.position.set(X,w.h(X,Z),Z);G.rotation.y=Math.atan2(-d[0],-d[1])+.12;G.scale.setScalar(1.25);add(new THREE.BoxGeometry(5.4,2.7,.12),std({color:'#1f5a43'}),0,3.5,0);add(new THREE.PlaneGeometry(5.3,2.65),std({map:T,roughness:.6}),0,3.5,.07);for(const k of[-2,2])add(new THREE.CylinderGeometry(.12,.14,5.6,8),std({color:'#8a6142'}),k,2,-.12);w.root.add(G);
+ // the other world, far off
+ const [ax,az,,v]=at(e.len),F=distant({way:e.portal,fx:-1,fz:0});F.position.set(ax+v[0]*980,h0-6,az+v[1]*980);F.scale.set(330,e.portal==='trail'?215:165,250);F.rotation.y=Math.atan2(-v[0],-v[1]);w.root.add(F);w.gateways=[...(w.gateways||[]),{e,a}];}
