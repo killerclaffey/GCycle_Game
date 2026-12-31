@@ -126,3 +126,5 @@ body #trk .ky{display:none}body #trk{width:92vw}body #trk .box{gap:14px}body #tr
 body:has(#saving.on) .mbike{opacity:0}.mbike{transition:opacity .3s}
 /* online, behind ?online=local */
 .segl .cmp{display:flex}.segl .cmp span{flex:1}.segl .cmp b{width:104px;text-align:right;margin:0}.segl .cmp b.win{color:var(--sun)}.segl .cmp.hd{border-top:0}.segl .cmp.hd b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tag.real{color:var(--sun)}
+
+#menu .det .bw{font-weight:600}

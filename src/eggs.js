@@ -1,5 +1,5 @@
 // Easter eggs for Crankwater Valley. Each one lives somewhere sensible, moves on its own, and remembers that you saw it.
-import * as THREE from 'three';import * as K from './kit.js';import * as M from './map.js';import {mat} from './env.js';import {rng,clamp} from './util.js';
+import * as THREE from 'three';import * as K from './kit.js';import * as M from './map.js';import {mat} from './env.js';import {Grovel} from './grovel.js';import {rng,clamp} from './util.js';
 const V=(...a)=>new THREE.Vector3(...a);
 // a bike helmet that fits anything; r is the size of the head
 const lid=(r,c='#ff6f59',s='#fff6e5')=>{const g=new THREE.SphereGeometry(r,20,12,0,6.2832,0,1.5);g.scale(1,.8,1.22);const l=[K.paint(g,c)];for(const x of[-.45,0,.45])for(let i=0;i<5;i++){const f=(z)=>[x*r,.82*r*Math.sqrt(Math.max(0,1-x*x-(z/1.22)**2)),z*r];l.push(K.rod(f(-.85+i*.34),f(-.85+(i+1)*.34),r*.06,s,{seg:5}));}return K.merge(l);};
@@ -44,7 +44,9 @@ export class Eggs{
    let c=null,T=-9;this.ser=S;this.log.serpent=S.map(p=>[Math.round(p.x),Math.round(p.z)]);this.L.push({k:'serpent',text:'Something surfaced in the lake. It was wearing a helmet.',r:120,g,own:1,f:(t,dt,pos)=>{if(!c){g.visible=false;if(t<T)return;for(const p of S){const d=Math.hypot(p.x-pos.x,p.z-pos.z);if(d<150&&d>50){c=p;T=t;this.sy=R()*6;break;}}if(!c)return;}const u=t-T;if(u>17){c=null;T=t+50;g.visible=false;return;}g.visible=true;const y=-8+8*Math.min(1,Math.sin(Math.PI*u/17)*1.9);const a=c.yaw+.5;g.position.set(c.x+Math.sin(a)*u*1.1,y,c.z+Math.cos(a)*u*1.1);g.rotation.y=a;h.rotation.y=clamp(Math.atan2(pos.x-g.position.x,pos.z-g.position.z)-a,-1,1);A.forEach((m,i)=>m.position.y=-.9+Math.sin(t*2-i*1.1)*.7);}});}
   // halfway round Lodge Loop, and in no hurry to go down
   {const p=spot('b8',30,120,8.5,2)||spot('b8b',30,120,8.5,2)||spot('b1xx',1200,1600,8.5,2);if(p){const g=mesh(snowman());place('snowman',g,p,-.02,-.9);add('snowman','The snowman has been riding this loop since November. He is afraid of the descent.',30,g,t=>{g.rotation.z=Math.sin(t*.9)*.02;});}}
+  // the Crumpton is folded beside the Bottom Bracket café, and it does not matter that it is a bike
+  this.X=o.x;this.secrets=[];{const c=w.cafes?.port;if(c){const x=c.x+4,z=c.z+6;this.secrets.push(new Grovel(w.scene,{x,y:w.h(x,z),z,ry:c.ry},o.x?.secret||{has:()=>true,found(){}},'crumpton'));}}
   this.n=this.L.length;}
- update(dt,t,pos,riding){for(const o of this.L){const g=o.g,p=g.userData.p||g.position;if(!o.own){const ok=o.when?o.when():true;if(o.spots)g.visible=true;else{const far=o.far||(o.k==='ferry'?1500:420);if(ok)o.f(t,dt,pos);g.visible=ok&&Math.hypot((g.userData.p||p).x-pos.x,(g.userData.p||p).z-pos.z)<far;}}else o.f(t,dt,pos);
+ update(dt,t,pos,riding){this.secrets?.forEach(s=>s.update(pos,this.X?.PH?.v??9));for(const o of this.L){const g=o.g,p=g.userData.p||g.position;if(!o.own){const ok=o.when?o.when():true;if(o.spots)g.visible=true;else{const far=o.far||(o.k==='ferry'?1500:420);if(ok)o.f(t,dt,pos);g.visible=ok&&Math.hypot((g.userData.p||p).x-pos.x,(g.userData.p||p).z-pos.z)<far;}}else o.f(t,dt,pos);
   if(!riding||!g.visible||this.found.has(o.k))continue;let d=1e9;if(o.spots){for(const s of o.spots)d=Math.min(d,Math.hypot(s.position.x-pos.x,s.position.z-pos.z)-22);}else{const q=g.userData.p||g.position;d=Math.hypot(q.x-pos.x,q.z-pos.z);}if(d<o.r){this.found.add(o.k);this.see(o.k,o.text);}}}
 }

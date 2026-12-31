@@ -1,6 +1,6 @@
 // The small hard parts that make a bike look real up close: brakes, rotors, chain links, pedals, hoses, and the lettering on forks, shocks and tires.
 // t is the kit from bikekit.js. Space is the same: +z forward, y up, -x is the drive side.
-import * as THREE from 'three';import {word,wordW} from './logos.js';import {FRAMES} from './garage.js';import {layout,forkOf} from './mtb.js';
+import * as THREE from 'three';import {word,wordW} from './logos.js';import {FRAMES,TIRES,HOUSE} from './garage.js';import {layout,forkOf} from './mtb.js';
 const V=(x,y,z)=>new THREE.Vector3(x,y,z),lerp=(a,b,t)=>a+(b-a)*t;
 const RX=.042; // the plane the brake rotors turn in
 // where a flat cut through some geometry lands: calls f with the crossing points. ax is 1 for a level cut, 2 for a cut across the bike
@@ -75,9 +75,9 @@ export function pedal(t,type,lo){const {fin,plate,blobby,cyl,rod,K,mats:{BLK,CAR
  return K.merge(l);}
 /* ---- lettering ---- */
 const mkTex=c=>{const x=new THREE.CanvasTexture(c);x.colorSpace=THREE.SRGBColorSpace;x.anisotropy=8;return x;},mkMat=c=>new THREE.MeshStandardMaterial({map:mkTex(c),roughness:.34,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3});
-// who made the fork: gold legs are Wolv, a plain steel bike gets a Suntan, everybody else wears RockSocks
+// who made the fork: gold legs are Wolv, a plain steel bike has a plain fork nobody signed, everybody else wears RockSocks
 export function forkMaker(id){const F=FRAMES[id],s=F.sh,L=layout(s.lay);if(!L||L.lefty||L.truss||L.rfork||L.rigid&&!s.trav||L.rd&&!L.sus||!L.fork)return null;const h=new THREE.Color(L.fork[0]).getHSL({}),big=s.trav||.1;
- if(L.round&&L.hard)return{b:'tan',n:'Barely',s:'Moves if you do'};if(h.s>.3&&h.l<.62)return{b:'wolv',n:big>=.19?'40 Howler':big>=.16?'38 Howler':big>=.14?'36 Growl':'34 Pup',s:'Factory Reset'};return{b:'socks',n:big>=.19?'Boxers':big>=.16?'Zebra':big>=.13?'Spike':'Kid',s:'Ultimate-ish'};}
+ if(L.round&&L.hard)return null;if(h.s>.3&&h.l<.62)return{b:'wolv',n:big>=.19?'40 Howler':big>=.16?'38 Howler':big>=.14?'36 Growl':'34 Pup',s:'Factory Reset'};return{b:'socks',n:big>=.19?'Boxers':big>=.16?'Zebra':big>=.13?'Spike':'Kid',s:'Ultimate-ish'};}
 // panels that wrap around the outside of each fork leg, and around the shock
 export function fits(id){const M=forkMaker(id);if(!M)return null;const F=FRAMES[id],L=layout(F.sh.lay),k=forkOf(L),c=document.createElement('canvas');c.width=1024;c.height=512;const x=c.getContext('2d'),dark=new THREE.Color(L.fork[1]).getHSL({}).l<.4,ink=dark?'#f4f1e6':'#17191c',hot=M.b==='wolv'?(dark?'#ff7f2a':'#17191c'):M.b==='socks'?(dark?'#ff4a3a':'#c4202c'):'#f0a23a',H=128,w=wordW(M.b,H),q=Math.min(1,680/w);
  // top half: the leg. Bottom half: the shock
@@ -89,9 +89,9 @@ export function fits(id){const M=forkMaker(id);if(!M)return null;const F=FRAMES[
  for(const s of[-1,1]){const g=k.legs[s<0?0:1],ax=g.end.clone().sub(g.top).normalize(),a=L.sus?.3:.41,b=L.sus?.72:.86,len=g.top.distanceTo(g.end)*(b-a),sp=len/4/(g.R*1.3);strip(u=>g.top.clone().lerp(g.end,lerp(a,b,u)),ax,u=>{const [w,d]=leg(g,Math.max(.36,lerp(a,b,u)));return[w+.0012,d+.0012];},0,sp,V(s,0,0),s,.5,1,0);}
  if(L.sh&&!L.coil&&!L.slim){const A=L.T(...L.sh[0]),B=L.T(...L.sh[1]),ax=B.clone().sub(A).normalize(),D=A.distanceTo(B),R=.0205*1.012+.0009,ln=Math.min(D*.135,.03),fw=ax.z>0;for(const s of[-1,1]){const f=(s<0)===fw;strip(u=>A.clone().lerp(B,lerp(.302,.438,u)),ax,()=>[R,R],0,1.5,V(s,0,0),s,0,.5,f);}}
  const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(P,3));G.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));G.setIndex(I);G.computeVertexNormals();const m=mkMat(c);m.side=THREE.DoubleSide;return[G,m];}
-const TN={stock:'House Rubber',thick:'Shwallow Marathon Minus',quick:'Victoria Coarse-a',race:'Incontinental GP5001'},SZ={road:'700 x 28',gravel:'700 x 40',mtb:'29 x 2.4'};
+const SZ={road:'700 x 28',gravel:'700 x 40',mtb:'29 x 2.4'};
 // the maker's name molded into the side of the tire, twice around
-export function tireText(tw,type,kind='stock',wr=.342){const R=wr-tw,c=document.createElement('canvas');c.width=2048;c.height=64;const x=c.getContext('2d'),a0=1.12,a1=1.72,r=R+Math.cos((a0+a1)/2)*tw,k=r*Math.PI/((a1-a0)*tw)/32;x.fillStyle=type==='gravel'?'#2a2018':kind==='stock'?'#a9afb3':'#f1efe6';x.textBaseline='middle';x.save();x.scale(1/k,1);x.font='700 46px "Barlow Condensed"';const n=(TN[kind]||TN.stock).toUpperCase();x.fillText(n,40,33);const w=x.measureText(n).width;x.font='600 28px Barlow';x.globalAlpha=.75;x.fillText((tw>.045?'26 x 4.5':wr<.3?'16 x 1 3/8':SZ[type])+(kind==='stock'?'  Keep round':'  Rotate this way'),70+w,34);x.restore();
+export function tireText(tw,type,kind='stock',wr=.342){const R=wr-tw,c=document.createElement('canvas');c.width=2048;c.height=64;const x=c.getContext('2d'),a0=1.12,a1=1.72,r=R+Math.cos((a0+a1)/2)*tw,k=r*Math.PI/((a1-a0)*tw)/32;x.fillStyle=type==='gravel'?'#2a2018':kind==='stock'?'#a9afb3':'#f1efe6';x.textBaseline='middle';x.save();x.scale(1/k,1);x.font='700 46px "Barlow Condensed"';const n=(kind==='stock'?HOUSE[type][0]:(TIRES[kind]||TIRES.stock).n).toUpperCase();x.fillText(n,40,33);const w=x.measureText(n).width;x.font='600 28px Barlow';x.globalAlpha=.75;x.fillText((tw>.045?'26 x 4.5':wr<.3?'16 x 1 3/8':SZ[type])+(kind==='stock'?'  Keep round':'  Rotate this way'),70+w,34);x.restore();
  const P=[],U=[],I=[],n_=96;for(const s of[-1,1]){const o=P.length/3;for(let i=0;i<=n_;i++){const a=i/n_*6.2832*(s<0?1:-1);for(let j=0;j<=3;j++){const b=lerp(a0,a1,j/3),q=R+Math.cos(b)*(tw+.0005);P.push(s*Math.sin(b)*(tw+.0005),Math.cos(a)*q,Math.sin(a)*q);U.push(i/n_*2,1-j/3);}}for(let i=0;i<n_;i++)for(let j=0;j<3;j++){const a=o+i*4+j,b=a+4;I.push(a,a+1,b,b,a+1,b+1);}}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setIndex(I);{const N=new Float32Array(P.length);for(let i=0;i<P.length;i+=3)N[i]=Math.sign(P[i]);g.setAttribute('normal',new THREE.BufferAttribute(N,3));}const m=mkMat(c);m.map.wrapS=THREE.RepeatWrapping;m.side=THREE.DoubleSide;m.roughness=.8;return[g,m];}
 
