@@ -3,5 +3,5 @@ await p.evaluate(()=>{RS.hold(true);const a=RS.audio;window.an=a.c.createAnalyse
 console.log('menu',await p.evaluate(()=>lv(50)));await p.evaluate(()=>{RS.setDemo(true);RS.startRide();});await p.evaluate(()=>lv(60));console.log('ride',await p.evaluate(()=>lv(30)));await p.evaluate(()=>{RS.ride.t=0;RS.endRide();});await p.evaluate(()=>lv(20));console.log('menu again',await p.evaluate(()=>lv(40)));
 console.log('sounds decoded',await p.evaluate(()=>Object.keys(RS.audio.buf).length));
 // the loop joins without a click: compare the join with the loudest step nearby
-console.log('join',await p.evaluate(()=>{const b=RS.audio.buf.theme,q=RS.audio.src,d=b.getChannelData(0),sr=b.sampleRate,i=Math.round(q.loopStart*sr),j=Math.round(q.loopEnd*sr);let m=0,e=0;for(let k=-400;k<400;k++){m=Math.max(m,Math.abs(d[i+k+1]-d[i+k]));e=Math.max(e,Math.abs(d[i+k]-d[j+k]));}return{len:b.duration,step:Math.abs(d[i]-d[j-1]),typical:m,differ:e};}));
+console.log('join',await p.evaluate(()=>{const b=RS.audio.buf.theme,q=RS.audio.src.q,d=b.getChannelData(0),sr=b.sampleRate,i=Math.round(q.loopStart*sr),j=Math.round(q.loopEnd*sr);let m=0,e=0;for(let k=-400;k<400;k++){m=Math.max(m,Math.abs(d[i+k+1]-d[i+k]));e=Math.max(e,Math.abs(d[i+k]-d[j+k]));}return{len:b.duration,step:Math.abs(d[i]-d[j-1]),typical:m,differ:e};}));
 await b.close();

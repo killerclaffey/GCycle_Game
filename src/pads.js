@@ -22,9 +22,9 @@ export async function deriveKeys(own,peer){const P=await subtle().importKey('raw
 export async function openPacket(s,b){const ctr=cat([6],s.iv,b.slice(0,4),[0,0,0,0,0,0,1]);return new Uint8Array(await subtle().decrypt({name:'AES-CTR',counter:ctr,length:56},s.ctr,b.slice(4,-4)));}
 export class Pads{
  constructor(){this.pads=[];this.fn=()=>{};this.onState=()=>{};this.onPress=()=>{};}
- // A pair can report the same button from both halves, and one half can say "nothing pressed" in between two reports of the
- // other. So a press that comes back within a blink, or from the other controller, is still the same press.
- go(s,k,p){const h=s+k,t=performance.now(),l=(this.lastGo??={})[h];if(l&&l.p!==p&&t-l.t<350){this.onSkip?.(s,k,'other half');return;}this.lastGo[h]={p,t};this.onPress(s,k);this.fn(s,k);}
+ // A pair can report the same button from both halves, the second a moment later. That echo is the same press. Presses from
+ // one half always count, however fast they come.
+ go(s,k,p){const h=s+k,t=performance.now(),L=this.lastGo??={},l=L[h];if(l&&l.p!==p&&t-l.t<400){this.onSkip?.(s,k,'other half');return;}L[h]={p,t};this.onPress(s,k);this.fn(s,k);}
  get n(){return this.pads.filter(p=>p.on).length;}
  get sides(){return this.pads.filter(p=>p.on).map(p=>p.side||'press a button on it');}
  async connect(){const d=await navigator.bluetooth.requestDevice({filters:[{namePrefix:'Zwift Play'},{namePrefix:'Zwift'},{services:[ID(1)]},{services:[0xfc82]}],optionalServices:[ID(1),0xfc82,0x180f]});let p=this.pads.find(q=>q.d===d);if(!p){p={d,held:{}};this.pads.push(p);d.addEventListener('gattserverdisconnected',()=>{p.on=false;this.onState();if(!p.bye)setTimeout(()=>this.open(p).catch(()=>{}),2500);});}await this.open(p);}
@@ -33,7 +33,7 @@ export class Pads{
   setTimeout(async()=>{if(p.seen||!p.on||!subtle())return;try{p.own=await makeKeys();await send(cat(HELLO,[1,2],p.own.pub));}catch{}},1800);}
  async data(p,b){if(b.length>=6&&HELLO.every((v,i)=>b[i]===v)){if(b.length>=72&&p.own)p.sec=await deriveKeys(p.own,b.slice(8,72));return;}
   if(p.sec&&b.length>8){try{b=await openPacket(p.sec,b);}catch{return;}}if(b[0]===0x15){p.seen=true;return;}if(b[0]===0x37){p.seen=true;this.click(p,readClick(b.slice(1)));return;}if(b[0]===0x23){p.seen=true;this.ride(p,readRide(b.slice(1)));return;}if(b[0]!==7)return;p.seen=true;this.press(p,readPad(b.slice(1)));}
- edges(p,sd,now){for(const k in now){const h=sd+k;if(now[k]&&!p.held[h]){p.held[h]=1;const u=p.up?.[h];if(u!==undefined&&performance.now()-u<90){this.onSkip?.(sd,k,'flicker');continue;}this.go(sd,k,p);}else if(!now[k]&&p.held[h]){p.held[h]=0;(p.up??={})[h]=performance.now();}}}
+ edges(p,sd,now){for(const k in now){const h=sd+k;if(now[k]&&!p.held[h]){p.held[h]=1;const u=p.up?.[h];if(u!==undefined&&performance.now()-u<18){this.onSkip?.(sd,k,'flicker');continue;}this.go(sd,k,p);}else if(!now[k]&&p.held[h]){p.held[h]=0;(p.up??={})[h]=performance.now();}}}
  click(p,m){if(!m)return;if(p.side!=='Click'){p.side='Click';this.onState();}this.edges(p,'click',m);}
  ride(p,m){if(!m)return;const click=/click/i.test(p.d?.name||'');for(const sd of['left','right']){const q=m[sd],now={up:q.up,left:q.left,rt:q.rt,down:q.down,shift:q.shift||q.shift2,power:q.power,boost:q.boost,paddle:Math.abs(q.tilt)>=25};
    if(Object.values(now).some(Boolean)){const n=click?'Click':p.side&&p.side!==sd?'left and right':sd;if(p.side!==n&&p.side!=='left and right'){p.side=n;this.onState();}}

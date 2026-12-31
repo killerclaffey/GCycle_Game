@@ -1,0 +1,47 @@
+// Bike paint. One shader for every finish: gloss, satin, metallic, glitter, pearl, chameleon, chrome and raw carbon,
+// under a clear coat that reflects whatever sky or studio the bike is in. Schemes decide where the colors go.
+import * as THREE from 'three';
+const FIN={ // metal, rough, clear coat, coat roughness, glitter, color shift
+ gloss:[0,.5,1,.035,0,0],satin:[.05,.48,.12,.45,0,0],matte:[0,.72,0,1,0,0],metal:[.72,.34,1,.03,.25,0],glitter:[.55,.36,1,.02,1,0],pearl:[.18,.34,1,.03,.3,.55],cham:[.7,.3,1,.025,.3,1],chamglit:[.66,.32,1,.02,1,1],candy:[.85,.26,1,.02,.35,0],chrome:[1,.08,1,.02,0,0],carbon:[.12,.38,1,.05,0,0],rawsat:[.1,.46,.2,.4,0,0]};
+const SCH={solid:0,fade:1,split:2,splat:3,tips:4,weave:5,pond:6,bands:7,speck:8,rise:9};
+const GL=`
+varying vec3 vOp;varying float vRole;uniform vec3 pc[3],ps[3];uniform float pMode,pGlit,pShift,pMetal,pRough;
+float h31(vec3 p){p=fract(p*vec3(.1031,.11369,.13787));p+=dot(p,p.yzx+33.33);return fract((p.x+p.y)*p.z);}
+vec3 h33(vec3 p){return vec3(h31(p),h31(p+17.3),h31(p+41.7));}
+float pn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h31(i),h31(i+vec3(1,0,0)),f.x),mix(h31(i+vec3(0,1,0)),h31(i+vec3(1,1,0)),f.x),f.y),mix(mix(h31(i+vec3(0,0,1)),h31(i+vec3(1,0,1)),f.x),mix(h31(i+vec3(0,1,1)),h31(i+vec3(1,1,1)),f.x),f.y),f.z);}
+// round drops of random size, one try per cell
+float drops(vec3 p,float s,float amt,float px){float d=0.;vec3 b=floor(p/s);for(int k=0;k<8;k++){vec3 c=b+vec3(k&1,(k>>1)&1,(k>>2)&1)-.0;vec3 r=h33(c);if(r.x<amt){vec3 q=(c+(r.yzx-.5)*.6)*s;float R=s*(.1+.3*r.z*r.z);d=max(d,1.-smoothstep(R-px,R+px,distance(p,q)));}}return d;}
+vec3 paintAt(vec3 p,float role,float px){vec3 c=mix(pc[0],pc[1],role);
+ if(pMode>.5&&pMode<1.5){float t=smoothstep(-.3,.42,p.z*.9-(p.y-.6)*.35);c=mix(pc[1],pc[0],smoothstep(.12,.62,t));c=mix(c,pc[2],smoothstep(.62,1.,t));}
+ else if(pMode<2.5&&pMode>1.5){float t=p.z+p.y*.55;c=mix(pc[1],pc[0],smoothstep(-px,px,t-.44));c=mix(c,pc[2],smoothstep(-px,px,t-.44)-smoothstep(-px,px,t-.462));}
+ else if(pMode<3.5&&pMode>2.5){c=mix(c,pc[1],drops(p,.03,.5,px));c=mix(c,pc[2],drops(p+.37,.017,.4,px));}
+ else if(pMode<4.5&&pMode>3.5){float t=max(smoothstep(.5,.62,p.z*.55+(1.-p.y)*.55),smoothstep(-.16,-.3,p.z));c=mix(pc[0],pc[1],t);}
+ else if(pMode<5.5&&pMode>4.5){float w=.0042;vec2 u=vec2(p.z+p.y,p.z-p.y+p.x*1.4)/w;vec2 i=floor(u);float tw=mod(i.x+i.y,4.);float f=smoothstep(3.,.5,px/w*3.);float k=tw<2.?1.65:.55;c=mix(pc[0],pc[0]*k,f);c=mix(c,pc[1],role);}
+ else if(pMode<6.5&&pMode>5.5){float n=pn(p*vec3(13.,17.,8.)+pn(p*22.)*2.2),m=pn(p*vec3(26.,30.,13.)+9.);c=mix(pc[0],pc[1],smoothstep(.42,.56,n));c=mix(c,pc[2],smoothstep(.66,.72,m)*.92);c*=.86+.3*pn(p*vec3(60.,140.,40.));}
+ else if(pMode<7.5&&pMode>6.5){float t=p.z+p.y*.55;c=pc[0];for(int i=0;i<3;i++){float a=.5+float(i)*.032;float b=smoothstep(-px,px,t-a)-smoothstep(-px,px,t-a-.02+float(i)*.005);c=mix(c,i==1?pc[2]:pc[1],b);}c=mix(c,pc[1],role*.999);}
+ else if(pMode<8.5&&pMode>7.5){c=mix(c,pc[1],drops(p,.009,.55,px));c=mix(c,pc[2],drops(p+.2,.007,.3,px));}
+ else if(pMode>8.5){float t=clamp((p.y-.3)/.52+(pn(p*9.)-.5)*.16,0.,1.);c=mix(pc[1],pc[0],smoothstep(.1,.6,t));c=mix(c,pc[2],smoothstep(.62,1.,t));}
+ return c;}
+`;
+export function paintMat(P){const f=FIN[P.f||'gloss'],m=new THREE.MeshPhysicalMaterial({color:'#ffffff',metalness:f[0],roughness:f[1],clearcoat:f[2],clearcoatRoughness:f[3],envMapIntensity:1.7});
+ const col=h=>new THREE.Color(h),c=[P[0],P[1],P.c||P[1]].map(col),s=(P.sh||[P[0],P[1],P[0]]).map(col);
+ m.onBeforeCompile=x=>{Object.assign(x.uniforms,{pc:{value:c},ps:{value:s},pMode:{value:SCH[P.s||'solid']},pGlit:{value:P.g??f[4]},pShift:{value:f[5]},pMetal:{value:f[0]},pRough:{value:f[1]}});
+  x.vertexShader='attribute float role;varying vec3 vOp;varying float vRole;\n'+x.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvOp=position;vRole=role;');
+  x.fragmentShader=x.fragmentShader.replace('#include <clearcoat_pars_fragment>','#include <clearcoat_pars_fragment>\n'+GL).replace('#include <clearcoat_normal_fragment_begin>',`
+ vec3 pV=normalize(vViewPosition);float px=length(fwidth(vOp))*.6+.00008,nv=saturate(dot(normal,pV));vec3 glitz=vec3(0.);
+ diffuseColor.rgb=paintAt(vOp,vRole,px);
+ if(pShift>.01){float t=1.-nv;t=clamp(t*1.25+(normal.y*.5)*.22,0.,1.);vec3 sh=t<.45?mix(ps[0],ps[1],smoothstep(.05,.45,t)):mix(ps[1],ps[2],smoothstep(.45,.88,t));diffuseColor.rgb=mix(diffuseColor.rgb,sh,pShift*(1.-vRole*.0));}
+ if(pGlit>.01){ // flakes: the cells grow with distance so they always cover about two pixels
+  float cs=.0009*exp2(max(0.,ceil(log2(px*1.7/.0009))));vec3 cq=vOp/cs,cl=floor(cq),r=h33(cl)-.5;vec3 fn=normalize(normal+r*(.5+.4*pGlit));
+  float near=smoothstep(.012,.002,cs),dot_=smoothstep(.62,.3,length(fract(cq)-.5-r*.3));
+  #if NUM_DIR_LIGHTS > 0
+  vec3 H=normalize(pV+directionalLights[0].direction);float sp=pow(saturate(dot(fn,H)),110.)*smoothstep(-.1,.35,dot(normal,directionalLights[0].direction));glitz+=directionalLights[0].color*sp*(.4+.5*near);
+  #endif
+  vec3 q=reflect(-pV,fn);float sk=step(.955,h31(cl+7.))*pow(saturate(q.y*.5+.5),5.);glitz+=vec3(.9)*sk*near;glitz*=dot_;
+  glitz*=mix(vec3(1.),diffuseColor.rgb*3.+.2,.55)*pGlit*.5;normal=normalize(mix(normal,fn,.16*pGlit*near));}
+#include <clearcoat_normal_fragment_begin>`).replace('#include <opaque_fragment>','outgoingLight+=glitz;\n#include <opaque_fragment>');};
+ m.customProgramCacheKey=()=>'bikepaint';return m;}
+// parts carry their own metal and roughness per vertex
+export function partsMat(){const m=new THREE.MeshStandardMaterial({vertexColors:true,metalness:1,roughness:1,envMapIntensity:1.2});m.onBeforeCompile=x=>{x.vertexShader='attribute vec2 mr;varying vec2 vMr;\n'+x.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvMr=mr;');x.fragmentShader='varying vec2 vMr;\n'+x.fragmentShader.replace('#include <metalnessmap_fragment>','float metalnessFactor=vMr.x;').replace('#include <roughnessmap_fragment>','float roughnessFactor=vMr.y;');};m.customProgramCacheKey=()=>'bikeparts';return m;}
+// a flat picture of the paint for the menu
+export const chip=P=>{const c=P.sh||[P[0],P.c||P[0],P[1]];return P.sh||['fade','rise','pond'].includes(P.s)?`linear-gradient(135deg,${c[0]},${c[1]} 50%,${c[2]})`:P.s==='splat'||P.s==='speck'?`radial-gradient(circle at 30% 35%,${P[1]} 14%,transparent 16%),radial-gradient(circle at 68% 62%,${P.c||P[1]} 11%,transparent 13%),radial-gradient(circle at 72% 24%,${P[1]} 8%,transparent 10%),${P[0]}`:`linear-gradient(115deg,${P[0]} 62%,${P[1]} 62%)`;};

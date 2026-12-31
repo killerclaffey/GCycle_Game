@@ -1,0 +1,7 @@
+# cuts each open font down to the few letters a logo needs. python3 tools/logofonts.py <folder with @fontsource packages>
+import sys,os,subprocess
+F={'part':('archivo-black',400,'PARTICULARIZED'),'sir':('outfit',600,'sirvélo'),'lore':('sora',700,'loredale'),'ditch':('unbounded',800,'DITCH'),'scoot':('archivo-black',400,'SCOOT'),'med':('krona-one',400,'MEDIUM'),'reas':('syncopate',700,'REASON'),'loaf':('nunito',900,'loäf'),'guack':('chango',400,'Guack'),'old':('anton',400,'OLD TALENT'),'gg':('black-ops-one',400,'GORILLA GRAVY'),'divot':('exo-2',900,'divot'),'good':('kaushan-script',400,'Goody'),'allow':('jost',600,'ALLOWED'),'big':('alfa-slab-one',400,'BIGFOOT'),'jel':('righteous',400,'Jelée'),'zip':('racing-sans-one',400,'ZIPPY'),'ched':('titillium-web',900,'DC CHED'),'ind':('chakra-petch',700,'industry 4.5'),'karen':('bowlby-one',400,'KAREN QUEEN'),'nerd':('varela-round',400,'nerd'),'scram':('titillium-web',900,'SCRAM')}
+os.makedirs('assets/fonts',exist_ok=True)
+for k,(n,w,t) in F.items():
+    subprocess.run([sys.executable,'-m','fontTools.subset',f'{sys.argv[1]}/{n}/files/{n}-latin-{w}-normal.woff2','--text='+t,'--flavor=woff2','--layout-features=kern',f'--output-file=assets/fonts/{k}.woff2'],check=True)
+open('assets/fonts/README.md','w').write('Logo lettering is cut from open fonts under the SIL Open Font License 1.1, a few letters each:\n\n'+''.join(f'- `{k}`: {n}\n' for k,(n,w,t) in F.items())+'\nLicense text: https://openfontlicense.org\n')
