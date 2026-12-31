@@ -17,7 +17,7 @@ export class Weather{
   this.aur=lerp(this.aur,on&&(this.aurOn||this.forceAur)&&T.night>.9?(1-this.rain)*(.72+.28*Math.sin(performance.now()*.00011)):0,1-Math.exp(-dt*.4));
   if(on&&T.night>.9&&this.rain<.3){this.star-=dt;if(this.star<=0){this.shoot();if(Math.random()<.22){setTimeout(()=>this.shoot(),500);setTimeout(()=>this.shoot(),1300);}this.star=16+Math.random()*34;}}
   for(const o of this.meteors){o.t+=dt;const v=o.t<o.d;o.q.visible=v;if(!v)continue;const u=o.t/o.d,p=o.q.position.copy(o.p).addScaledVector(o.v,o.t).add(cam),d=o.v.clone().normalize(),n=o.p.clone().normalize(),y=new THREE.Vector3().crossVectors(n,d).normalize(),z=new THREE.Vector3().crossVectors(d,y);o.q.matrixAutoUpdate=false;o.q.matrix.makeBasis(d.multiplyScalar(o.l*Math.min(1,u*3)+1),y.multiplyScalar(15),z).setPosition(p);o.q.matrixWorldNeedsUpdate=true;o.q.material.uniforms.a.value=Math.sin(Math.PI*Math.min(1,u*1.02))*.95;}
-  E.wx.rain=this.rain;E.wx.fog=this.fog;E.skyU.wet.value=this.rain;E.skyU.aur.value=this.aur;
+  E.wx.rain=this.rain;E.wx.fog=this.fog;E.skyU.wet.value=Math.max(this.rain,E.wx.gale||0);E.skyU.aur.value=this.aur;
   if(this.wet!==this.pw){this.pw=this.wet;for(const o of this.mats){o.m.roughness=lerp(o.r,.34,this.wet);o.m.color.copy(o.c).multiplyScalar(1-.34*this.wet);}}
   return pr?0:this.wet*.0011;}
 }

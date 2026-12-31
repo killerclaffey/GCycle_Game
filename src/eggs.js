@@ -45,6 +45,6 @@ export class Eggs{
   // halfway round Lodge Loop, and in no hurry to go down
   {const p=spot('b8',30,120,8.5,2)||spot('b8b',30,120,8.5,2)||spot('b1xx',1200,1600,8.5,2);if(p){const g=mesh(snowman());place('snowman',g,p,-.02,-.9);add('snowman','The snowman has been riding this loop since November. He is afraid of the descent.',30,g,t=>{g.rotation.z=Math.sin(t*.9)*.02;});}}
   this.n=this.L.length;}
- update(dt,t,pos,riding){for(const o of this.L){const g=o.g,p=g.userData.p||g.position;if(!o.own){const ok=o.when?o.when():true;if(o.spots)g.visible=true;else{const far=o.k==='ferry'?1500:420;if(ok)o.f(t,dt,pos);g.visible=ok&&Math.hypot((g.userData.p||p).x-pos.x,(g.userData.p||p).z-pos.z)<far;}}else o.f(t,dt,pos);
+ update(dt,t,pos,riding){for(const o of this.L){const g=o.g,p=g.userData.p||g.position;if(!o.own){const ok=o.when?o.when():true;if(o.spots)g.visible=true;else{const far=o.far||(o.k==='ferry'?1500:420);if(ok)o.f(t,dt,pos);g.visible=ok&&Math.hypot((g.userData.p||p).x-pos.x,(g.userData.p||p).z-pos.z)<far;}}else o.f(t,dt,pos);
   if(!riding||!g.visible||this.found.has(o.k))continue;let d=1e9;if(o.spots){for(const s of o.spots)d=Math.min(d,Math.hypot(s.position.x-pos.x,s.position.z-pos.z)-22);}else{const q=g.userData.p||g.position;d=Math.hypot(q.x-pos.x,q.z-pos.z);}if(d<o.r){this.found.add(o.k);this.see(o.k,o.text);}}}
 }

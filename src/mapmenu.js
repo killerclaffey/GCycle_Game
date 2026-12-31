@@ -28,7 +28,7 @@ const PL=[
  {id:'rider',n:'Locker Room',x:3300,z:480,ln:'Kit, helmet, hair and personality.'},
  {id:'pass',n:'Passport',x:2650,z:3300,ln:'Where you\u2019ve been and how fast you got there.'}];
 const SITES={cloud:{show:{x:900,z:-1250,ln:'Every bike in the county. Most of them are under sheets.'},garage:{x:-1750,z:-1150},routes:{x:-330,z:1250,ln:n=>`${n} loops, from one block to the whole county.`},roam:{x:1330,z:2330,ln:'Every road is open. Some of them are even paved.'},
- cave:{x:-3300,z:-1700,ln:'Workouts, held down an old mine where nobody can hear you.'},cafe:{x:-2300,z:900},rider:{x:3300,z:380},pass:{x:2750,z:3100}},
+ cave:{x:-3300,z:-1350,ln:'Workouts, held down an old mine where nobody can hear you.'},cafe:{x:-2300,z:900},rider:{x:3300,z:380},pass:{x:2750,z:3100}},
  trail:{show:{x:-1450,z:-300,ln:'Every bike in town. That is most of the town.'},garage:{x:-1190,z:1280},routes:{x:270,z:-1090,ln:n=>`${n} loops, from one coffee to three mountains.`},roam:{x:-1050,z:-2050,ln:'Go up. Come down. Repeat until dinner.'},
  cave:{x:1490,z:650,ln:'Workouts, in an old railway tunnel with a very good echo.'},cafe:{x:150,z:330,ln:'Have a gneiss ride.'},rider:{x:2350,z:-500},pass:{x:850,z:1800}}};
 // the list for the world on show. Read it when you need it: it changes with the world
