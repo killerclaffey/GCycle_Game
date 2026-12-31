@@ -4,8 +4,8 @@ import {levelOf} from './purse.js';
 // the names in here are from before the game was renamed. They stay, or older saves would stop loading
 export const VERSION=1,APP='cycletropolis',PREFIX='rainshadow.';
 // Every key the game keeps in the browser is in one of these two lists. test/save.mjs fails when a new one is in neither.
-export const KEYS=['settings','purse','rides','prs','pbs','done','stamps','eggs','kits','wear','padmap','trio','rode-cloud','serial','tricks','trickn'];
-export const NOT_SAVED=['trlog','devices']; // the trainer log and the remembered Bluetooth devices only mean something on this computer
+export const KEYS=['settings','purse','rides','prs','pbs','done','stamps','eggs','kits','wear','padmap','trio','rode-cloud','serial','tricks','trickn','medals','races','training'];
+export const NOT_SAVED=['trlog','devices','intro']; // the trainer log, the remembered Bluetooth devices and having seen the opening film only mean something on this computer
 const SETS=['done','stamps','eggs','kits','rode-cloud'];
 
 export function collect(ls,at=new Date()){const data={};for(const k of KEYS){const v=ls.getItem(PREFIX+k);if(v!==null)try{data[k]=JSON.parse(v);}catch{}}return{app:APP,v:VERSION,at:at.toISOString(),data};}
@@ -25,6 +25,8 @@ const CLEAN={
  prs:v=>map(v,p=>isO(p)&&p.t>0?{t:num(p.t),w:pos(p.w),n:pos(p.n)||1,d:pos(p.d)}:undefined),
  pbs:v=>map(v,w=>w>0&&Number.isFinite(w)?w:undefined),
  wear:v=>map(v,w=>isO(w)?deep(w):undefined),padmap:v=>isO(v)?deep(v):undefined,tricks:v=>isO(v)?deep(v):undefined,
+ medals:v=>map(v,q=>isO(q)&&[1,2,3].includes(q.m)?{m:q.m,c:[0,1,2].map(i=>pos(arr(q.c)[i])),d:pos(q.d),...(q.l?{l:pos(q.l)}:{})}:undefined),
+ races:v=>map(v,q=>isO(q)?deep(q):undefined),training:v=>isO(v)?deep(v):undefined,
  trio:pos,serial:pos,trickn:pos,...Object.fromEntries(SETS.map(k=>[k,ids]))};
 export function clean(data){const o={};if(isO(data))for(const k of KEYS)if(data[k]!==undefined&&data[k]!==null){const v=CLEAN[k](data[k]);if(v!==undefined)o[k]=v;}return o;}
 export function parse(text){let s;try{s=JSON.parse(text);}catch{throw Error('That file is not a Grand Cyclissimo save.');}
@@ -34,7 +36,7 @@ export function parse(text){let s;try{s=JSON.parse(text);}catch{throw Error('Tha
 // a few numbers to recognize a save by
 export function about(s){const d=s.data;return{at:s.at,level:levelOf(d.purse?.xp||0).l,xp:d.purse?.xp||0,coins:Math.floor(d.purse?.c||0),rides:(d.rides||[]).length,prs:Object.keys(d.prs||{}).length,last:d.rides?.[0]?.date||null};}
 // does save b hold real progress that a lacks? Then b must not be written over without keeping a copy
-export function ahead(b,a){const x=b.data,y=a.data,has=new Set((y.rides||[]).map(r=>r.date)),old=(y.rides||[]).length>=60?y.rides.at(-1).date:'';return(x.purse?.xp||0)>(y.purse?.xp||0)+.5||(x.rides||[]).some(r=>r.date>old&&!has.has(r.date))||SETS.some(k=>(x[k]||[]).some(i=>!(y[k]||[]).includes(i)));}
+export function ahead(b,a){const x=b.data,y=a.data,has=new Set((y.rides||[]).map(r=>r.date)),old=(y.rides||[]).length>=60?y.rides.at(-1).date:'';return(x.purse?.xp||0)>(y.purse?.xp||0)+.5||(x.rides||[]).some(r=>r.date>old&&!has.has(r.date))||Object.keys(x.medals||{}).some(k=>!y.medals?.[k]||y.medals[k].m>x.medals[k].m)||SETS.some(k=>(x[k]||[]).some(i=>!(y[k]||[]).includes(i)));}
 
 /* ---- two devices, one rider ---- */
 // a segment timed over a distance is better when faster, a power challenge when stronger. isDur says which one an id is
@@ -49,6 +51,9 @@ export function merge(a,b,isDur=()=>false){const [n,o]=a.at>=b.at?[a,b]:[b,a],N=
  if(N.rides&&O.rides)d.rides=[...new Map([...O.rides,...N.rides].map(r=>[r.date,r])).values()].sort((x,y)=>x.date<y.date?1:-1).slice(0,60);
  if(N.wear&&O.wear)d.wear={...O.wear,...N.wear};
  if(N.tricks&&O.tricks){d.tricks={...O.tricks,...N.tricks};for(const k in O.tricks)if(typeof O.tricks[k]==='number'&&typeof N.tricks[k]==='number')d.tricks[k]=Math.max(O.tricks[k],N.tricks[k]);}
+ if(N.medals&&O.medals){d.medals={...O.medals};for(const k in N.medals){const p=N.medals[k],q=O.medals[k];d.medals[k]=q?{...(p.m<=q.m?p:q),c:p.c.map((v,i)=>Math.max(v,q.c[i])),l:Math.max(p.l||0,q.l||0)}:p;}}
+ if(N.races&&O.races){d.races={...O.races};for(const k in N.races){const p=N.races[k],q=O.races[k];d.races[k]=q?{...q,...p,n:Math.max(p.n||0,q.n||0),...(p.p||q.p?{p:Math.min(p.p||99,q.p||99)}:{}),...(p.t||q.t?{t:Math.min(p.t||1e9,q.t||1e9)}:{})}:p;}}
+ if(N.training&&O.training){const p=N.training,q=O.training,by=(a,b,k)=>[...new Map([...arr(b),...arr(a)].map(x=>[x[k],x])).values()];d.training={...q,...p,own:by(p.own,q.own,'id'),got:[...new Set([...arr(q.got),...arr(p.got)])],ftp:by(p.ftp,q.ftp,'d').sort((x,y)=>x.d<y.d?-1:1),n:{...q.n,...p.n},best:{...q.best,...p.best}};for(const k in q.n||{})d.training.n[k]=Math.max(q.n[k]||0,p.n?.[k]||0);}
  for(const k of['trio','trickn'])if(N[k]||O[k])d[k]=Math.max(N[k]||0,O[k]||0);
  return{app:APP,v:VERSION,at:n.at,data:d};}
 // a browser that lost its progress, and the save file that still has it: the file's settings and Spare Change win, and the new ride is added

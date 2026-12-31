@@ -34,7 +34,7 @@ const SITES={cloud:{show:{x:900,z:-1250,ln:'Every bike in the county. Most of th
  cave:{x:1490,z:650,ln:'Workouts, in an old railway tunnel with a very good echo.'},races:{x:-350,z:1900,ln:'Cross-country, elbows included.'},cafe:{x:150,z:330,ln:'Have a gneiss ride.'},rider:{x:2350,z:-500},pass:{x:850,z:1800}}};
 // the roads out. One geography for all three: the sea is west of Crankwater, Trailville is in the woods to the north, Cloud County
 // is over the mountains to the east. n, x, z: the sign on the map; dir: where it points; far: where that land rises past the edge, if it is in view
-const WAYS={hub:[['trail','Trailville',-900,-2850,'u',null,'North into the trees. Dirt, jumps and no schedule.'],['cloud','Cloud County',4050,-1900,'r',[6.5,-3.3],'East over the pass, where the wind lives.']],
+const WAYS={hub:[['trail','Trailville',-2150,-3150,'u',null,'North into the trees. Dirt, jumps and no schedule.'],['cloud','Cloud County',4050,-1900,'r',[6.5,-3.3],'East over the pass, where the wind lives.']],
  cloud:[['hub','Crankwater Valley',-5000,300,'l',[-7.4,-2.2],'West over the mountains to the river, the coffee and the rain.'],['trail','Trailville',-4000,-3300,'ul',[-6.2,-6.4],'Northwest into the trees. Dirt, jumps and no schedule.']],
  trail:[['hub','Crankwater Valley',-2850,-750,'dl',[-7.4,1.6],'Down the valley to the river, the coffee and the rain.'],['cloud','Cloud County',2900,-150,'r',[7.4,-2.6],'East and out of the trees, up to where the wind lives.']]};
 // the list for the world on show. Read it when you need it: it changes with the world

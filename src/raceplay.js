@@ -10,7 +10,7 @@ export const medalSVG=m=>m?`<svg class="rmed" viewBox="0 0 24 24" role="img" ari
 const ZC=f=>f<=.55?'#9fb6b1':f<=.75?'#7cd3e0':f<=.9?'#8db548':f<=1.05?'#f4b740':f<=1.2?'#ff8f4d':'#ff5a4a';
 export class RacePlay{
  // c: {S,bots,me(),PH,path(),ride(),purse(coins),store,banner,toast,audio(),demo(),fD,uD,fE,uE,start(route),again(id),end(),crowd(),wet(),slope(),bot(i),normP}
- constructor(c){this.c=c;this.sel={};this.q=null;this.st='';this.rec=c.store.get('races',{});this.med=c.store.get('medals',{});this.shape={};}
+ constructor(c){this.c=c;this.sel={};this.q=null;this.st='';this.rec=c.store.get('races',{});this.med=c.medals;this.shape={};}
  /* ---- the list ---- */
  list(w=M.W){return RACES.filter(r=>r.w===w);}
  // the two numbers under the name on the map
