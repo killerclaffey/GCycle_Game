@@ -23,6 +23,8 @@ export let SEGS=[];
 export function buildSegs(){SEGS=[];for(const q of M.SEGL||LIST){const f=L(q.legs);if(f.some(l=>!M.EMAP[l[0]])){console.warn('segment without road',q.id);continue;}const mk=(legs,a,b,id)=>{const len=legs.reduce((s,l)=>s+M.EMAP[l[0]].len,0)-a-(b||0);let up=0,mn=0;const g=segY({legs,a,len});for(let i=1;i<g.length;i++)up+=Math.max(0,g[i]-g[i-1]);return{...q,id,legs,a,b:b||0,len:q.dur?0:len,up:q.dur?0:up,rise:g.at(-1)-g[0]};};
   SEGS.push(mk(f,q.a,q.b,q.id));if(q.both){const r=f.map(l=>[l[0],-l[1]]).reverse();SEGS.push({...mk(r,q.dur?q.a:q.b,q.a,q.id+'-r'),rev:1});}}return SEGS;}
 export function segY(s,n=80){const o=[];for(let i=0;i<=n;i++){let q=s.a+(s.len||1)*i/n;for(const [id,d] of s.legs){const e=M.EMAP[id];if(q<=e.len||id===s.legs.at(-1)[0]){o.push(M.edgePoint(e,Math.max(0,Math.min(e.len,d>0?q:e.len-q)),{}).y);break;}q-=e.len;}}return o;}
+// is this a power challenge, in any world? Those are won by watts, everything else by time
+export const isPower=id=>{const k=id.replace(/-r$/,'');return[LIST,...M.worlds().map(m=>m.SEGL||[])].some(l=>l.some(q=>q.id===k&&q.dur));};
 export const segColor={sprint:'#f4b740',kom:'#e8456b',power:'#4f7fd1',tt:'#2f8a8a'};
 export const segWord={sprint:'Sprint',kom:'Climb',power:'Power',tt:'Time trial'};
 // follows the rider and says when a segment starts, ends or is left early

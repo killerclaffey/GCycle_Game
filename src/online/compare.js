@@ -1,0 +1,9 @@
+// PRs and stats side by side. publish() is all another rider ever sees: no weight, FTP, heart rate or ride times.
+import {levelOf} from '../purse.js';import {better} from '../save.js';
+const n=v=>Number.isFinite(v)&&v>0?v:0,sum=(l,k)=>Math.round(l.reduce((a,r)=>a+n(r[k]),0));
+export function publish(data){const rs=(data.rides||[]).filter(r=>!r.demo);return{v:1,level:levelOf(data.purse?.xp||0).l,prs:Object.fromEntries(Object.entries(data.prs||{}).map(([k,p])=>[k,{t:p.t,w:p.w}])),pbs:{...data.pbs},routes:(data.done||[]).length,stamps:(data.stamps||[]).length,recent:{rides:rs.length,dist:sum(rs,'dist'),up:sum(rs,'up'),t:sum(rs,'t'),kj:sum(rs,'kj')}};}
+export function readStats(s){s=s&&typeof s==='object'?s:{};const m=(o,f)=>Object.fromEntries(Object.entries(o&&typeof o==='object'?o:{}).filter(([k])=>k!=='__proto__').map(([k,v])=>[k,f(v)]).filter(e=>e[1])),r=s.recent||{};return{level:Math.max(1,Math.floor(n(s.level))),prs:m(s.prs,p=>n(p?.t)?{t:n(p.t),w:n(p.w)}:null),pbs:m(s.pbs,n),routes:n(s.routes),stamps:n(s.stamps),recent:Object.fromEntries(['rides','dist','up','t','kj'].map(k=>[k,n(r[k])]))};}
+// segs: [{id,name,kind,dur}]. A row for each segment either of you has ridden. win: 1 you, -1 them, 0 level, null when only one has a time
+export function comparePRs(mine,theirs,segs){return segs.filter(s=>mine.prs[s.id]||theirs.prs[s.id]).map(s=>{const a=mine.prs[s.id]||null,b=theirs.prs[s.id]||null,win=!a||!b?null:better(a,b,s.dur)?1:better(b,a,s.dur)?-1:0;return{id:s.id,name:s.name,kind:s.kind,dur:s.dur||0,rev:!!s.rev,a,b,win,gap:a&&b?Math.abs(s.dur?a.w-b.w:a.t-b.t):null};});}
+export function comparePower(mine,theirs,windows){return windows.filter(([k])=>mine.pbs[k]||theirs.pbs[k]).map(([k,l])=>{const a=mine.pbs[k]||0,b=theirs.pbs[k]||0;return{k,label:l,a,b,win:a&&b?Math.sign(a-b):null};});}
+export const tally=rows=>rows.reduce((o,r)=>{if(r.win===1)o.me++;else if(r.win===-1)o.them++;return o;},{me:0,them:0});
