@@ -92,6 +92,7 @@ export function dressParts(b,k,wid,fit,env){b.ms??=[];const F=G.FRAMES[k],tw=BKi
  // drivetrain: cranks, rings, cassette and derailleur in the maker's own finish
  const gr=kinds('group',k,wid).L.includes(fit.group?.k)?fit.group.k:'stock',GR={ultimato:['#3a3f45','#5b6268','#aab1b5','#3a3f45'],durable:['#16181c','#1f2226','#c9ced1','#16181c'],rouge:['#101113','#d9dde0','#b9c0c4','#b01f2a'],champ:['#0e0f11','#d8dcde','#c9a86a','#c9ced1'],extra:['#4a4f55','#23262a','#aab1b5','#4a4f55'],seagull:['#101113','#c9a24a','#c9a24a','#101113']}[gr];
  if(GR){const c=['champ','rouge','seagull'].includes(gr)?[.3,.16]:[.9,.24],j=[['#121417',GR[0],c],['#15171a',GR[0],c],['#aeb5b9',GR[1],[.95,.22]],['#8c9498',GR[1],[.95,.26]]];if(b.ck)swap(b,b.ck,j);const back=(x,y,z)=>z<-.3&&y<.5;fj.push(['#c3c9cc',GR[2],null,back],['#202428',GR[3],[.7,.25],(x,y,z)=>back(x,y,z)&&x<-.03]);}
+ b.dv?.dress((o,j)=>swap(b,o,j),{chain:on(fit.chain)?hex(fit.chain.c):null,group:GR});
  // bottle
  const bot=BKit.BOTTLE[k],bt=fit.bottle||{};
  if(bot){const [O,U]=bot,at=(x,y,z)=>{const d=V(x,y,z).sub(O),h=d.dot(U);return[h,Math.sqrt(Math.max(0,d.lengthSq()-h*h))];},inB=(x,y,z)=>{const [h,q]=at(x,y,z);return h>-.004&&h<.19&&q<.0385;};
