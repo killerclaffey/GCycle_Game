@@ -6,7 +6,7 @@ import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 import * as M from './map.js';import * as GA from './garage.js';import {logoURL,LF} from './logos.js';import {makeRoom} from './showroom.js';import {tuned as tunedBike} from './parts.js';import * as WR from './wear.js';
 import {makeWorld,makeEggs} from './worlds.js';import {surfOf} from './surf.js';import {CloudFolk} from './cloudfolk.js';import {Wind,windPill,PILL} from './wind.js';
-import {Env,TIMES,LOOK} from './env.js';import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
+import {fine as kitFine} from './kit.js';import {Env,TIMES,LOOK} from './env.js';import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
 import {Rider,DEF,OPT} from './rider.js';
 import {Path,turns,step,steady,leadsTo,resetLeads} from './sim.js';
 import {debug,tuned} from './debug.js';
@@ -20,7 +20,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('rainshadow.'+k))??d;}catch{return d;}},set(k,v){try{localStorage.setItem('rainshadow.'+k,JSON.stringify(v));}catch{}}};
 const QS={low:{full:4,far:620,near:80,grass:32,gstep:2,lod:.7,pr:1,sh:1024,post:false,bots:10,peds:16,cars:4},medium:{full:7,far:950,near:120,grass:48,gstep:1.7,lod:1,pr:1.5,sh:2048,post:true,bots:14,peds:34,cars:10},high:{full:15,far:1350,near:165,grass:62,gstep:1.45,lod:1.3,pr:2,sh:2048,post:true,bots:16,peds:48,cars:10}};
 const S=Object.assign({kg:75,ftp:200,units:/en-(US|LR|MM)/.test(navigator.language)?'mi':'km',feel:50,time:'day',quality:'medium',music:.5,fx:.7,look:{...DEF},drizzle:true,name:'You',keys:true,bike:'endure',ctl:'virt',ergW:150,hrT:135,panels:['ride'],chat:true},store.get('settings',{}));
-const save=()=>store.set('settings',S);const q0=new URLSearchParams(location.search);if(q0.get('q'))S.quality=q0.get('q');const Q=QS[S.quality]||QS.medium;
+const save=()=>store.set('settings',S);const q0=new URLSearchParams(location.search);if(q0.get('q'))S.quality=q0.get('q');const Q=QS[S.quality]||QS.medium;kitFine(Q!==QS.low);
 const mi=()=>S.units==='mi',fD=m=>mi()?(m/1609.344).toFixed(m<16093?2:1):(m/1000).toFixed(m<10000?2:1),uD=()=>mi()?'mi':'km',fV=v=>(v*(mi()?2.23694:3.6)).toFixed(1),uV=()=>mi()?'mph':'km/h',fE=m=>Math.round(mi()?m*3.28084:m),uE=()=>mi()?'ft':'m';
 const fT=s=>{s=Math.floor(s);const h=s/3600|0,m=(s/60|0)%60,x=s%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0');};
 const ZN=[[.55,'#a5a39c','Easy'],[.75,'#d8d4c8','Endurance'],[.9,'#8db548','Tempo'],[1.05,'#f4b740','Threshold'],[1.2,'#ff8f4d','VO2'],[9,'#ff5a4a','Anaerobic']];const zone=w=>ZN.find(z=>w/S.ftp<=z[0])||ZN[5];
