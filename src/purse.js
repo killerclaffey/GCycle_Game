@@ -1,5 +1,5 @@
 // Levels and Spare Change. Both come from real rides only, the same rule as PRs.
-export const EARN={xpKm:20,xpUp:.5,kj:4,seg:10,pr:25,stamp:20,route:100,level:50};
+export const EARN={xpKm:20,xpUp:.5,kj:4,seg:10,pr:25,stamp:20,route:100,level:50,work:40,lesson:30,test:50,medal:[60,40,20]};
 export const need=l=>400+150*(l-1);
 export function levelOf(xp){let l=1,r=Math.max(0,xp);while(r>=need(l)){r-=need(l);l++;}return{l,u:r/need(l),left:Math.ceil(need(l)-r)};}
 export const rideXp=(m,up)=>m/1000*EARN.xpKm+up*EARN.xpUp;
