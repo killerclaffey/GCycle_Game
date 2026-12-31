@@ -120,3 +120,9 @@ body #trk .ky{display:none}body #trk{width:92vw}body #trk .box{gap:14px}body #tr
 .pl.wy{display:flex;align-items:center;gap:9px}.pl.wy svg{width:26px;height:26px;color:var(--sun);filter:drop-shadow(0 0 5px #000)}.pl.wy.l svg{transform:scaleX(-1)}.pl.wy.u svg{transform:rotate(-90deg)}.pl.wy.ul svg{transform:rotate(-135deg)}.pl.wy.dl svg{transform:rotate(135deg)}.pl.wy.r{flex-direction:row-reverse}
 .pl,.pl:hover{text-shadow:0 0 2px rgb(var(--night)),0 0 4px rgba(var(--night),.95),0 0 9px rgba(var(--night),.95),0 0 20px rgba(var(--night),.85)}
 @media(max-width:720px){.pl.wy svg{width:19px;height:19px}.pl.wy{gap:5px}.hb[data-m=sound]{display:none}}
+/* the autosave wheel comes and goes, and brings its own shade */
+#saving{isolation:isolate;opacity:0;visibility:hidden;pointer-events:none;text-shadow:0 1px 3px #000;transition:opacity .4s,visibility 0s .4s}#saving.on{opacity:1;visibility:visible;transition:opacity .2s}#saving.done svg{animation-play-state:paused}#saving:before{content:"";position:absolute;inset:-22px -40px;z-index:-1;background:rgb(var(--night));opacity:.8;filter:blur(18px);border-radius:50px}
+/* while it shows, the Ride button's corner is its own */
+body:has(#saving.on) .mbike{opacity:0}.mbike{transition:opacity .3s}
+/* online, behind ?online=local */
+.segl .cmp{display:flex}.segl .cmp span{flex:1}.segl .cmp b{width:104px;text-align:right;margin:0}.segl .cmp b.win{color:var(--sun)}.segl .cmp.hd{border-top:0}.segl .cmp.hd b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tag.real{color:var(--sun)}

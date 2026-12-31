@@ -15,12 +15,13 @@ A 3D riding game for smart trainers. It runs in one HTML file in Google Chrome o
 - Switch between virtual gears, ERG and heart rate ERG while you ride; the shift buttons move the target
 - Levels and Spare Change, earned from real rides (nothing to spend it on yet)
 - Bikes and wheels that ride differently, and .fit files you can save after a ride
+- Autosave to a file after every ride and purchase, in a folder you pick under Options, Save file
 
 ## Build
 
     npm install
     npm run build      # writes dist/Cycletropolis.html
-    npm test           # levels, controllers, gears, ride physics
+    npm test           # levels, saves, controllers, gears, ride physics
 
 The browser checks in `test/` (`ride1.mjs`, `ble.mjs`, `opts.mjs` and others) drive the built file with a simulated trainer. They need Chrome at `/usr/bin/google-chrome`. Run them from this folder after a build.
 
@@ -38,6 +39,8 @@ The browser checks in `test/` (`ride1.mjs`, `ble.mjs`, `opts.mjs` and others) dr
 - `src/parts.js`, `src/studio.js`: the parts you can fit and what each one does, and the studio they are fitted in
 - `src/mapmenu.js`: the 3D map that is the main menu
 - `src/rider.js`, `src/social.js`: riders
+- `src/save.js`, `src/autosave.js`: the save file. A new thing kept in the browser has to be added to the list in `src/save.js`, or the tests fail
+- `src/online/`, `server/`: a scaffold for accounts, group rides and PR compares, see [docs/online.md](docs/online.md)
 - `src/map.js`, `src/routes.js`, `src/segs.js`: roads, routes, climbs and sprints
 - `src/world.js`, `src/kit.js`, `src/env.js`, `src/city.js`: land, models, sky, water, towns
 - `src/map.js`, `src/worlds.js`: the world you are in and how to add one. `src/hubmap.js` is Crankwater Valley, `src/cloudmap.js` is Cloud County. A world on the `DRAFT` list in `src/main.js` can be reached by road but is not on the menu yet. Its landmarks on the menu map go in `SITES` in `src/mapmenu.js`
