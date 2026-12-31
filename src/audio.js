@@ -11,10 +11,9 @@ import z_secret_found from'../assets/sound/secret-found.ogg';
 import theme from'../assets/sound/theme.ogg';
 import showroom from'../assets/sound/showroom.ogg';
 import garage from'../assets/sound/garage.ogg';
-import torque from'../assets/sound/torque-spec.ogg';
 import shop from'../assets/sound/shop.ogg';
 // The menu theme and the game sounds are rendered by tools/sound/*.py. Road, bike and weather sounds are made live.
-const SFX={'pr':z_pr,'segment-start':z_segment_start,'segment-finish':z_segment_finish,'level-up':z_level_up,'spare-change':z_spare_change,'power-up':z_power_up,'turn-ahead':z_turn_ahead,'turn-picked':z_turn_picked,'gear-shift':z_gear_shift,'secret-found':z_secret_found},LOOP={theme:[theme,.12,73.84615],showroom:[showroom,.12,54.33961],garage:[garage,.12,71.11111],shop:[shop,.12,45.71429],race:[torque,.12,71.11111]};
+const SFX={'pr':z_pr,'segment-start':z_segment_start,'segment-finish':z_segment_finish,'level-up':z_level_up,'spare-change':z_spare_change,'power-up':z_power_up,'turn-ahead':z_turn_ahead,'turn-picked':z_turn_picked,'gear-shift':z_gear_shift,'secret-found':z_secret_found},LOOP={theme:[theme,.12,73.84615],showroom:[showroom,.12,54.33961],garage:[garage,.12,71.11111],shop:[shop,.12,45.71429]};
 export class Audio{constructor(){this.vol={music:.5,fx:.7};}
  start(){if(this.c){this.c.resume();return;}const c=this.c=new(window.AudioContext||window.webkitAudioContext)();this.m=c.createDynamicsCompressor();this.m.connect(c.destination);this.mus=c.createGain();this.fx=c.createGain();this.mus.connect(this.m);this.fx.connect(this.m);this.setVol();
   const b=this.nb=c.createBuffer(1,c.sampleRate*3,c.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<d.length;i++){l=l*.6+(Math.random()*2-1)*.4;d[i]=l;}
@@ -47,7 +46,7 @@ export class Audio{constructor(){this.vol={music:.5,fx:.7};}
  bell(v=1){if(!this.c)return;const t=this.c.currentTime;for(const [k,g,d] of[[1,.05,3.2],[2.01,.03,2.2],[2.74,.018,1.4],[4.1,.009,.8]])this.tone(311*k,t,d,g*v,'sine',this.fx);}
  blip(n=0){if(!this.c)return;const t=this.c.currentTime;this.tone(660*2**(n/12),t,.14,.1,'sine',this.fx);}
  fanfare(){this.play('segment-finish',.9);}
- update(dt,{squeak=0,rough=0,cobble=0,wet=0,eff=0,riding=false,hubS='quiet',v,cad,moss,tide,rainOn,storm=0,air=0,paused}){if(!this.c||this.c.state!=='running')return;this.eff=(this.eff||0)+(Math.min(1,Math.max(0,eff))-(this.eff||0))*Math.min(1,dt*.5);this.riding=riding;const t=this.c.currentTime,s=(p,x)=>p.setTargetAtTime(x,t,.25);const want=riding||!(this.vol.music>0)?0:this.vol.music*1.15,now=t<(this.quiet||0)?0:want;if(now!==this.mg){this.mg=now;this.mus.gain.cancelScheduledValues(t);this.mus.gain.setTargetAtTime(now,t,now?.5:want?.04:.35);}this.music(want?this.room||'theme':null);
+ update(dt,{squeak=0,rough=0,cobble=0,wet=0,eff=0,riding=false,hubS='quiet',v,cad,moss,tide,rainOn,storm=0,air=0,paused}){if(!this.c||this.c.state!=='running')return;this.eff=(this.eff||0)+(Math.min(1,Math.max(0,eff))-(this.eff||0))*Math.min(1,dt*.5);this.riding=riding;const t=this.c.currentTime,s=(p,x)=>p.setTargetAtTime(x,t,.25);const want=riding||!(this.vol.music>0)?0:this.vol.music*1.15,now=t<(this.quiet||0)?0:want;if(now!==this.mg){this.mg=now;this.mus.gain.cancelScheduledValues(t);this.mus.gain.setTargetAtTime(now,t,now?.5:want?.04:.35);}this.music(want?this.room==='race'?'garage':this.room||'theme':null);
   s(this.wind.g.gain,Math.min(.5,(v/16)**2*.42)+(this.room?0:.03)+air*.42*(.8+.2*Math.sin(t*.9)*Math.sin(t*.37)));s(this.wind.f.frequency,300+v*30+air*160*Math.sin(t*.53));s(this.tyre.g.gain,Math.min(.12,v*.011)*(1+wet*1.3));s(this.grit.g.gain,rough*Math.min(.2,v*.02)*(.75+.25*Math.sin(t*23)));s(this.surf.g.gain,tide*.3*(.6+.4*Math.sin(t*.7)));s(this.rain.g.gain,Math.max(rainOn?moss*.1:0,storm*.34));
   if(cad<3&&v>.8)this.coast(hubS,v,dt);else if(!this.room)this.hn=0;
   // a dry chain chirps once a pedal stroke

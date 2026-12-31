@@ -30,7 +30,6 @@ The browser checks in `test/` (`ride1.mjs`, `ble.mjs`, `opts.mjs` and others) dr
 - `src/trainer.js`, `src/pads.js`: Bluetooth trainer, power meter, heart rate and controllers
 - `src/devices.js`: the one Connect button, works out what a device is and remembers it
 - `src/clean.css`: the clean look on every screen, loaded last; `test/clean.mjs` pictures each screen and `test/contrast.py` measures how readable the words are
-- `src/museum.js`: the history of the bike makers
 - `src/keep.js`: makes sure the saved game is there when the game is opened as a file
 - `src/bikes.js`, `src/sim.js`: gears, shift feel, ride physics
 - `src/garage.js`, `src/bikekit.js`, `src/logos.js`: bikes, wheels and their logos
@@ -38,6 +37,8 @@ The browser checks in `test/` (`ride1.mjs`, `ble.mjs`, `opts.mjs` and others) dr
 - `src/wear.js`: how bikes wear and get dirty as you ride, and what a service puts right
 - `src/parts.js`, `src/studio.js`: the parts you can fit and what each one does, and the studio they are fitted in
 - `src/mapmenu.js`: the 3D map that is the main menu
+- `src/races.js`: the 16 races, what they pay and how the field learns your level. `src/racesim.js` is how the other riders race: bunches, attacks, tired legs, sprints. `src/raceplay.js` puts a race in the game, and `src/race.css` is its look. `test/race.mjs` rides every race with pretend riders and fails if one gets too easy or too hard; `test/raceride.mjs` races one in Chrome
+- `src/medals.js`: every medal you own, in one record
 - `src/rider.js`, `src/social.js`: riders
 - `src/map.js`, `src/routes.js`, `src/segs.js`: roads, routes, climbs and sprints
 - `src/world.js`, `src/kit.js`, `src/env.js`, `src/city.js`: land, models, sky, water, towns
