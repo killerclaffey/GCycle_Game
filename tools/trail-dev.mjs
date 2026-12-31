@@ -1,0 +1,11 @@
+// Builds the whole game with Trailville as its only world, for working on it: node tools/trail-dev.mjs
+import {build} from 'esbuild';import fs from 'node:fs';
+const S=(s,a,b)=>{if(!s.includes(a))throw Error('no '+a.slice(0,60));return s.replaceAll(a,b);};
+export const plugin={name:'trail',setup(b){
+ b.onResolve({filter:/^\.\/map\.js$/},a=>({path:new URL('../src/trailmap-dev.js',import.meta.url).pathname,namespace:'dev'}));
+ b.onLoad({filter:/.*/,namespace:'dev'},()=>({contents:`export * from './trailmap.js';export const CORE=[0,0],GRID=[{o:[0,0],u:[1,0],v:[0,1]},{o:[0,0],u:[1,0],v:[0,1]}],gridOf=()=>0,toGrid=(f,x,z)=>[x,z],fromGrid=(f,u,v)=>[u,v];`,resolveDir:new URL('../src',import.meta.url).pathname}));
+ const patch={'main.js':s=>{s=S(s,"import {World} from './world.js'","import {TrailWorld as World} from './trailworld.js'");s=S(s,"import {Eggs} from './eggs.js'","import {TrailEggs as Eggs} from './traileggs.js'");s=S(s,"['w6',-1]","['a1',1]");s=S(s,'const pal={port:[226,218,202]','const pal={town:[214,206,170],send:[132,168,124],loam:[96,144,84],rock:[214,160,110],pot:[190,196,110],port:[226,218,202]');s=S(s,'(X+HF)/8','(X+HF)/M.CELL');s=S(s,'(Z+HF)/8','(Z+HF)/M.CELL');s=S(s,'w[1]','w[2]');s=S(s,'w[5]','0');s=S(s,'w[8]','0');return s;},
+  'env.js':s=>S(S(s,'const REGFOG={','const REGFOG={'+"town:[.00018,'#f3f6ec',.2],send:[.00016,'#dfeaff',.25],loam:[.0009,'#d3e6cc',.5],rock:[.00013,'#ffeccf',.3],pot:[.0002,'#f6f0d8',.25],"),'(w.xz+${HALF}.+4.)/${N*8}.','(w.xz+${HALF.toFixed(3)}+${(HALF/(N-1)).toFixed(3)})/${(N*HALF*2/(N-1)).toFixed(3)}')};
+ b.onLoad({filter:/src\/(main|env)\.js$/},a=>({contents:patch[a.path.split('/').at(-1)](fs.readFileSync(a.path,'utf8')),resolveDir:a.path.replace(/\/[^/]*$/,'')}));}};
+let src=fs.readFileSync(new URL('../build.mjs',import.meta.url),'utf8').replace("entryPoints:['src/main.js'],","entryPoints:['src/main.js'],plugins:[plugin],").replace('minify:true,format','minify:false,format').replaceAll('dist/Cycletropolis.html','dist/Trailville.html').replace(/^import .*?;import fs from 'node:fs';/,'');
+await new (Object.getPrototypeOf(async()=>{}).constructor)('build','transform','fs','plugin',src)(build,(await import('esbuild')).transform,fs,plugin);

@@ -1,0 +1,17 @@
+// Works out Trailville's routes from the leg strings on its map sheet and writes src/trailroutes.js: node tools/trailroutes.mjs
+import {writeFileSync} from 'node:fs';import A from './atlas-trail.mjs';import * as M from '../src/trailmap.js';
+M.buildRoads();const EDGES=M.EDGES;
+const dirs=EDGES.filter(e=>!e.portal).flatMap(e=>e.ow?[[e,1]]:[[e,1],[e,-1]]),st=l=>l[1]>0?l[0].a:l[0].b,en=l=>l[1]>0?l[0].b:l[0].a;
+const V=(l,end)=>{const e=l[0],f=(l[1]>0)===end,i=f?e.n:0,j=f?e.n-Math.min(8,e.n):Math.min(8,e.n),s=end?1:-1;return[(e.X[i]-e.X[j])*s,(e.Z[i]-e.Z[j])*s];};
+const NX=new Map(dirs.map(l=>[l,dirs.filter(m=>{if(st(m)!==en(l)||m[0]===l[0])return false;const a=V(l,true),b=V(m,false);return(a[0]*b[0]+a[1]*b[1])/Math.hypot(...a)/Math.hypot(...b)>-.86;})]));
+const go=(from,to,U,ok=()=>true)=>{const D=new Map(from.map(l=>[l,l[0].len])),P=new Map(),q=[...from];while(q.length){let b=0;for(let i=1;i<q.length;i++)if(D.get(q[i])<D.get(q[b]))b=i;const l=q.splice(b,1)[0];if(en(l)===to&&ok(l)){const o=[l];let x=l;while(P.has(x)){x=P.get(x);o.unshift(x);}return o;}for(const m of NX.get(l)){const c=D.get(l)+m[0].len*(U.has(m[0])?1.6:1);if(c<(D.get(m)??1e12)){if(!D.has(m)||!q.includes(m))q.push(m);D.set(m,c);P.set(m,l);}}}throw Error('no way '+st(from[0])+' > '+to);};
+const route=s=>{const w=s.split(' ');let L=[];const U=new Set(),here=()=>L.length?en(L.at(-1)):w[0],next=()=>L.length?NX.get(L.at(-1)):dirs.filter(l=>st(l)===w[0]);
+ for(const to of w.slice(1)){let r;if(to[0]==='+'){let b=1e9;for(const l of dirs.filter(l=>l[0].id===to.slice(1))){let p=[];if(!next().includes(l)){try{p=go(next(),st(l),U,x=>NX.get(x).includes(l));}catch{continue;}}const c=p.reduce((a,x)=>a+x[0].len,0);if(c<b){b=c;r=[...p,l];}}if(!r)throw Error('cannot take '+to+' from '+here());}
+  else{if(here()===to)continue;r=go(next(),to,U);}for(const l of r){L.push(l);U.add(l[0]);}}
+ // close the loop so that the last leg can carry straight on into the first
+ if(!(en(L.at(-1))===st(L[0])&&NX.get(L.at(-1)).includes(L[0])))L.push(...go(NX.get(L.at(-1)),st(L[0]),U,x=>NX.get(x).includes(L[0])));return L;};
+const out=[];for(const [name,s,blurb] of A.routes){const L=route(s);let k=0,up=0,y=0,lo=0,climb=0,dirt=0,down=0;const lv=new Set();for(const [e,d] of L){k+=e.len;if(e.surf!=='paved'&&e.surf!=='brick')dirt+=e.len;if(e.lvl==='black')lv.add('black');for(let i=1;i<=e.n;i++){const j=d>0?i:e.n-i,p=d>0?i-1:e.n-i+1,q=e.Y[j]-e.Y[p];y+=q;if(q>0)up+=q;else down-=q;if(y<lo+0)lo=y;if(y-lo>climb)climb=y-lo;if(climb&&y<lo+climb*.4&&y-lo<20)lo=y;}}
+ const m=L.reduce((o,[e])=>{const r=M.regionAt(e.X[e.n>>1],e.Z[e.n>>1]);o[r]=(o[r]||0)+e.len;return o;},{}),region=Object.keys(m).sort((a,b)=>m[b]-m[a])[0];
+ out.push({id:'t-'+name.toLowerCase().replace(/\u2019/g,'').replace(/[^a-z0-9]+/g,'-').replace(/-$/,''),name,region,type:up/k*1000>32?'mountain':up/k*1000>20?'hilly':up/k*1000>8?'rolling':'flat',km:+(k/1000).toFixed(2),up:Math.round(up),climb:Math.round(climb),gravel:+(dirt/k).toFixed(2),cobble:0,laps:1,blurb,pick:1,legs:L.map(([e,d])=>e.id+(d>0?'+':'-')).join(' ')});
+ console.log(name.padEnd(34),(k/1000).toFixed(1)+' km',Math.round(up)+' m up',region,out.at(-1).type,Math.round(dirt/k*100)+'% dirt');}
+writeFileSync(new URL('../src/trailroutes.js',import.meta.url),`// Trailville's routes. Written by tools/trailroutes.mjs from the map sheet\nconst p=s=>s.split(' ').map(x=>[x.slice(0,-1),x.at(-1)==='+'?1:-1]);\nexport const ROUTES=[\n${out.map(r=>JSON.stringify(r)).join(',\n')}\n].map(r=>({...r,legs:p(r.legs)}));\n`);
