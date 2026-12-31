@@ -42,6 +42,8 @@ The browser checks in `test/` (`ride1.mjs`, `ble.mjs`, `opts.mjs` and others) dr
 - `src/wear.js`: how bikes wear and get dirty as you ride, and what a service puts right
 - `src/parts.js`, `src/studio.js`: the parts you can fit and what each one does, and the studio they are fitted in
 - `src/mapmenu.js`: the 3D map that is the main menu
+- `src/races.js`: the 16 races, what they pay and how the field learns your level. `src/racesim.js` is how the other riders race: bunches, attacks, tired legs, sprints. `src/raceplay.js` puts a race in the game, and `src/race.css` is its look. `test/race.mjs` rides every race with pretend riders and fails if one gets too easy or too hard; `test/raceride.mjs` races one in Chrome
+- `src/medals.js`: every medal you own, in one record
 - `src/rider.js`, `src/social.js`: riders
 - `src/save.js`, `src/autosave.js`: the save file. A new thing kept in the browser has to be added to the list in `src/save.js`, or the tests fail
 - `src/online/`, `server/`: a scaffold for accounts, group rides and PR compares, see [docs/online.md](docs/online.md)
