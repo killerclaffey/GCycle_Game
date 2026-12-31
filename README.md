@@ -32,10 +32,12 @@ The browser checks in `test/` (`ride1.mjs`, `ble.mjs`, `opts.mjs` and others) dr
 - `src/garage.js`, `src/bikekit.js`, `src/logos.js`: bikes, wheels and their logos
 - `src/showroom.js`, `src/cloth.js`, `src/covers.js`: the Bike Shop and the Garage, and the sheets the bikes hide under
 - `src/wear.js`: how bikes wear and get dirty as you ride, and what a service puts right
-- `src/parts.js`, `src/shed.js`: the parts you can fit and what each one does, and the shed they are fitted in
+- `src/parts.js`, `src/studio.js`: the parts you can fit and what each one does, and the studio they are fitted in
+- `src/mapmenu.js`: the 3D map that is the main menu
 - `src/rider.js`, `src/social.js`: riders
 - `src/map.js`, `src/routes.js`, `src/segs.js`: roads, routes, climbs and sprints
 - `src/world.js`, `src/kit.js`, `src/env.js`, `src/city.js`: land, models, sky, water, towns
+- `src/map.js`, `src/worlds.js`: the world you are in and how to add one. `src/hubmap.js` is Crankwater Valley, `src/cloudmap.js` is Cloud County. A world on the `DRAFT` list in `src/main.js` can be reached by road but is not on the menu yet. Its landmarks on the menu map go in `SITES` in `src/mapmenu.js`
 - `tools/`: road network, route and map-drawing scripts
 
 All models, textures and maps are made by the code. The menu theme and game sounds are made by the scripts in `tools/sound/`. The brands and places are made up, and the bike brands are jokes. The game is not connected to Zwift, Wahoo, SRAM or any bike maker.
