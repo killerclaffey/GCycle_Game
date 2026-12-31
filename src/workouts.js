@@ -114,7 +114,7 @@ export const get=(t,at)=>{const [l,i]=spot(t,at);return l?.[i];};
 // next bigger or smaller time: fine steps when short, coarse when long
 export function nudge(d,dir){const s=dir>0?(d<60?5:d<180?15:d<600?30:d<3600?60:300):(d<=60?5:d<=180?15:d<=600?30:d<=3600?60:300);return clamp(snap(d+dir*s,s),...LIM.d);}
 export function edit(t,at,k,dir){const n=cp(t),[l,i]=spot(n,at),s=l[i];if(k==='n')s.n=clamp(s.n+dir,...LIM.n);else if(k==='d')s.d=nudge(s.d,dir);else if(k==='a'||k==='b')s[k]=clamp(+(s[k]+dir*.01).toFixed(3),...LIM.w);else if(k==='c')s.c=s.c?clamp(s.c+dir*5,...LIM.c):90;
- else if(k==='noc')delete s.c;else if(k==='type'){const q=NEW[dir];for(const x of['a','b','k'])delete s[x];Object.assign(s,q,{d:s.d});if(dir!=='ramp'&&s.c===undefined)delete s.c;}
+ else if(k==='noc')delete s.c;else if(k==='type'){const q=NEW[dir];for(const x of['a','b','k'])delete s[x];Object.assign(s,q,{d:dir==='max'&&s.d>60?q.d:s.d});if(dir!=='ramp'&&s.c===undefined)delete s.c;}
  if(k==='b'&&s.b===s.a)s.b=clamp(s.a+dir*.01,...LIM.w);return fits(n)?n:t;}
 const fits=t=>{const f=flat(t);return f.length<=LIM.steps&&len(f)<=LIM.total;};
 // puts a new step after the chosen one. Groups never go inside groups
