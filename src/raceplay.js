@@ -13,6 +13,8 @@ export class RacePlay{
  constructor(c){this.c=c;this.sel={};this.q=null;this.st='';this.rec=c.store.get('races',{});this.med=c.store.get('medals',{});this.shape={};}
  /* ---- the list ---- */
  list(w=M.W){return RACES.filter(r=>r.w===w);}
+ // the two numbers under the name on the map
+ nums(){const L=this.list(),m=L.filter(r=>medalOf(this.med,'race',r.id)).length;return[[L.length,'races'],[m,m===1?'with a medal':'with medals']];}
  get pick(){const L=this.list();return L.find(r=>r.id===this.sel[M.W])||L[0];}
  set pick(id){this.sel[M.W]=id;}
  setup(r){const rt=M.ROUTES.find(q=>q.id===r.route),p=new Path(rt.legs,true),b=refBike(r.bike),kg=this.c.S.kg,q={},at=s=>{p.at(s,q);const f=q.edge.surf;return{grade:q.grade,surf:f,loose:loose(f)||f==='cobble',narrow:(q.edge.hw||9)<1.5};};return{path:p,course:courseOf(p.total,at,s=>B.crrOf(b,s)),ref:{m:B.massOf(b,kg),cda:B.cdaOf(b,kg)}};}
