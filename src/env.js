@@ -30,7 +30,7 @@ export const TIMES={
  dusk:{name:'Blue dusk',el:7,az:-100,sun:'#ffae98',si:1.7,top:'#1d2f6b',mid:'#6b6db3',hor:'#ffab8f',fog:'#8f8dbb',amb:1.05,exp:1.22,cloud:'#d99bb0',shade:'#59588f',night:1},
  night:{name:'Night lights',el:34,az:-140,sun:'#b9ccff',si:.95,top:'#070f2b',mid:'#16264f',hor:'#34457a',fog:'#22305a',amb:.95,exp:1.3,cloud:'#3a4875',shade:'#18223f',night:1,lum:.24},
 };
-const REGFOG={port:[.00016,'#ffffff',0],moss:[.00105,'#cfe6cf',.55],kettle:[.00014,'#dbe8ff',.2],rim:[.00016,'#fff0d2',.3],petal:[.00015,'#fff2ea',.15],tide:[.0003,'#d8f2f4',.3],maybe:[.00016,'#dfeaff',.22],lake:[.00022,'#e2f4ee',.25],isle:[.00018,'#fff0e4',.2],basin:[.00016,'#fff3d8',.22],wash:[.00015,'#fff0d6',.22],steam:[.0002,'#e4f3ee',.22],otter:[.00019,'#ffe9c8',.3],thin:[.00016,'#e2e9fb',.25],grit:[.00014,'#fff4e6',.12]};
+const REGFOG={port:[.00016,'#ffffff',0],moss:[.00105,'#cfe6cf',.55],kettle:[.00014,'#dbe8ff',.2],rim:[.00016,'#fff0d2',.3],petal:[.00015,'#fff2ea',.15],tide:[.0003,'#d8f2f4',.3],maybe:[.00016,'#dfeaff',.22],lake:[.00022,'#e2f4ee',.25],isle:[.00018,'#fff0e4',.2],basin:[.00016,'#fff3d8',.22],wash:[.00015,'#fff0d6',.22],steam:[.0002,'#e4f3ee',.22],otter:[.00019,'#ffe9c8',.3],thin:[.00016,'#e2e9fb',.25],grit:[.00014,'#fff4e6',.12],town:[.00018,'#f3f6ec',.2],send:[.00016,'#dfeaff',.25],loam:[.0009,'#d3e6cc',.5],rock:[.00013,'#ffeccf',.3],pot:[.0002,'#f6f0d8',.25]};
 export class Env{
  constructor(scene,renderer,H){this.scene=scene;this.r=renderer;
   this.sun=new THREE.DirectionalLight(0xffffff,3);this.sun.castShadow=true;const c=this.sun.shadow.camera;c.left=c.bottom=-62;c.right=c.top=62;c.near=10;c.far=420;this.sun.shadow.mapSize.set(2048,2048);this.sun.shadow.bias=-.0004;this.sun.shadow.normalBias=.06;this.sun.shadow.radius=5;

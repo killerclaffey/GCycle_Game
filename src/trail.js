@@ -3,7 +3,7 @@ import {clamp,lerp,sstep,fbm,ridge} from './util.js';import {spl,field,spines,we
 export const K=.82,HALF=4096*.82,CELL=16/3*.82,N=1537,soft=14,pin=12,passes=26,NAME='Trailville',bridge=5;
 export const REGIONS={
  town:{name:'Trailville',tag:'Where the bike lane is the road',at:[[0,200,520]],color:'#e8604c'},
- send:{name:'Mount Sendmore',tag:'Four ways up, seven ways down, no faces carved in it yet',at:[[250,-2650,1350]],color:'#7b83c4'},
+ send:{name:'Mount Sendmore',tag:'Four ways up, seven ways down, four stone faces, all in helmets',at:[[250,-2650,1350]],color:'#7b83c4'},
  loam:{name:'The Loam Zone',tag:'Moss, roots, ferns, and dirt you could frost a cake with',at:[[-2500,-500,1350],[-2700,-2300,700]],color:'#4f8a45'},
  rock:{name:'The Rock Garden',tag:'Sandstone slabs that grip better than your tires do',at:[[2600,-300,1350],[2500,-2200,700]],color:'#c9713c'},
  pot:{name:'The Potholes',tag:'Little lakes, oak hills, and a trail that never stops turning',at:[[-200,2700,1500],[-2200,2300,900],[2100,2300,900]],color:'#3f9fd0'},

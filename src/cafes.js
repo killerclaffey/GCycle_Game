@@ -1,9 +1,11 @@
 import {MUSK} from './social.js';
+// a kit for anyone who rode with the Toga Club in Trailville
+export const TOGA={name:'Night Shift Toga Club',jersey:'#fbf7ec',accent:'#c9a24b',pattern:'sash',shorts:'#fbf7ec',helmet:'#fbf7ec',socks:'#c9a24b'};
 // Nine places to start a ride, each with its own shop, regulars and team kit.
 import * as THREE from 'three';import * as M from './map.js';import * as K from './kit.js';import {lerp} from './util.js';
 import {SHOPS} from './shops.js';
 // The five you can start from, one for each part of the valley. The others are ordinary buildings in their towns.
-export const FEATURED={port:'port',tide:'tide',petal:'petal',maybe:'maybe',rim:'rim',grit:'grit',basin:'basin',wash:'wash',steam:'steam',otter:'otter',thin:'thin'};
+export const FEATURED={port:'port',tide:'tide',petal:'petal',maybe:'maybe',rim:'rim',grit:'grit',basin:'basin',wash:'wash',steam:'steam',otter:'otter',thin:'thin',town:'town'};
 export const CAFES={
  port:{name:'The Bottom Bracket',kind:'Coffee and repairs',town:'Crankwater',at:'c1',s:96,sd:1,wall:'#2f6f9a',roof:'#24506e',awn:'#ff6f59',top:'mugblue',blurb:'Half workshop, half espresso bar, on Front Street. The torque wrench is also the bill clip.',
   kit:{name:'Bottom Bracket CC',jersey:'#1f5f8f',accent:'#ffd35c',pattern:'chev',shorts:'#16324a',helmet:'#ffd35c',socks:'#ff6f59'},
@@ -29,6 +31,10 @@ export const CAFES={
  maybe:{name:'Second Thoughts',kind:'Last caf\u00e9 before the mountain',town:'Dropchain',wall:'#7f9bb8',roof:'#46566b',awn:'#f4b740',top:'signpost',blurb:'Most people come in for a cocoa and stay until they feel brave.',
   kit:{name:'The Undecided',jersey:'#5a63b8',accent:'#ff9ac2',pattern:'check',shorts:'#22264a',helmet:'#e8ecff',socks:'#ff9ac2'},
   say:['You can still turn around. I nearly did.','Eat now. There is nothing up there but view.','It gets easier. That is the lie we tell.','Snow at the lodge. Cocoa at the lodge.','Pick a rhythm and argue with it.']},
+ // Trailville
+ town:{name:'Gneiss Coffee Lab',kind:'Coffee, measured to the gram',town:'Trailville',blurb:'Dark stone, brass and lab coats. Your pour-over will be ready in 2 to 3 business days.',
+  kit:{name:'Gneiss Lab Rats',jersey:'#2f3237',accent:'#c99a45',pattern:'band',shorts:'#1d1f23',helmet:'#c99a45',socks:'#fff3df'},
+  say:['Have a gneiss ride.','Tasting notes: blackberry, cedar, chain lube.','We don\u2019t have sizes. We have opinions.','Your pour-over will be ready in 2 to 3 business days.','Climb first. Then we can talk about the grinder.']},
  // Cloud County
  grit:{name:'Dam Fine Cycles',kind:'Bikes, coffee and pie',town:'Grand Cassette',wall:'#b5533f',roof:'#4a4f57',awn:'#e0a63a',top:'mugblue',blurb:'On the bricks below the dam since the concrete was wet. The pie is why the ride leaves late.',
   kit:{name:'Dam Fine CC',jersey:'#b5432f',accent:'#f4d9a0',pattern:'sash',shorts:'#2b2f36',helmet:'#f4d9a0',socks:'#f4d9a0'},
@@ -51,7 +57,7 @@ export const CAFES={
  lake:{name:'Dabbling Duck Cyclery',kind:'Boathouse bike shop',town:'Upper Bottom Bracket',wall:'#8fc7dc',roof:'#4f6f8a',awn:'#f4b740',top:'duck',blurb:'A boathouse full of bikes. The owner is a duck. So is the mayor.',
   kit:{name:'Paddle & Pedal',jersey:'#3f9fd0',accent:'#f4b740',pattern:'band',shorts:'#1c3f57',helmet:'#f4b740',socks:'#2f7a5a'},
   say:['Calm on top, pedaling like mad underneath.','Mind the ducks. They have right of way.','Lake loop, then a dip. Then regret.','Quack means go left.','Still water, fast road.']}};
-export const kitOf=k=>k==='musk'?MUSK:CAFES[k].kit;
+export const kitOf=k=>k==='musk'?MUSK:k==='toga'?TOGA:CAFES[k].kit;
 export const kitLook=k=>{const {name,...o}=kitOf(k);return o;};
 const label=(t,sub,c,ink='#fffaf1')=>{const cv=document.createElement('canvas');cv.width=1024;cv.height=200;const x=cv.getContext('2d');x.fillStyle=c;x.fillRect(0,0,1024,200);x.strokeStyle=ink;x.lineWidth=6;x.strokeRect(14,14,996,172);x.fillStyle=ink;x.textAlign='center';x.textBaseline='middle';let z=100;do x.font=`800 ${z}px "Bricolage Grotesque Variable",sans-serif`;while(x.measureText(t).width>940&&--z>30);x.fillText(t,512,sub?82:102);if(sub){x.font='700 36px Barlow,sans-serif';x.fillText(sub,512,154);}const T=new THREE.CanvasTexture(cv);T.colorSpace=THREE.SRGBColorSpace;T.anisotropy=8;return T;};
 const plane=(w,h,t,g,x,y,z,ry=0,rx=0)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshStandardMaterial({map:t,roughness:.75}));m.position.set(x,y,z);m.rotation.set(rx,ry,0);g.add(m);return m;};
