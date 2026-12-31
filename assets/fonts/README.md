@@ -33,8 +33,18 @@ Logo lettering is cut from open fonts under the SIL Open Font License 1.1, a few
 - `zz`: dela-gothic-one
 - `puff`: chewy
 - `winn`: shrikhand
-- `snz`: knewave
+- `snz`: goldman
 - `grov`: josefin-sans
 - `pain`: russo-one
+- `decaf`: lilita-one
+- `bs`: permanent-marker
+- `nuke`: saira-stencil-one
+- `oy`: syncopate
+- `pin`: saira
+- `sph`: audiowide
+- `wham`: tektur
+- `frac`: michroma
+- `willy`: philosopher
+- `ally`: days-one
 
 License text: https://openfontlicense.org

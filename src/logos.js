@@ -8,7 +8,7 @@ function schlep(x,h){x.save();x.scale(h/10,h/10);let w=0;for(const c of'SCHLEP')
 // lettering style: [text, slant, letter spacing, stretch, cut line]. Each brand has its own few letters, see assets/fonts
 const ST={part:['PARTICULARIZED',-.1,-.045,.86],sir:['sirv\u00e9lo',0,.012,1.1],lore:['loredale',0,-.055,1],ditch:['DITCH',-.2,.05,1,1],scoot:['SCOOT',-.24,-.02,1.22],med:['MEDIUM',0,.01,1.02],reas:['REASON',0,.1,.9],loaf:['lo\u00e4f',0,-.03,1.12],guack:['Guack',-.06,-.02,.92],old:['OLD TALENT',0,.03,1.12],gg:['GORILLA GRAVY',0,.01,.82],divot:['divot',-.12,-.02,1.2],good:['Goody',0,0,1.1],allow:['ALLOWED',0,.17,1],big:['BIGFOOT',-.06,.01,.98],
  jel:['Jel\u00e9e',-.06,0,1.05],zip:['ZIPPY',-.1,.02,1.15],ched:['DC CHED',-.08,.01,1.08],ind:['industry 4.5',0,-.01,1.04],karen:['KAREN QUEEN',0,.05,.86],nerd:['nerd',0,.05,1.1],scram:['SCRAM',-.14,.02,1.2],
- pw:['P-WORKS',-.2,.03,1.1],col:['COLOGNEAGO',0,.02,.95],bia:['Biankrupt',0,0,1.05],bat:['BATTAGLEAM',0,.03,.95],rib:['Ribbitwell',0,0,1],slow:['SLOWVAGEN',.2,-.02,1.08],argo:['ARGONOT',0,.04,.92],neon:['Neon 69',0,.03,1.05],zz:['4Z',-.12,-.02,1.15],snz:['Santa Snooze',0,0,1.05],pain:['AMATEURPAIN',-.12,.01,1],puff:['Puffy',0,.01,1.15],winn:['Schwinnebago',0,0,1],grov:['grovel',0,.16,1]};
+ pw:['P-WORKS',-.2,.03,1.1],col:['COLOGNEAGO',0,.02,.95],bia:['Biankrupt',0,0,1.05],bat:['BATTAGLEAM',0,.03,.95],rib:['Ribbitwell',0,0,1],slow:['SLOWVAGEN',.2,-.02,1.08],argo:['ARGONOT',0,.04,.92],neon:['Neon 69',0,.03,1.05],zz:['4Z',-.12,-.02,1.15],snz:['SANTA SNUZ',-.06,.0,1.12],ally:['ALLEGED',0,.3,1.0],willy:['Willy',0,.0,1.15],frac:['FRACTION',0,.04,.92],wham:['WHAM',-.12,.01,1.1],sph:['SPHERE',0,.02,1.05],pin:['PINOCCHIO',-.16,-.01,1.05],oy:['OYVEY',-.14,.05,.95],nuke:['MICROWAVE SAFE',0,.02,.82],bs:['BS BIKES',0,.02,1],decaf:['decaf',-.12,-.01,1.12],pain:['AMATEURPAIN',-.12,.01,1],puff:['Puffy',0,.01,1.15],winn:['Schwinnebago',0,0,1],grov:['grovel',0,.16,1]};
 export const LF=Object.keys(ST);
 // draws the wordmark with its left edge at 0 and its height h; returns the width
 export function word(x,b,h,c){x.save();x.fillStyle=x.strokeStyle=c;if(b==='schlep'){const w=schlep(x,h);x.restore();return w;}const [t,sk,ls,sx,cut]=ST[b];x.transform(1,0,sk,1,-sk*h,0);x.scale(sx,1);x.textBaseline='alphabetic';x.textAlign='left';const up=t===t.toUpperCase();x.font=`100px "lf-${b}"`;x.letterSpacing='0px';const M=x.measureText(up?t:t==='grovel'?'o':'loredale'.includes(t[0])||t[0]==='d'?t[0]:t),z=100*h*(up?1:.98)/Math.max(30,M.actualBoundingBoxAscent);x.font=`${z}px "lf-${b}"`;x.letterSpacing=(ls*z).toFixed(1)+'px';const w=x.measureText(t).width;x.fillText(t,0,h);
@@ -30,6 +30,24 @@ const shield=x=>{x.beginPath();x.moveTo(12,8);x.lineTo(88,8);x.lineTo(88,52);x.q
 const disc=x=>cir(x,50,50,46),sq=x=>{x.beginPath();x.roundRect(5,5,90,90,18);};
 const spark=(x,X,Y,R)=>{x.beginPath();for(let i=0;i<16;i++){const a=i*Math.PI/8;const q=R*(i%2?.3:i%4?.55:1);x.lineTo(X+Math.sin(a)*q,Y-Math.cos(a)*q);}x.closePath();x.fill();};
 const BD={
+ // a gavel, mid-swing
+ ally:['#1b1d20','#e6e9ea',sq,x=>{x.save();x.translate(46,40);x.rotate(-.6);x.fillRect(-20,-11,40,22);x.fillRect(-25,-14,7,28);x.fillRect(18,-14,7,28);x.fillRect(-4,11,8,40);x.restore();x.fillRect(16,82,44,7);}],
+ // a cup, crossed out by a very calm line
+ decaf:['#7a1f24','#f4ead6',disc,x=>{x.beginPath();x.roundRect(26,38,38,36,8);x.fill();x.lineWidth=6;x.beginPath();x.arc(66,54,11,-1.4,1.4);x.stroke();ln(x,4,[38,30],[38,22]);ln(x,4,[52,30],[52,22]);x.strokeStyle='#7a1f24';ln(x,11,[18,82],[84,20]);x.strokeStyle='#f4ead6';ln(x,5,[18,82],[84,20]);}],
+ // a microwave with a bike wheel turning inside
+ nuke:['#d9dc2a','#17191c',sq,x=>{x.lineWidth=6;x.beginPath();x.roundRect(14,26,72,48,7);x.stroke();cir(x,40,50,15);x.stroke();for(let i=0;i<4;i++){const a=i*.785;ln(x,2,[40-Math.cos(a)*15,50-Math.sin(a)*15],[40+Math.cos(a)*15,50+Math.sin(a)*15]);}for(let i=0;i<3;i++){cir(x,73,38+i*12,3.4);x.fill();}}],
+ // a speech bubble with nothing in it
+ bs:['#1f7fc0','#ffffff',disc,x=>{x.beginPath();x.roundRect(20,24,60,38,14);x.fill();x.beginPath();x.moveTo(34,58);x.lineTo(30,80);x.lineTo(54,60);x.fill();x.fillStyle='#1f7fc0';for(let i=0;i<3;i++){cir(x,36+i*14,43,4);x.fill();}}],
+ // a winged W with a bell on it
+ willy:['#a4582c','#fbeede',shield,x=>{x.lineJoin='miter';ln(x,9,[24,34],[37,68],[50,42],[63,68],[76,34]);cir(x,50,26,7);x.fill();}],
+ // one over a bigger one
+ frac:['#101214','#f2f3f3',sq,x=>{T(x,'1',50,29,36);x.fillRect(22,48,56,5);T(x,'2',50,74,36);}],
+ // a ball that swears it is a cube
+ sph:['#17191c','#e9edef',sq,x=>{cir(x,50,50,31);x.fill();x.fillStyle='#17191c';x.save();x.transform(1,0,0,1,0,0);x.lineWidth=4;x.strokeStyle='#17191c';ln(x,4,[50,50],[50,81]);ln(x,4,[50,50],[23,35]);ln(x,4,[50,50],[77,35]);x.restore();}],
+ // a wooden nose in profile, longer than strictly necessary
+ pin:['#c8102a','#ffffff',shield,x=>{cir(x,34,46,17);x.fill();x.fillRect(46,42,42,8);el(x,88,46,4,5);x.fillStyle='#c8102a';el(x,38,40,2.6,3.6);ln(x,0);x.strokeStyle='#c8102a';ln(x,2.4,[62,42],[62,50]);ln(x,2.4,[74,42],[74,50]);x.fillStyle='#ffffff';x.beginPath();x.moveTo(20,32);x.lineTo(34,14);x.lineTo(48,32);x.fill();}],
+ // a hand on a forehead
+ oy:['#1c2fd0','#ffffff',disc,x=>{cir(x,50,56,25);x.fill();x.fillStyle='#1c2fd0';ln(x,0);x.strokeStyle='#1c2fd0';ln(x,4,[38,58],[46,60]);ln(x,4,[54,60],[62,58]);x.beginPath();x.lineWidth=4;x.arc(50,76,8,3.6,5.8);x.stroke();x.strokeStyle='#ffffff';ln(x,8,[88,60],[66,34],[40,34]);x.strokeStyle='#1c2fd0';ln(x,2.5,[42,40],[64,40]);}],
  // a perfume bottle with a star-shaped stopper
  col:['#141a4a','#e8c873',shield,x=>{spark(x,50,24,13);x.fillRect(44,34,12,8);x.beginPath();x.roundRect(28,42,44,36,9);x.fill();x.fillStyle='#141a4a';x.beginPath();x.roundRect(33,55,34,18,4);x.fill();x.fillStyle='#e8c873';spark(x,50,64,7);ln(x,3,[66,24],[78,20]);ln(x,3,[66,29],[80,30]);}],
  // an empty purse, turned upside down, one moth leaving

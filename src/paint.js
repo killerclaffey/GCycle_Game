@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 const FIN={ // metal, rough, clear coat, coat roughness, glitter, color shift
  gloss:[0,.5,1,.035,0,0],satin:[.05,.48,.12,.45,0,0],matte:[0,.72,0,1,0,0],metal:[.72,.34,1,.03,.25,0],glitter:[.55,.36,1,.02,1,0],pearl:[.18,.34,1,.03,.3,.55],cham:[.7,.3,1,.025,.3,1],chamglit:[.66,.32,1,.02,1,1],candy:[.85,.26,1,.02,.35,0],chrome:[1,.08,1,.02,0,0],carbon:[.12,.38,1,.05,0,0],rawsat:[.1,.46,.2,.4,0,0],neon:[0,.4,1,.03,0,0]};
-const SCH={solid:0,fade:1,split:2,splat:3,tips:4,weave:5,pond:6,bands:7,speck:8,rise:9,blocks:10,decor:11,nose:12,shards:13,plaid:14};
+const SCH={solid:0,fade:1,split:2,splat:3,tips:4,weave:5,pond:6,bands:7,speck:8,rise:9,blocks:10,decor:11,nose:12,shards:13,plaid:14,sunset:15};
 const GL=`
 varying vec3 vOp;varying float vRole;uniform vec3 pc[3],ps[3];uniform float pCr,pNight,pGlow,pMode,pGlit,pShift,pMetal,pRough;
 float h31(vec3 p){p=fract(p*vec3(.1031,.11369,.13787));p+=dot(p,p.yzx+33.33);return fract((p.x+p.y)*p.z);}
@@ -29,9 +29,10 @@ vec3 paintAt(vec3 p,float role,float px){vec3 c=mix(pc[0],pc[1],role);
  else if(pMode>11.5&&pMode<12.5){float t=p.z-.3-(p.y-.76)*.12;c=mix(c,pc[1],smoothstep(-px,px,t));} // the front end in a second color
  else if(pMode>12.5&&pMode<13.5&&role>.5){ // torn strips over bare carbon
   float a=(p.z*.8+p.y*1.05)*13.,i=floor(a),f=fract(a),w=.09+.02*h31(vec3(i,3.,1.)),q=(p.z-p.y)*3.+h31(vec3(i,1.,2.))*6.,e=px*13.;c=pc[1]*(.8+.5*pn(p*vec3(90.,120.,90.)));
-  float on=smoothstep(-e,e,f-.2-.3*fract(q))*(1.-smoothstep(-e,e,f-.62));c=mix(c,mod(i,2.)<.5?pc[2]:pc[0],on*step(.3,h31(vec3(i,7.,4.))));}
+  float on=smoothstep(-e,e,f-.2-.3*fract(q))*(1.-smoothstep(-e,e,f-.62));c=mix(c,mod(i,2.)<.5?pc[2]:pc[0],on*step(.3,h31(vec3(i,7.,4.))));c=mix(c,pc[0],smoothstep(-px,px,p.z+(p.y-.77)*.4-.245));}
+ else if(pMode>14.5){float t=p.z*.75+p.y*.8+(pn(p*14.)-.5)*.05;c=mix(pc[1]*.55,pc[1],smoothstep(.28,.45,t));c=mix(c,vec3(.36,.2,.62),smoothstep(.5,.6,t));c=mix(c,pc[2],smoothstep(.62,.7,t));c=mix(c,pc[0],smoothstep(.76,.86,t));} // dusk over the mountains, bottom to top
  else if(pMode>13.5){ // plaid patches, like a good shirt
-  float z=p.z,y=p.y,m=0.;m=max(m,smoothstep(-px,px,(z+y*.3)-.38)*(1.-smoothstep(-px,px,(z+y*.3)-.47)));m=max(m,smoothstep(-px,px,(z+y*.3)-.19)*(1.-smoothstep(-px,px,(z+y*.3)-.26))*step(.56,y));m=max(m,smoothstep(-px,px,-.13-z)*(1.-smoothstep(-px,px,-.25-z))*step(.4,y));
+  float z=p.z,y=p.y,m=0.,a=y-z*.12;m=max(m,step(.16,z)*smoothstep(-px,px,a-.555)*(1.-smoothstep(-px,px,a-.675)));m=max(m,step(.6,y)*smoothstep(-px,px,z-.02+y*.0)*(1.-smoothstep(-px,px,z-.115)));m=max(m,smoothstep(-px,px,-.095-z)*(1.-smoothstep(-px,px,-.215-z))*step(.4,y)*step(y,.56));
   vec2 u=vec2(z*.86+y*.5,y*.86-z*.5)*62.;vec2 b=abs(fract(u)-.5);float k=.62+.24*step(b.x,.22)+.24*step(b.y,.22);vec3 g=pc[2]*k;g=mix(g,vec3(1.),.35*(step(abs(b.x-.36),.035)+step(abs(b.y-.36),.035)));c=mix(c,mix(g,pc[2],smoothstep(.004,.012,px)),m);}
  return c;}
 `;
@@ -58,4 +59,4 @@ export function paintMat(P){const f=FIN[P.f||'gloss'],m=new THREE.MeshPhysicalMa
 // parts carry their own metal and roughness per vertex
 export function partsMat(){const m=new THREE.MeshStandardMaterial({vertexColors:true,metalness:1,roughness:1,envMapIntensity:1.2});m.onBeforeCompile=x=>{x.vertexShader='attribute vec2 mr;varying vec2 vMr;\n'+x.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvMr=mr;');x.fragmentShader='varying vec2 vMr;\n'+x.fragmentShader.replace('#include <metalnessmap_fragment>','float metalnessFactor=vMr.x;').replace('#include <roughnessmap_fragment>','float roughnessFactor=vMr.y;');};m.customProgramCacheKey=()=>'bikeparts';return m;}
 // a flat picture of the paint for the menu
-export const chip=P=>{const c=P.sh||[P[0],P.c||P[0],P[1]];return P.sh||['fade','rise','pond'].includes(P.s)?`linear-gradient(135deg,${c[0]},${c[1]} 50%,${c[2]})`:P.s==='splat'||P.s==='speck'?`radial-gradient(circle at 30% 35%,${P[1]} 14%,transparent 16%),radial-gradient(circle at 68% 62%,${P.c||P[1]} 11%,transparent 13%),radial-gradient(circle at 72% 24%,${P[1]} 8%,transparent 10%),${P[0]}`:`linear-gradient(115deg,${P[0]} 62%,${P[1]} 62%)`;};
+export const chip=P=>{const c=P.sh||[P[0],P.c||P[0],P[1]];return P.sh||['fade','rise','pond','sunset'].includes(P.s)?`linear-gradient(135deg,${c[0]},${c[1]} 50%,${c[2]})`:P.s==='splat'||P.s==='speck'?`radial-gradient(circle at 30% 35%,${P[1]} 14%,transparent 16%),radial-gradient(circle at 68% 62%,${P.c||P[1]} 11%,transparent 13%),radial-gradient(circle at 72% 24%,${P[1]} 8%,transparent 10%),${P[0]}`:`linear-gradient(115deg,${P[0]} 62%,${P[1]} 62%)`;};
