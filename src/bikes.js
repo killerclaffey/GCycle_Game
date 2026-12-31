@@ -3,8 +3,9 @@ import {clamp,lerp} from './util.js';
 const G=9.8067,RHO=1.2;
 // cassettes are the tooth counts SRAM publishes for each group
 export const C={'11-28':[11,12,13,14,15,16,17,19,22,25,28],'11-32':[11,12,13,14,15,17,19,22,25,28,32],'10-42':[10,12,14,16,18,21,24,28,32,36,42],'10-30':[10,11,12,13,14,15,17,19,21,24,27,30],'10-33':[10,11,12,13,14,15,17,19,21,24,28,33],'10-36':[10,11,12,13,15,17,19,21,24,28,32,36],'10-46':[10,11,12,13,15,17,19,21,24,28,32,38,46],'10-52':[10,12,14,16,18,21,24,28,32,38,44,52]};
-export const SURF={undefined:'road',gravel:'gravel',cobble:'cobble',trail:'trail'};
-export const crrOf=(b,surf)=>b.crr[SURF[surf]||'road'];
+export const SURF={undefined:'road',gravel:'gravel',cobble:'cobble',trail:'trail',two:'gravel',narrow:'trail'};
+// wide singletrack is packed smooth: halfway between gravel and a proper trail
+export const crrOf=(b,surf)=>surf==='wide'?b.crr.gravel*.6+b.crr.trail*.4:b.crr[SURF[surf]||'road'];
 export const cdaOf=(b,kg)=>b.cda*Math.pow(kg/75,.425);
 export const massOf=(b,kg)=>kg+b.kg+1.5;
 // Virtual gears. Road and gravel bikes share one list of 24, mountain bikes have 12 with steps twice as big, like a real wide

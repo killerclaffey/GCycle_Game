@@ -26,7 +26,7 @@ export class Path{
   let A=null,B=null,t;if(q>g.len-RF&&(i<n-1||this.loop)){A=g;B=this.L[(i+1)%n];t=(q-(g.len-RF))/(2*RF);}else if(q<RF&&(i>0||this.loop)){A=this.L[(i-1+n)%n];B=g;t=.5+q/(2*RF);}
   if(A){const a=this.raw(A,A.len-RF,{}),c=M.NODES[other(A.e,A.d)],b=this.raw(B,RF,{}),u=1-t;const w0=u*u,w1=2*u*t,w2=t*t;out.x=a.x*w0+c[0]*w1+b.x*w2;out.z=a.z*w0+c[1]*w1+b.z*w2;const cy=this.raw(A,A.len,{}).y;out.y=t<.5?this.raw(A,A.len-RF+t*2*RF,{}).y:this.raw(B,(t-.5)*2*RF,{}).y;const dx=(c[0]-a.x)*u+(b.x-c[0])*t,dz=(c[1]-a.z)*u+(b.z-c[1])*t,l=Math.hypot(dx,dz)||1;out.dx=dx/l;out.dz=dz/l;out.k=l*2/(2*RF);}
   else{this.raw(g,q,out);const v=vec(g.e,g.d,q);out.dx=v[0];out.dz=v[1];out.k=1;}
-  out.grade=M.edgeGrade(g.e,g.d>0?q:g.len-q)*g.d;return out;}
+  out.grade=M.edgeGrade(g.e,g.d>0?q:g.len-q)*g.d;const lk=g.e.lk??1;out.lk=A?lerp(A.e.lk??1,B.e.lk??1,t):lk;return out;}
  profile(n,a=0,b=this.total){const r=[];for(let i=0;i<=n;i++)r.push(this.at(Math.min(a+(b-a)*i/n,this.total-.01),{}).y);return r;}
  stats(){let up=0;for(const g of this.L)for(let i=1;i<=g.e.n;i++)up+=Math.max(0,g.d*(g.e.Y[i]-g.e.Y[i-1]));return{km:this.total/1000,up};}
 }
