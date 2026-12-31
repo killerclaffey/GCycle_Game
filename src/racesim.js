@@ -91,9 +91,9 @@ export class Race{
  wheel(r){let d=9;for(const q of this.riders)if(q!==r&&q.mode!=='out'){const g=q.x-r.x;if(g>1.2&&g<d)d=g;}return shelter(d);}
  /* ---- reading the race ---- */
  // when a rider passed a point, on their own clock
- at(r,x){const q=x/T.log,i=Math.floor(q),a=r.log[i];if(a===undefined)return r.fin??this.t-r.t0;const b=r.log[i+1]??(this.t-r.t0);return lerp(a,b,q-i);}
+ at(r,x){const q=x/T.log,i=Math.floor(q),a=r.log[i];if(a===undefined)return r.fin??this.t-r.t0;const b=r.log[i+1];if(b!==undefined)return lerp(a,b,q-i);const now=r.fin??this.t-r.t0,o=r.x-i*T.log;return o>0?lerp(a,now,Math.min(1,(x-i*T.log)/o)):a;}
  // seconds behind you, negative when ahead: by the clock over the same piece of road
- gap(r){if(r.me)return 0;const m=this.me;if(r.fin!==undefined&&m.fin!==undefined)return r.fin-m.fin;const x=Math.max(0,Math.min(r.x,m.x,this.D));return this.at(r,x)-this.at(m,x);}
+ gap(r){if(r.me)return 0;const m=this.me,h=this.race.kind==='tt'?0:r.t0-m.t0;if(r.fin!==undefined&&m.fin!==undefined)return r.fin-m.fin+h;const x=Math.max(0,Math.min(r.x,m.x,this.D));return this.at(r,x)-this.at(m,x)+h;}
  table(){const k=this.race.kind,on=this.riders.filter(r=>r.mode!=='out'),off=this.riders.filter(r=>r.mode==='out').sort((a,b)=>a.rank-b.rank);const far=(a,b)=>(a.fin!==undefined?a.fin+a.t0:1e9)-(b.fin!==undefined?b.fin+b.t0:1e9)||b.x-a.x;
   on.sort(k==='tt'?(a,b)=>this.gap(a)-this.gap(b)||b.x-a.x:k==='points'?(a,b)=>b.pts-a.pts||far(a,b):far);return[...on,...off];}
  get rank(){return this.table().indexOf(this.me)+1;}
