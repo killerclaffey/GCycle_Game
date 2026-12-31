@@ -43,6 +43,7 @@ Logo lettering is cut from open fonts under the SIL Open Font License 1.1, a few
 - `pin`: saira
 - `oy`: syncopate
 - `nuke`: saira-stencil-one
+- `stain`: rubik-wet-paint
 - `closed`: staatliches
 - `bs`: permanent-marker
 - `prov`: staatliches
