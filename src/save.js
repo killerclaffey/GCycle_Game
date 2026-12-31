@@ -50,3 +50,5 @@ export function merge(a,b,isDur=()=>false){const [n,o]=a.at>=b.at?[a,b]:[b,a],N=
  if(N.tricks&&O.tricks){d.tricks={...O.tricks,...N.tricks};for(const k in O.tricks)if(typeof O.tricks[k]==='number'&&typeof N.tricks[k]==='number')d.tricks[k]=Math.max(O.tricks[k],N.tricks[k]);}
  for(const k of['trio','trickn'])if(N[k]||O[k])d[k]=Math.max(N[k]||0,O[k]||0);
  return{app:APP,v:VERSION,at:n.at,data:d};}
+// a browser that lost its progress, and the save file that still has it: the file's settings and Spare Change win, and the new ride is added
+export const heal=(mine,file,isDur)=>({...merge({...mine,at:new Date(0).toISOString()},file,isDur),at:mine.at});

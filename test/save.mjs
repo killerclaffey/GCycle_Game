@@ -1,5 +1,5 @@
 // the save: every key covered, round trips, bad files, joining two devices. node test/save.mjs
-import assert from 'node:assert';import fs from 'node:fs';import {KEYS,NOT_SAVED,collect,apply,parse,merge,ahead,about,PREFIX} from '../src/save.js';
+import assert from 'node:assert';import fs from 'node:fs';import {KEYS,NOT_SAVED,collect,apply,parse,merge,ahead,about,heal,PREFIX} from '../src/save.js';
 const files=d=>fs.readdirSync(d,{withFileTypes:true}).flatMap(f=>f.isDirectory()?files(d+'/'+f.name):f.name.endsWith('.js')?[d+'/'+f.name]:[]),used=new Set();for(const f of files('src'))for(const m of fs.readFileSync(f,'utf8').matchAll(/store\??\.(?:get|set)\('([^']+)'/g))used.add(m[1]);
 assert(used.size>10);for(const k of used)assert(KEYS.includes(k)||NOT_SAVED.includes(k),`"${k}" is stored but src/save.js does not know it. Add it to KEYS or NOT_SAVED`);
 const LS=o=>{const m=new Map(Object.entries(o).map(([k,v])=>[PREFIX+k,JSON.stringify(v)]));return{getItem:k=>m.has(k)?m.get(k):null,setItem:(k,v)=>m.set(k,String(v)),removeItem:k=>m.delete(k),m};};
@@ -14,4 +14,5 @@ const S=(at,data)=>({app:'cycletropolis',v:1,at,data}),dur=id=>id==='five',x=S('
 assert.deepEqual(m,merge(y,x,dur).data,'order does not matter');assert.equal(m.prs.hill.t,100);assert.equal(m.prs.hill.n,5);assert.equal(m.prs.five.w,260);assert.deepEqual(m.pbs,{5:700,60:300,300:240});assert.equal(m.purse.xp,100);assert.equal(m.purse.c,10);assert.deepEqual([...m.purse.w].sort(),['a','z']);assert.equal(m.settings.kg,69);assert.equal(m.rides.length,2);assert.equal(m.stamps.length,2);
 assert(ahead(x,y)&&ahead(y,x)&&!ahead(x,merge(x,y,dur))&&!ahead(x,x));assert.equal(about(back).rides,2);
 {const many=Array.from({length:60},(_,i)=>ride(Date.UTC(2026,10,1)+(60-i)*864e5));assert(!ahead(S('a',{rides:[ride('2026-01-01')]}),S('b',{rides:many})),'a ride that fell off the end of the list is not news');}
+{const h=heal(S('2026-12-09',{settings:{kg:75},purse:{xp:3,c:1},rides:[ride('2026-12-09')]}),y);assert.equal(h.at,'2026-12-09');assert.equal(h.data.settings.kg,69);assert.equal(h.data.purse.xp,90);assert.equal(h.data.purse.c,10);assert.equal(h.data.rides.length,3);assert.equal(h.data.prs.hill.t,110);}
 console.log(`save ok, ${KEYS.length} keys`);
