@@ -218,3 +218,5 @@ body.pad #menu :focus,body.pad .modal :focus,body.pad #ctl :focus{outline:4px so
 @keyframes upp{0%,100%{transform:translateY(2px);opacity:.65}50%{transform:translateY(-3px);opacity:1}}@media(prefers-reduced-motion:reduce){#tuck,#tuck .up{animation:none;transition:none}}
 #turn .cd em{display:flex;gap:12px;align-items:baseline}#turn .cd em small{display:inline;margin:0;font-size:15px;opacity:.8}
 #tlog{margin:6px 0 10px;padding:10px 12px;border-radius:10px;background:#12303f;color:#d8eef6;font:500 13px/1.45 ui-monospace,Menlo,monospace;white-space:pre;overflow:auto;max-height:190px}
+
+.rooms{display:grid;grid-template-columns:1fr 1fr;gap:10px}.rooms .btn{display:grid;gap:3px;justify-items:start;text-align:left;padding:12px 16px;height:auto}.rooms small{font-weight:500;font-size:14px;opacity:.85}
