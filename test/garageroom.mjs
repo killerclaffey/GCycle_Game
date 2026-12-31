@@ -3,7 +3,7 @@ import {chromium} from 'playwright-core';const b=await chromium.launch({executab
 await p.addInitScript(()=>{if(!localStorage.getItem('rainshadow.purse')){localStorage.setItem('rainshadow.purse',JSON.stringify({xp:900,c:2000,b:['regular','asparagus','talent','sfive','goody','thunderer'],w:['toast','preserves','jamjar','foursure','threeohhuh','speakto']}));}});
 const url=`file://${process.cwd()}/dist/Cycletropolis.html?q=low&still`;const load=async()=>{await p.goto(url);await p.waitForFunction('window.RS',null,{timeout:60000});await p.evaluate(()=>RS.hold(true));};await load();
 const ev=(f,a)=>p.evaluate(f,a),shot=n=>p.screenshot({path:`shots/${n}.png`,timeout:60000}),run=s=>ev(s=>RS.room.run(s,.1),s);
-await shot('gr0');await p.click('#home .pl[data-go=garage]');await p.waitForFunction('document.querySelector(".shr.ready")',null,{timeout:60000});await p.waitForTimeout(1300);await run(3);await shot('gr1');
+await shot('gr0');await p.click('#home .pl[data-go=garage]');await p.waitForFunction('document.querySelector(".shr.ready")',null,{timeout:60000});await p.waitForTimeout(1300);await p.click('.s-home');await run(3);await shot('gr1');
 if(await ev(()=>{RS.frame(performance.now());return RS.audio.room;})!=='garage')fail('music');
 await ev(()=>RS.room.go('sfive'));await run(3);await shot('gr2');await p.click('.shr [data-do=ride]');if(await ev(()=>RS.S.bike)!=='sfive')fail('ride');
 // a part that is tried on is not yet on the bike, and a bought one is
