@@ -9,8 +9,9 @@ import z_turn_picked from'../assets/sound/turn-picked.ogg';
 import z_gear_shift from'../assets/sound/gear-shift.ogg';
 import z_secret_found from'../assets/sound/secret-found.ogg';
 import theme from'../assets/sound/theme.ogg';
+import showroom from'../assets/sound/showroom.ogg';
 // The menu theme and the game sounds are rendered by tools/sound/*.py. Road, bike and weather sounds are made live.
-const SFX={'pr':z_pr,'segment-start':z_segment_start,'segment-finish':z_segment_finish,'level-up':z_level_up,'spare-change':z_spare_change,'power-up':z_power_up,'turn-ahead':z_turn_ahead,'turn-picked':z_turn_picked,'gear-shift':z_gear_shift,'secret-found':z_secret_found},LOOP={theme:[theme,.12,51.42857]};
+const SFX={'pr':z_pr,'segment-start':z_segment_start,'segment-finish':z_segment_finish,'level-up':z_level_up,'spare-change':z_spare_change,'power-up':z_power_up,'turn-ahead':z_turn_ahead,'turn-picked':z_turn_picked,'gear-shift':z_gear_shift,'secret-found':z_secret_found},LOOP={theme:[theme,.12,51.42857],showroom:[showroom,.12,54.33961]};
 export class Audio{constructor(){this.vol={music:.5,fx:.7};}
  start(){if(this.c){this.c.resume();return;}const c=this.c=new(window.AudioContext||window.webkitAudioContext)();this.m=c.createDynamicsCompressor();this.m.connect(c.destination);this.mus=c.createGain();this.fx=c.createGain();this.mus.connect(this.m);this.fx.connect(this.m);this.setVol();
   const b=this.nb=c.createBuffer(1,c.sampleRate*3,c.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<d.length;i++){l=l*.6+(Math.random()*2-1)*.4;d[i]=l;}
@@ -29,15 +30,19 @@ export class Audio{constructor(){this.vol={music:.5,fx:.7};}
  ping(t,f,g,d){this.tone(f,t,d,g,'sine',this.fx,.0012);}
  clip(on=true){if(!this.c)return;const t=this.c.currentTime+.02;(on?[0,.62]:[0,.38]).forEach((o,i)=>{const a=t+o;if(on){this.burst(a,900,2,.3,.05);this.burst(a+.035,2600,5,.75,.045);this.ping(a+.036,1850+i*120,.09,.05);this.ping(a+.036,3420+i*90,.05,.035);this.burst(a+.04,260,1.5,.5,.09);}else{this.burst(a,1900,4,.55,.04);this.ping(a,1480,.06,.05);this.burst(a+.03,700,2,.25,.07);}});}
  gear(up,kind,load=0){this.play('gear-shift',.75+.35*load,up?1.03:.95);}
- hub(t,style,v){if(style==='silent')return;if(style==='bees'){this.burst(t,3600,3,.2,.012);this.ping(t,1720,.045,.014);}else if(style==='loud'){this.burst(t,2900,5,.17,.014);this.ping(t,2350,.02,.012);}else this.burst(t,2500,6,.055,.011);}
+ hub(t,style,v){if(style==='silent')return;if(style==='bees'){this.burst(t,3600,3,.56,.013);this.ping(t,1720,.13,.016);}else if(style==='loud'){this.burst(t,2900,5,.52,.016);this.ping(t,2350,.065,.014);}else this.burst(t,2500,6,.2,.013);}
+ // pawls: a slow tick when rolling gently, a swarm at speed
+ coast(style,v,dt){if(!this.c)return;const t=this.c.currentTime,r=Math.min(style==='bees'?190:style==='loud'?90:46,v*(style==='bees'?15:style==='loud'?9:5));this.hn=Math.max(this.hn||0,t);let n=0;while(this.hn<t+Math.max(.05,dt*1.6)&&n++<40){this.hub(this.hn,style,v);this.hn+=1/r*(.94+Math.random()*.12);}}
+ // a big sheet coming off, and the room holding its breath
+ whoosh(){if(!this.c)return;const c=this.c,t=c.currentTime,s=c.createBufferSource(),b=c.createBiquadFilter(),e=c.createGain();s.buffer=this.nb;b.type='bandpass';b.Q.value=.7;b.frequency.setValueAtTime(500,t);b.frequency.linearRampToValueAtTime(2600,t+.55);b.frequency.linearRampToValueAtTime(400,t+1.1);e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(.9,t+.3);e.gain.exponentialRampToValueAtTime(.0003,t+1.1);s.connect(b).connect(e).connect(this.fx);s.start(t,0,1.2);}
+ hush(s){if(this.c)this.quiet=this.c.currentTime+s;}
  blip(n=0){if(!this.c)return;const t=this.c.currentTime;this.tone(660*2**(n/12),t,.14,.1,'sine',this.fx);}
  fanfare(){this.play('segment-finish',.9);}
- update(dt,{rough=0,cobble=0,wet=0,eff=0,riding=false,hubS='quiet',v,cad,moss,tide,rainOn,storm=0,paused}){if(!this.c||this.c.state!=='running')return;this.eff=(this.eff||0)+(Math.min(1,Math.max(0,eff))-(this.eff||0))*Math.min(1,dt*.5);this.riding=riding;const t=this.c.currentTime,s=(p,x)=>p.setTargetAtTime(x,t,.25);const want=riding||!(this.vol.music>0)?0:this.vol.music*1.15;if(want!==this.mg){this.mg=want;this.mus.gain.cancelScheduledValues(t);this.mus.gain.setTargetAtTime(want,t,want?.5:.35);}this.music(want?'theme':null);
-  s(this.wind.g.gain,Math.min(.5,(v/16)**2*.42)+.03);s(this.wind.f.frequency,300+v*30);s(this.tyre.g.gain,Math.min(.12,v*.011)*(1+wet*1.3));s(this.grit.g.gain,rough*Math.min(.2,v*.02)*(.75+.25*Math.sin(t*23)));s(this.surf.g.gain,tide*.3*(.6+.4*Math.sin(t*.7)));s(this.rain.g.gain,Math.max(rainOn?moss*.1:0,storm*.34));
-  // pawls: a slow tick when rolling gently, a swarm at speed
-  if(cad<3&&v>.8){const r=Math.min(hubS==='bees'?190:hubS==='loud'?90:46,v*(hubS==='bees'?15:hubS==='loud'?9:5));this.hn=Math.max(this.hn||0,t);let n=0;while(this.hn<t+Math.max(.05,dt*1.6)&&n++<40){this.hub(this.hn,hubS,v);this.hn+=1/r*(.94+Math.random()*.12);}}else this.hn=0;
+ update(dt,{rough=0,cobble=0,wet=0,eff=0,riding=false,hubS='quiet',v,cad,moss,tide,rainOn,storm=0,paused}){if(!this.c||this.c.state!=='running')return;this.eff=(this.eff||0)+(Math.min(1,Math.max(0,eff))-(this.eff||0))*Math.min(1,dt*.5);this.riding=riding;const t=this.c.currentTime,s=(p,x)=>p.setTargetAtTime(x,t,.25);const want=riding||!(this.vol.music>0)?0:this.vol.music*1.15,now=t<(this.quiet||0)?0:want;if(now!==this.mg){this.mg=now;this.mus.gain.cancelScheduledValues(t);this.mus.gain.setTargetAtTime(now,t,now?.5:want?.04:.35);}this.music(want?this.room||'theme':null);
+  s(this.wind.g.gain,Math.min(.5,(v/16)**2*.42)+(this.room?0:.03));s(this.wind.f.frequency,300+v*30);s(this.tyre.g.gain,Math.min(.12,v*.011)*(1+wet*1.3));s(this.grit.g.gain,rough*Math.min(.2,v*.02)*(.75+.25*Math.sin(t*23)));s(this.surf.g.gain,tide*.3*(.6+.4*Math.sin(t*.7)));s(this.rain.g.gain,Math.max(rainOn?moss*.1:0,storm*.34));
+  if(cad<3&&v>.8)this.coast(hubS,v,dt);else if(this.room!=='showroom')this.hn=0;
   // cobbles knock, wet roads hiss
   if(cobble>.1&&v>1){this.ck=(this.ck||0)-dt;if(this.ck<0){this.ck=.42/v+Math.random()*.03;this.burst(t,190+Math.random()*90,2,.34,.05);}}
   s(this.tyre.f.frequency,950+wet*2100);
-  this.bird-=dt;if(this.bird<0){this.bird=2+Math.random()*6;if(tide<.6){const f=2300+Math.random()*1500,n=2+Math.random()*4|0;for(let i=0;i<n;i++){const o=this.tone(f,t+i*.13,.1,.018,'sine',this.fx,.012);o.frequency.linearRampToValueAtTime(f*(1.1+Math.random()*.3),t+i*.13+.08);}}else{for(let i=0;i<3;i++){const o=this.tone(1250,t+i*.26,.24,.02,'sawtooth',this.fx,.04);o.frequency.linearRampToValueAtTime(880,t+i*.26+.2);}}}}
+  this.bird-=dt;if(this.bird<0&&!this.room){this.bird=2+Math.random()*6;if(tide<.6){const f=2300+Math.random()*1500,n=2+Math.random()*4|0;for(let i=0;i<n;i++){const o=this.tone(f,t+i*.13,.1,.018,'sine',this.fx,.012);o.frequency.linearRampToValueAtTime(f*(1.1+Math.random()*.3),t+i*.13+.08);}}else{for(let i=0;i<3;i++){const o=this.tone(1250,t+i*.26,.24,.02,'sawtooth',this.fx,.04);o.frequency.linearRampToValueAtTime(880,t+i*.26+.2);}}}}
 }

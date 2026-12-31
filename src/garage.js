@@ -185,6 +185,8 @@ export const priceOf=k=>PR[k]||(FRAMES[k].top?PR[FRAMES[k].top]*4:1000);
 const PW={basket:600,prosecco:450,kerfuffle:400,commotion:900,partyof:1300,brut:2400,quarterloss:2900,millstone:6000,aged:900,foursure:1600,manager:1100,homework:1500,nuts:550,spritz:1700,walkin:1100,writeoff:2000,anchor:5000,crumbly:700,threeohhuh:1300,almost:1000,fieldtrip:1300,rummage:350,crossed:450,noshow:1200,mild:700,openoffice:1000,speakto:950,extracredit:1300};
 export const wheelPrice=k=>PW[k]||0;
 export const STOCK={road:'toast',gravel:'preserves',mtb:'jamjar'};
+// One bike of each kind to start on. The rest are bought in the showroom
+export const STARTER={road:'regular',gravel:'complaint',mtb:'goody'};
 export const HUBS={quiet:'Quiet hub',loud:'Loud hub',bees:'Angry bees',silent:'Silent hub'};
 export const DEFW={road:'aged',gravel:'crumbly',mtb:'mild'};
 const OLD={aero:'sfive',climb:'sixish',endure:'regular',gravel:'gist',xc:'fairly'}; // bikes saved by the first version

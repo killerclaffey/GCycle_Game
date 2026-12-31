@@ -30,6 +30,7 @@ The browser checks in `test/` (`ride1.mjs`, `ble.mjs`, `opts.mjs` and others) dr
 - `src/trainer.js`, `src/pads.js`: Bluetooth trainer, heart rate and controllers
 - `src/bikes.js`, `src/sim.js`: gears, shift feel, ride physics
 - `src/garage.js`, `src/bikekit.js`, `src/logos.js`: bikes, wheels and their logos
+- `src/showroom.js`, `src/cloth.js`, `src/covers.js`: the showroom, and the sheets the bikes hide under
 - `src/rider.js`, `src/social.js`: riders
 - `src/map.js`, `src/routes.js`, `src/segs.js`: roads, routes, climbs and sprints
 - `src/world.js`, `src/kit.js`, `src/env.js`, `src/city.js`: land, models, sky, water, towns

@@ -15,6 +15,12 @@ Logo lettering is cut from open fonts under the SIL Open Font License 1.1, a few
 - `good`: kaushan-script
 - `allow`: jost
 - `big`: alfa-slab-one
+- `resv`: josefin-sans
+- `rink`: saira-stencil-one
+- `champ`: pacifico
+- `havoc`: archivo-black
+- `gath`: staatliches
+- `heavy`: dela-gothic-one
 - `jel`: righteous
 - `zip`: racing-sans-one
 - `ched`: titillium-web

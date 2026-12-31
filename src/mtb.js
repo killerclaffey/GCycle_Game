@@ -155,7 +155,7 @@ export function layout(id){const L=LAY[id];if(!L)return null;if(L.T)return L;con
   L.T=(z,y,x=0)=>{const v=T0(z,y,x),h=Math.min(A.y+.03,Math.max(B.y-.06,v.y)),q=zo(h);v.z+=(zn(h)-q)*Math.min(1,Math.max(0,(v.z+.05)/(q+.05)));return v;};}
  L.HT=L.T(...L.ht[0]);L.HB=L.T(...L.ht[1]);L.ST=L.T(L.st[0][0],L.st[0][1]);const a=L.HT.clone().sub(L.HB).normalize();L.ax=a;L.BAR=L.rd?V(0,.903,.532):L.HT.clone().addScaledVector(a,.05).add(V(0,.012,.045));return L;}
 // the straight part of a tube, for lettering
-export const line=(L,k)=>{let q=[0,0,0];const P=L[k];const a=1,e=k==='tt'?P.length-1:P.length;for(let i=a;i<e;i++){const d=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);if(d>q[0])q=[d,i-1,i];}return[L.T(...P[q[1]]),L.T(...P[q[2]]),(P[q[1]][3]+P[q[2]][3])/2,(P[q[1]][2]+P[q[2]][2])/2];};
+export const line=(L,k)=>{let q=[0,0,0];const P=L[k];const a=1,e=k==='tt'?P.length-1:P.length;for(let i=a;i<e;i++){const d=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);if(d>q[0])q=[d,i-1,i];}const at=p=>L.T(p[0],p[1]);return[at(P[q[1]]),at(P[q[2]]),(P[q[1]][3]+P[q[2]][3])/2,(P[q[1]][2]+P[q[2]][2])/2];};
 // Excalibutter: half a fork, on purpose. One fat tube on the left, clamped at the crown, with a thin shiny leg sliding out of the bottom
 // a fork built like a bridge: the usual pair of legs, a second pair out front, and little rungs between them
 function truss(L,t,a){const {l,p,loft,rl,cyl,V,mats:{ALU}}=t,F=L.FRONT,H=L.HB.clone().addScaledVector(a,-.012),U=L.HT.clone().addScaledVector(a,-.012),r={w:.0088,f:.0088,e:2,n:26,s:14},f=new THREE.Vector3(0,-a.z,a.y);
