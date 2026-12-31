@@ -3,6 +3,7 @@ import * as W from './trail.js';import {NET} from './trailnet.js';import {profil
 import {layJumps,halfAt} from './jumps.js';
 import {ROUTES as RT} from './trailroutes.js';
 export {HALF,CELL,N,RK,NAME,regionAt,river,shore,baseHeight} from './trail.js';
+import {addWorld} from './map.js';
 const {HALF,CELL,N,K}=W;
 // where to hang a region's name and measure how near you are to it
 export const REGIONS=Object.fromEntries(Object.entries(W.REGIONS).map(([k,r])=>{let x=0,z=0,s=0,m=0;for(const [a,b,c] of r.at){x+=a*c;z+=b*c;s+=c;m=Math.max(m,c);}return[k,{...r,x:x/s*K,z:z/s*K,r:m*K}];}));
@@ -62,3 +63,19 @@ export function buildHeights(){const H=new Float32Array(N*N),D=new Float32Array(
  return{H,D};}
 export function heightAt(H,x,z){const fx=clamp((x+HALF)/CELL,0,N-1.001),fz=clamp((z+HALF)/CELL,0,N-1.001),i=fx|0,j=fz|0,u=fx-i,v=fz-j,k=j*N+i;
  return u+v<1?H[k]+(H[k+1]-H[k])*u+(H[k+N]-H[k])*v:H[k+N+1]+(H[k+N]-H[k+N+1])*(1-u)+(H[k+1]-H[k+N+1])*(1-v);}
+
+const SEGL=[
+ {id:'yeti',name:'Are We There Yeti',kind:'kom',sig:'world',region:'send',legs:'n3j+ n3+ n3k- n8k- n4+',a:90,b:80,note:'Six kilometers up Mount Sendmore. The answer is no until it is yes.'},
+ {id:'slugk',name:'Slug Life',kind:'kom',sig:'loam',region:'loam',legs:'w1+',a:50,b:50,note:'Roots, moss and switchbacks. The slugs are pacing themselves and so should you.'},
+ {id:'regret',name:'Chain of Regret',kind:'kom',sig:'rock',region:'rock',legs:'e1+',a:120,b:80,note:'Seven kilometers of sandstone, going up in steps.'},
+ {id:'strava',name:'Strava or It Didn\u2019t Happen',kind:'tt',sig:'pot',region:'pot',legs:'s4+',a:60,b:60,both:1,note:'A fast lakeside kilometer and a half. The name explains itself.'},
+ {id:'espresso',name:'Espresso Shot',kind:'sprint',sig:'town',region:'town',legs:'a6+',a:25,b:25,both:1,note:'Bricks, coffee smell and an audience.'},
+ {id:'mild',name:'Mild Thing',kind:'sprint',region:'town',legs:'m2x+',a:120,b:140,both:1,note:'Smooth, green and quick. Mild is a state of mind.'},
+ {id:'shame',name:'Walk of Shame',kind:'kom',region:'send',legs:'n1+',a:60,b:40,note:'Nobody will say anything if you get off. They will look.'},
+ {id:'granny',name:'Granny\u2019s Revenge',kind:'kom',region:'rock',legs:'e3+',a:120,b:80,note:'She rode it on three gears and brought sandwiches.'},
+ {id:'tfive',name:'Five-Minute Pour-Over',kind:'power',dur:300,region:'loam',legs:'r8+',a:200,both:1,note:'Five minutes. Slow, even and hot.'},
+ {id:'tone',name:'One-Minute Send',kind:'power',dur:60,region:'pot',legs:'r7+',a:300,both:1,note:'One minute. Send it, on a flat bike path, sensibly.'},
+ {id:'ttwenty',name:'Twenty-Minute Sandstone',kind:'power',dur:1200,region:'rock',legs:'r3+',a:80,both:1,note:'Settle in. The rocks have been at it for longer.'}];
+const baseHeight=W.baseHeight,river=W.river,shore=W.shore,regionAt=W.regionAt,RK=W.RK;
+addWorld('trail',{NAME:'Trailville',TAG:'Where the bike lane is the road',HALF,CELL,N,REGIONS,SUPER,AREAS,TOWNS,HOODS,RK,NR,NODES,EDGES,DECO,ROADS,EMAP,CITY_E,ROUTES,START,DEFTOWN,HOMES:Object.fromEntries(['Qn','Qs','Qe','Qw'].map(n=>[n,'Trailville']).concat(Object.entries(HEADS))),SEGL,CENTER:NODES.Q,
+ PAL:{town:[214,206,170],send:[132,168,124],loam:[96,144,84],rock:[214,160,110],pot:[190,196,110]},townAt,city,regionWeights,regionAt,river,shore,rolls,level,baseHeight,buildRoads,buildHeights});

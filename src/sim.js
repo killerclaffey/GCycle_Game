@@ -10,9 +10,10 @@ export function step(b,P,grade,dt,o={}){ // b:{v,m,cda,crr}
 export function steady(P,grade,m,cda,crr=.004){let lo=0,hi=35;for(let i=0;i<40;i++){const v=(lo+hi)/2,f=(m*G*(Math.sin(Math.atan(grade))+crr)+.5*RHO*cda*v*v)*v;f>P*.976?hi=v:lo=v;}return lo;}
 const RF=17;
 const other=(e,d)=>d>0?e.b:e.a,start=(e,d)=>d>0?e.a:e.b;
-// portal roads stay shut until the world behind them is built
-export const PORTALS={open:false};
-export function options(node){const o=[];for(const e of M.EDGES){if(e.portal&&!PORTALS.open)continue;if(e.a===node)o.push([e.id,1]);if(e.b===node)o.push([e.id,-1]);}return o;}
+// a portal road stays shut until the world behind it is in the build
+export const portalOpen=e=>M.hasWorld(e.portal);
+export const resetLeads=()=>{LT=null;};
+export function options(node){const o=[];for(const e of M.EDGES){if(e.portal&&!portalOpen(e))continue;if(e.a===node)o.push([e.id,1]);if(e.b===node)o.push([e.id,-1]);}return o;}
 const vec=(e,d,s)=>{const [x,z]=M.edgeDir(e,d>0?s:e.len-s);return[x*d,z*d];};
 export function turns(id,d){ // choices at the end of this edge, with signed angles (+ = right)
  const e=M.EMAP[id],n=other(e,d),v=vec(e,d,e.len-RF);return options(n).filter(o=>!(o[0]===id&&o[1]===-d)).map(o=>{const w=vec(M.EMAP[o[0]],o[1],RF);const ang=Math.atan2(v[0]*w[1]-v[1]*w[0],v[0]*w[0]+v[1]*w[1]);return{leg:o,ang,node:n};}).filter(t=>Math.abs(t.ang)<2.75).sort((a,b)=>a.ang-b.ang);}
@@ -26,15 +27,15 @@ export class Path{
   let A=null,B=null,t;if(q>g.len-RF&&(i<n-1||this.loop)){A=g;B=this.L[(i+1)%n];t=(q-(g.len-RF))/(2*RF);}else if(q<RF&&(i>0||this.loop)){A=this.L[(i-1+n)%n];B=g;t=.5+q/(2*RF);}
   if(A){const a=this.raw(A,A.len-RF,{}),c=M.NODES[other(A.e,A.d)],b=this.raw(B,RF,{}),u=1-t;const w0=u*u,w1=2*u*t,w2=t*t;out.x=a.x*w0+c[0]*w1+b.x*w2;out.z=a.z*w0+c[1]*w1+b.z*w2;const cy=this.raw(A,A.len,{}).y;out.y=t<.5?this.raw(A,A.len-RF+t*2*RF,{}).y:this.raw(B,(t-.5)*2*RF,{}).y;const dx=(c[0]-a.x)*u+(b.x-c[0])*t,dz=(c[1]-a.z)*u+(b.z-c[1])*t,l=Math.hypot(dx,dz)||1;out.dx=dx/l;out.dz=dz/l;out.k=l*2/(2*RF);}
   else{this.raw(g,q,out);const v=vec(g.e,g.d,q);out.dx=v[0];out.dz=v[1];out.k=1;}
-  out.grade=M.edgeGrade(g.e,g.d>0?q:g.len-q)*g.d;const lk=g.e.lk??1;out.lk=A?lerp(A.e.lk??1,B.e.lk??1,t):lk;return out;}
+  out.grade=M.edgeGrade(g.e,g.d>0?q:g.len-q)*g.d;if(g.e.hw)out.grade=clamp(out.grade,-.15,.15);const lk=g.e.lk??1;out.lk=A?lerp(A.e.lk??1,B.e.lk??1,t):lk;return out;}
  profile(n,a=0,b=this.total){const r=[];for(let i=0;i<=n;i++)r.push(this.at(Math.min(a+(b-a)*i/n,this.total-.01),{}).y);return r;}
  stats(){let up=0;for(const g of this.L)for(let i=1;i<=g.e.n;i++)up+=Math.max(0,g.d*(g.e.Y[i]-g.e.Y[i-1]));return{km:this.total/1000,up};}
 }
 
 // where each road leads: the nearest town you reach by setting off along it
 let LT=null;
-export function leadsTo(leg){if(!LT){LT=new Map();const T=new Map(M.TOWNS.map(t=>[t.node,t.name]));for(const n of['Fb','Fm','Se'])if(M.NODES[n])T.set(n,'Crankwater');const D=new Map();for(const n of T.keys())D.set(n,[0,T.get(n)]);
+export function leadsTo(leg){if(!LT){LT=new Map();const T=new Map(M.TOWNS.map(t=>[t.node,t.name]));for(const n in M.HOMES)T.set(n,M.HOMES[n]);const D=new Map();for(const n of T.keys())D.set(n,[0,T.get(n)]);
   // distance from every junction to its two nearest different towns
   const B={},q=[];for(const [n,t] of T){(B[n]=B[n]||[]).push([0,t]);q.push([0,n,t]);}while(q.length){let b=0;for(let i=1;i<q.length;i++)if(q[i][0]<q[b][0])b=i;const [c,n,t]=q.splice(b,1)[0];if((B[n].find(x=>x[1]===t)||[1e9])[0]<c)continue;for(const [id,d] of options(n)){const e=M.EMAP[id],m=other(e,d),l=B[m]=B[m]||[],nc=c+e.len,h=l.find(x=>x[1]===t);if(h){if(h[0]<=nc)continue;h[0]=nc;}else{if(l.length>3&&l.every(x=>x[0]<nc))continue;l.push([nc,t]);}q.push([nc,m,t]);}}
-  for(const e of M.EDGES)if(PORTALS.open||!e.portal)for(const d of[1,-1]){const a=start(e,d),b=other(e,d),here=T.get(a),l=B[b].slice().sort((x,y)=>x[0]-y[0]),ba=Object.fromEntries(B[a].map(x=>[x[1],x[0]]));const p=l.find(x=>x[1]!==here&&(ba[x[1]]===undefined||x[0]+e.len<=ba[x[1]]*1.02+1))||l.find(x=>x[1]!==here)||l[0];LT.set(e.id+d,{town:p[1],m:p[0]+e.len});}}
+  for(const e of M.EDGES)if(!e.portal||portalOpen(e))for(const d of[1,-1]){if(e.portal&&d>0){LT.set(e.id+d,{town:M.worldName(e.portal),m:e.len});continue;}const a=start(e,d),b=other(e,d),here=T.get(a),l=B[b].slice().sort((x,y)=>x[0]-y[0]),ba=Object.fromEntries(B[a].map(x=>[x[1],x[0]]));const p=l.find(x=>x[1]!==here&&(ba[x[1]]===undefined||x[0]+e.len<=ba[x[1]]*1.02+1))||l.find(x=>x[1]!==here)||l[0];LT.set(e.id+d,{town:p[1],m:p[0]+e.len});}}
  return LT.get(leg[0]+leg[1]);}

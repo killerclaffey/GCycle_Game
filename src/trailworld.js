@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import * as M from './trailmap.js';import {World} from './world.js';
 import * as K from './kit.js';import {mat,NOISE} from './env.js';
 import {rng,clamp,lerp,sstep,fbm,vnoise,ridge,hash2} from './util.js';
-import {dress} from './traildress.js';import {JT,halfAt,moundAt} from './jumps.js';
+import {dress,board} from './traildress.js';import {buildSegs,segColor,segWord} from './segs.js';import {JT,halfAt,moundAt} from './jumps.js';
 const {HALF,CELL,N,EDGES,EMAP,NODES,RK,HW}=M,col=h=>new THREE.Color(h);
 const TOWN=0,SEND=1,LOAM=2,ROCK=3,POT=4;
 // ground: low and high tone for each region, its bare rock, and the colour of its dirt
@@ -16,8 +16,9 @@ export class TrailWorld extends World{
   await step(.08,'Raising Mount Sendmore');const{H,D}=M.buildHeights();this.H=H;this.D=D;this.F=new Float32Array(N*N);
   await step(.34,'Sprinkling pine needles');this.terrain();
   await step(.46,'Packing the berms');this.occ=[];this.spans={};this.cafes={};this.marks={};this.walk=[];this.facM=[];this.trails();this.corners();this.berms();this.mounds();
-  await step(.52,'Blasting three tunnels');this.trestles();this.tunnels();
+  await step(.52,'Blasting three tunnels');this.trestles();this.tunnels();this.portals();
   await step(.58,'Painting the murals');dress(this);
+  for(const q of buildSegs()){const [id,d]=q.legs[0],e=EMAP[id],l=q.legs.at(-1),f=EMAP[l[0]],hw=e.hw+2.3;if(e.len<q.a+4)continue;board(this,e,d>0?q.a:e.len-q.a,d,hw,q.name,q.dur?`${q.dur/60} minute${q.dur>60?'s':''}, your best watts`:`${segWord[q.kind]} starts here. ${(q.len/1000).toFixed(1)} km`,segColor[q.kind],q.kind==='sprint'?'#17171c':'#ffffff',{w:3.6,h:1.35,y:1.2});if(!q.dur)board(this,f,l[1]>0?f.len-q.b:q.b,l[1],f.hw+2.3,'Finish',q.name,'#17171c','#ffffff',{w:2.6,h:1.05,y:1.2});}
   await step(.7,'Planting a lot of trees');this.species();this.scatter();
   await step(.86,'Raking the loam');this.ground();
   await step(.92,'Hanging the mountains');this.backdrop();this.occ=this.occ.slice();}

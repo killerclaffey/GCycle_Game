@@ -18,21 +18,9 @@ const LIST=[
  {id:'goose',name:'Loose Goose',kind:'tt',sig:'lake',region:'lake',legs:'l2+',a:500,b:500,both:1,note:'Two kilometers of lakeshore gravel at whatever pace you can hold.'},
  {id:'five',name:'Five-Minute Furnace',kind:'power',dur:300,region:'rim',legs:'k2-',a:600,both:1,note:'Hold your best watts for five minutes from the arch.'},
  {id:'one',name:'One-Minute Matchbox',kind:'power',dur:60,region:'petal',legs:'p2+',a:200,both:1,note:'One minute. All the matches.'},
- {id:'twenty',name:'Twenty-Minute Toaster',kind:'power',dur:1200,region:'lake',legs:'l6+',a:250,both:1,note:'The long, slow burn. A good way to check your FTP.'},
- // Trailville
- {w:'trail',id:'yeti',name:'Are We There Yeti',kind:'kom',sig:'world',region:'send',legs:'n3j+ n3+ n3k- n8k- n4+',a:90,b:80,note:'Six kilometers up Mount Sendmore. The answer is no until it is yes.'},
- {w:'trail',id:'slugk',name:'Slug Life',kind:'kom',sig:'loam',region:'loam',legs:'w1+',a:50,b:50,note:'Roots, moss and switchbacks. The slugs are pacing themselves and so should you.'},
- {w:'trail',id:'regret',name:'Chain of Regret',kind:'kom',sig:'rock',region:'rock',legs:'e1+',a:120,b:80,note:'Seven kilometers of sandstone, going up in steps.'},
- {w:'trail',id:'strava',name:'Strava or It Didn\u2019t Happen',kind:'tt',sig:'pot',region:'pot',legs:'s4+',a:60,b:60,both:1,note:'A fast lakeside kilometer and a half. The name explains itself.'},
- {w:'trail',id:'espresso',name:'Espresso Shot',kind:'sprint',sig:'town',region:'town',legs:'a6+',a:25,b:25,both:1,note:'Bricks, coffee smell and an audience.'},
- {w:'trail',id:'mild',name:'Mild Thing',kind:'sprint',region:'town',legs:'m2x+',a:120,b:140,both:1,note:'Smooth, green and quick. Mild is a state of mind.'},
- {w:'trail',id:'shame',name:'Walk of Shame',kind:'kom',region:'send',legs:'n1+',a:60,b:40,note:'Nobody will say anything if you get off. They will look.'},
- {w:'trail',id:'granny',name:'Granny\u2019s Revenge',kind:'kom',region:'rock',legs:'e3+',a:120,b:80,note:'She rode it on three gears and brought sandwiches.'},
- {w:'trail',id:'tfive',name:'Five-Minute Pour-Over',kind:'power',dur:300,region:'loam',legs:'r8+',a:200,both:1,note:'Five minutes. Slow, even and hot.'},
- {w:'trail',id:'tone',name:'One-Minute Send',kind:'power',dur:60,region:'pot',legs:'r7+',a:300,both:1,note:'One minute. Send it, on a flat bike path, sensibly.'},
- {w:'trail',id:'ttwenty',name:'Twenty-Minute Sandstone',kind:'power',dur:1200,region:'rock',legs:'r3+',a:80,both:1,note:'Settle in. The rocks have been at it for longer.'}];
+ {id:'twenty',name:'Twenty-Minute Toaster',kind:'power',dur:1200,region:'lake',legs:'l6+',a:250,both:1,note:'The long, slow burn. A good way to check your FTP.'}];
 export let SEGS=[];
-export function buildSegs(){SEGS=[];const tw=M.EMAP.r1t?'trail':undefined;for(const q of LIST){if(q.w!==tw)continue;const f=L(q.legs);if(f.some(l=>!M.EMAP[l[0]])){console.warn('segment without road',q.id);continue;}const mk=(legs,a,b,id)=>{const len=legs.reduce((s,l)=>s+M.EMAP[l[0]].len,0)-a-(b||0);let up=0,mn=0;const g=segY({legs,a,len});for(let i=1;i<g.length;i++)up+=Math.max(0,g[i]-g[i-1]);return{...q,id,legs,a,b:b||0,len:q.dur?0:len,up:q.dur?0:up,rise:g.at(-1)-g[0]};};
+export function buildSegs(){SEGS=[];for(const q of M.SEGL||LIST){const f=L(q.legs);if(f.some(l=>!M.EMAP[l[0]])){console.warn('segment without road',q.id);continue;}const mk=(legs,a,b,id)=>{const len=legs.reduce((s,l)=>s+M.EMAP[l[0]].len,0)-a-(b||0);let up=0,mn=0;const g=segY({legs,a,len});for(let i=1;i<g.length;i++)up+=Math.max(0,g[i]-g[i-1]);return{...q,id,legs,a,b:b||0,len:q.dur?0:len,up:q.dur?0:up,rise:g.at(-1)-g[0]};};
   SEGS.push(mk(f,q.a,q.b,q.id));if(q.both){const r=f.map(l=>[l[0],-l[1]]).reverse();SEGS.push({...mk(r,q.dur?q.a:q.b,q.a,q.id+'-r'),rev:1});}}return SEGS;}
 export function segY(s,n=80){const o=[];for(let i=0;i<=n;i++){let q=s.a+(s.len||1)*i/n;for(const [id,d] of s.legs){const e=M.EMAP[id];if(q<=e.len||id===s.legs.at(-1)[0]){o.push(M.edgePoint(e,Math.max(0,Math.min(e.len,d>0?q:e.len-q)),{}).y);break;}q-=e.len;}}return o;}
 export const segColor={sprint:'#f4b740',kom:'#e8456b',power:'#4f7fd1',tt:'#2f8a8a'};

@@ -1,6 +1,6 @@
 // Sky, light, fog, water and shared materials
 import * as THREE from 'three';import {NIGHT} from './paint.js';
-import {HALF,N} from './map.js';
+import {HALF,N,CELL} from './map.js';
 import {lerp} from './util.js';
 export const U={time:{value:0},wind:{value:1},far:{value:900},cam:{value:new THREE.Vector3()},night:{value:0}};
 // coloured lamps that the river mirrors: position + colour, filled in by the bridges
@@ -30,13 +30,13 @@ export const TIMES={
  dusk:{name:'Blue dusk',el:7,az:-100,sun:'#ffae98',si:1.7,top:'#1d2f6b',mid:'#6b6db3',hor:'#ffab8f',fog:'#8f8dbb',amb:1.05,exp:1.22,cloud:'#d99bb0',shade:'#59588f',night:1},
  night:{name:'Night lights',el:34,az:-140,sun:'#b9ccff',si:.95,top:'#070f2b',mid:'#16264f',hor:'#34457a',fog:'#22305a',amb:.95,exp:1.3,cloud:'#3a4875',shade:'#18223f',night:1,lum:.24},
 };
-const REGFOG={port:[.00016,'#ffffff',0],moss:[.00105,'#cfe6cf',.55],kettle:[.00014,'#dbe8ff',.2],rim:[.00016,'#fff0d2',.3],petal:[.00015,'#fff2ea',.15],tide:[.0003,'#d8f2f4',.3],maybe:[.00016,'#dfeaff',.22],lake:[.00022,'#e2f4ee',.25],isle:[.00018,'#fff0e4',.2]};
+const REGFOG={port:[.00016,'#ffffff',0],moss:[.00105,'#cfe6cf',.55],kettle:[.00014,'#dbe8ff',.2],rim:[.00016,'#fff0d2',.3],petal:[.00015,'#fff2ea',.15],tide:[.0003,'#d8f2f4',.3],maybe:[.00016,'#dfeaff',.22],lake:[.00022,'#e2f4ee',.25],isle:[.00018,'#fff0e4',.2],basin:[.00016,'#fff3d8',.22],wash:[.00015,'#fff0d6',.22],steam:[.0002,'#e4f3ee',.22],otter:[.00019,'#ffe9c8',.3],thin:[.00016,'#e2e9fb',.25],grit:[.00014,'#fff4e6',.12],town:[.00018,'#f3f6ec',.2],send:[.00016,'#dfeaff',.25],loam:[.0009,'#d3e6cc',.5],rock:[.00013,'#ffeccf',.3],pot:[.0002,'#f6f0d8',.25]};
 export class Env{
  constructor(scene,renderer,H){this.scene=scene;this.r=renderer;
   this.sun=new THREE.DirectionalLight(0xffffff,3);this.sun.castShadow=true;const c=this.sun.shadow.camera;c.left=c.bottom=-62;c.right=c.top=62;c.near=10;c.far=420;this.sun.shadow.mapSize.set(2048,2048);this.sun.shadow.bias=-.0004;this.sun.shadow.normalBias=.06;this.sun.shadow.radius=5;
   scene.add(this.sun,this.sun.target);this.hemi=new THREE.HemisphereLight('#dff1ff','#cfc8ac',.7);scene.add(this.hemi);
   scene.fog=new THREE.FogExp2('#c5e4ee',.0002);
-  this.skyU={top:{value:new THREE.Color()},mid:{value:new THREE.Color()},hor:{value:new THREE.Color()},fogc:{value:new THREE.Color()},fogk:{value:0},sunc:{value:new THREE.Color()},cl:{value:new THREE.Color()},sh:{value:new THREE.Color()},sd:{value:new THREE.Vector3()},t:U.time,night:{value:0},wet:{value:0},aur:{value:0}};this.wx={rain:0,fog:0};
+  this.skyU={top:{value:new THREE.Color()},mid:{value:new THREE.Color()},hor:{value:new THREE.Color()},fogc:{value:new THREE.Color()},fogk:{value:0},sunc:{value:new THREE.Color()},cl:{value:new THREE.Color()},sh:{value:new THREE.Color()},sd:{value:new THREE.Vector3()},t:U.time,night:{value:0},wet:{value:0},aur:{value:0}};this.wx={rain:0,fog:0};this.chop={value:0};
   this.sky=new THREE.Mesh(new THREE.SphereGeometry(6500,40,24),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,uniforms:this.skyU,vertexShader:'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position.z=gl_Position.w*.99999;}',
    fragmentShader:NOISE+`varying vec3 d;uniform vec3 top,mid,hor,sunc,cl,sh,sd,fogc;uniform float t,night,fogk,wet,aur;void main(){vec3 v=normalize(d);float y=max(v.y,0.);vec3 c=mix(hor,mid,smoothstep(0.,.2,y));c=mix(c,top,smoothstep(.12,.75,y));
    float s=max(dot(v,sd),0.);c+=sunc*(pow(s,900.)*4.+pow(s,60.)*.35+pow(s,6.)*.14);
@@ -50,34 +50,36 @@ export class Env{
    #include <colorspace_fragment>
    }`}));this.sky.frustumCulled=false;this.sky.renderOrder=-10;scene.add(this.sky);
   // water, shaded from the height grid
-  const ht=new Float32Array(N*N);ht.set(H);const half=new Uint16Array(N*N);for(let i=0;i<N*N;i++)half[i]=THREE.DataUtils.toHalfFloat(ht[i]);
-  const tx=new THREE.DataTexture(half,N,N,THREE.RedFormat,THREE.HalfFloatType);tx.minFilter=tx.magFilter=THREE.LinearFilter;tx.needsUpdate=true;
-  this.wU={...THREE.UniformsUtils.clone(THREE.UniformsLib.fog),ht:{value:tx},t:U.time,sd:this.skyU.sd,sunc:this.skyU.sunc,sky:this.skyU.mid,hor:this.skyU.hor,lum:{value:1},nt:U.night,lp:{value:LAMPS.p},lc:{value:LAMPS.c}};
+  const tx=this.htTex(H);
+  this.wU={...THREE.UniformsUtils.clone(THREE.UniformsLib.fog),ht:{value:tx},hf:{value:HALF+CELL/2},sz:{value:N*CELL},lv:{value:0},chop:{value:0},hole:{value:new THREE.Vector4(0,0,-1,0)},t:U.time,sd:this.skyU.sd,sunc:this.skyU.sunc,sky:this.skyU.mid,hor:this.skyU.hor,lum:{value:1},nt:U.night,lp:{value:LAMPS.p},lc:{value:LAMPS.c}};
   const w=new THREE.Mesh(new THREE.PlaneGeometry(20000,20000,1,1).rotateX(-Math.PI/2),new THREE.ShaderMaterial({fog:true,uniforms:this.wU,vertexShader:`varying vec3 w;
    #include <fog_pars_vertex>
    void main(){vec4 q=modelMatrix*vec4(position,1.);w=q.xyz;vec4 mvPosition=viewMatrix*q;gl_Position=projectionMatrix*mvPosition;
    #include <fog_vertex>
-   }`,fragmentShader:NOISE+`varying vec3 w;uniform sampler2D ht;uniform float t,lum,nt;uniform vec3 lp[28],lc[28];uniform vec3 sd,sunc,sky,hor;
+   }`,fragmentShader:NOISE+`varying vec3 w;uniform sampler2D ht;uniform vec4 hole;uniform float t,lum,nt,hf,sz,lv,chop;uniform vec3 lp[28],lc[28];uniform vec3 sd,sunc,sky,hor;
    #include <fog_pars_fragment>
-   void main(){vec2 uv=(w.xz+${HALF}.+4.)/${N*8}.;float h=(uv.x<0.||uv.x>1.||uv.y<0.||uv.y>1.)?-16.:texture2D(ht,uv).r;float dep=max(-h,0.);float ds=distance(w,cameraPosition);float k=1./(1.+ds*.004);
-   vec2 p=w.xz;float e=.35;float a=vn(p*.22+t*vec2(.35,.2))+.6*vn(p*.61-t*vec2(.3,.5))+.25*vn(p*1.7+t*.9);float b=vn((p+vec2(e,0))*.22+t*vec2(.35,.2))+.6*vn((p+vec2(e,0))*.61-t*vec2(.3,.5))+.25*vn((p+vec2(e,0))*1.7+t*.9);float c=vn((p+vec2(0,e))*.22+t*vec2(.35,.2))+.6*vn((p+vec2(0,e))*.61-t*vec2(.3,.5))+.25*vn((p+vec2(0,e))*1.7+t*.9);
-   vec3 n=normalize(vec3((a-b)*.55*k,1.,(a-c)*.55*k));vec3 v=normalize(cameraPosition-w);float f=.04+.96*pow(1.-max(dot(n,v),0.),4.5);
+   void main(){if(hole.z>0.&&distance(w.xz,hole.xy)<hole.z)discard;vec2 uv=(w.xz+hf)/sz;float h=(uv.x<0.||uv.x>1.||uv.y<0.||uv.y>1.)?-16.:texture2D(ht,uv).r;float dep=max(lv-h,0.);float ds=distance(w,cameraPosition);float k=1./(1.+ds*.004);
+   vec2 p=w.xz*(1.-chop*.25);float e=.35;float a=vn(p*.22+t*vec2(.35,.2))+.6*vn(p*.61-t*vec2(.3,.5))+.25*vn(p*1.7+t*.9);float b=vn((p+vec2(e,0))*.22+t*vec2(.35,.2))+.6*vn((p+vec2(e,0))*.61-t*vec2(.3,.5))+.25*vn((p+vec2(e,0))*1.7+t*.9);float c=vn((p+vec2(0,e))*.22+t*vec2(.35,.2))+.6*vn((p+vec2(0,e))*.61-t*vec2(.3,.5))+.25*vn((p+vec2(0,e))*1.7+t*.9);
+   vec3 n=normalize(vec3((a-b)*(.55+chop*.7)*k,1.,(a-c)*(.55+chop*.7)*k));vec3 v=normalize(cameraPosition-w);float f=.04+.96*pow(1.-max(dot(n,v),0.),4.5);
    vec3 deep=vec3(.02,.2,.3),mid=vec3(.03,.42,.47),sh=vec3(.22,.72,.66);vec3 col=mix(sh,mid,smoothstep(.2,4.5,dep));col=mix(col,deep,smoothstep(3.,15.,dep))*lum;
    col=mix(col,mix(hor,sky,.55),f*.75);vec3 r=reflect(-v,n);col+=sunc*pow(max(dot(r,sd),0.),180.)*1.6*k;
    float fo=vn(p*.35+t*.12);float edge=smoothstep(1.7,.1,dep+sin(t*.8+p.x*.05+p.y*.04)*.45+fo*1.3);float band=smoothstep(.72,.95,sin(dep*2.6-t*1.1+fo*5.))*smoothstep(4.2,.6,dep);col=mix(col,vec3(1.)*lum,clamp(edge*.9+band*.4,0.,.92));
-   col=mix(col,vec3(1.)*lum,smoothstep(1.28,1.5,a)*.2*k);
+   col=mix(col,vec3(1.)*lum,smoothstep(1.28-chop*.34,1.5-chop*.2,a)*(.2+chop*.75)*mix(k,1.,chop*.4));
    if(nt>.4&&distance(w.xz,lp[0].xz)<900.){vec3 nn=normalize(vec3((a-b)*.5,1.,(a-c)*.5));vec3 rr=reflect(-v,nn);for(int i=0;i<28;i++){vec3 L=lp[i]-w;float dl=length(L);if(dl>260.)continue;L/=dl;float az=length(cross(vec3(rr.x,0.,rr.z),vec3(L.x,0.,L.z)));float up=abs(rr.y-L.y);col+=lc[i]*exp(-az*az*160.-up*up*5.)*(.35+.65*smoothstep(0.,.05,a-.7))*nt*smoothstep(260.,40.,dl);}}
    gl_FragColor=vec4(col,1.);
    #include <tonemapping_fragment>
    #include <colorspace_fragment>
    #include <fog_fragment>
-   }`}));w.position.y=0;scene.add(w);this.water=w;
+   }`}));w.position.y=0;scene.add(w);this.water=w;this.sheets=[];
   // rain
   const rg=new THREE.BufferGeometry(),n=1400,rp=new Float32Array(n*6);for(let i=0;i<n;i++){const x=Math.random()*50-25,y=Math.random()*24,z=Math.random()*50-25;rp.set([x,y,z,x+.02,y+.55,z],i*6);}rg.setAttribute('position',new THREE.BufferAttribute(rp,3));
   this.rainM=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{t:U.time,a:{value:0},c:{value:new THREE.Vector3()}},vertexShader:'uniform float t;uniform vec3 c;void main(){vec3 p=position;p.y=mod(p.y-t*13.-c.y,24.)-6.;p.x=mod(p.x-c.x+25.,50.)-25.;p.z=mod(p.z-c.z+25.,50.)-25.;gl_Position=projectionMatrix*viewMatrix*vec4(p+c,1.);}',fragmentShader:'uniform float a;void main(){gl_FragColor=vec4(.86,.95,1.,a);}'});
   // each streak wraps as a unit: store the base y so both ends move together
   this.rain=new THREE.LineSegments(rg,this.rainM);this.rain.frustumCulled=false;this.rain.visible=false;scene.add(this.rain);
   this.fogC=new THREE.Color();this.fogD=.0002;this.tgtC=new THREE.Color();this.weather=true;this.set('day');}
+ htTex(H){const half=new Uint16Array(N*N);for(let i=0;i<N*N;i++)half[i]=THREE.DataUtils.toHalfFloat(H[i]);const tx=new THREE.DataTexture(half,N,N,THREE.RedFormat,THREE.HalfFloatType);tx.minFilter=tx.magFilter=THREE.LinearFilter;tx.needsUpdate=true;return tx;}
+ // new land under the same sky: swap the depth map, and add a sheet of water for every lake that sits above the sea
+ setWorld(w){this.chop.value=0;const u=this.wU;u.ht.value.dispose();u.ht.value=this.htTex(w.H);u.hf.value=HALF+CELL/2;u.sz.value=N*CELL;for(const s of this.sheets){s.geometry.dispose();s.material.dispose();this.scene.remove(s);}this.sheets=(w.sheets?.()||[]).map(q=>{const m=new THREE.ShaderMaterial({fog:true,vertexShader:this.water.material.vertexShader,fragmentShader:this.water.material.fragmentShader});m.uniforms={...u,lv:{value:q.y},hole:{value:new THREE.Vector4(...(q.hole||[0,0,-1,0]))},chop:q.chop?this.chop:{value:0}};const s=new THREE.Mesh(q.g,m);s.position.y=q.y;s.frustumCulled=false;this.scene.add(s);return s;});this.snap=true;}
  set(k){this.key=k;const T=this.T=TIMES[k],u=this.skyU;u.top.value.set(T.top);u.mid.value.set(T.mid);u.hor.value.set(T.hor);u.cl.value.set(T.cloud);u.sh.value.set(T.shade);u.sunc.value.set(T.sun);u.night.value=T.night;
   const e=T.el*Math.PI/180,a=T.az*Math.PI/180;this.dir=new THREE.Vector3(Math.sin(a)*Math.cos(e),Math.sin(e),Math.cos(a)*Math.cos(e));u.sd.value.copy(this.dir);
   this.sun.color.set(T.sun);this.sun.intensity=T.si;this.hemi.color.set(T.mid).lerp(new THREE.Color('#fff'),.45);this.hemi.intensity=T.amb*.75;this.wU.lum.value=T.lum||(T.night>.9?.5:1);U.night.value=NIGHT.value=T.night>.3?T.night:0;this.r.toneMappingExposure=T.exp;

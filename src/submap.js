@@ -1,0 +1,30 @@
+// Turns a sub-world's land and road list into the same shape the main valley uses.
+import {clamp,lerp,sstep} from './util.js';import {profiles} from './land.js';
+const un=p=>{const o=[];let x=0,z=0;for(let i=0;i<p.length;i+=2){x+=p[i];z+=p[i+1];o.push([x,z]);}return o;};
+export function makeMap(W,NET,o){const {HALF,CELL,N,REGIONS}=W,RK=Object.keys(REGIONS),NR=RK.length,NODES=NET.nodes;
+ const EDGES=NET.edges.map(e=>({...e,pts:un(e.p)})),DECO=NET.deco.map(e=>({...e,deco:1,pts:un(e.p)})),ROADS=[...EDGES,...DECO],EMAP=Object.fromEntries(EDGES.map(e=>[e.id,e]));
+ const TOWNS=W.TOWNS.map(t=>({...t,...(o.towns[t.id]||{})}));for(const t of TOWNS){t.at=NODES[t.node];t.r=t.r||230;t.legs=t.legs||EDGES.filter(e=>(e.a===t.node||e.b===t.node)&&e.surf!=='trail'&&!e.portal).map(e=>[e.id,e.a===t.node?1:-1,30,Math.min(t.reach||200,Math.hypot(e.pts[0][0]-e.pts.at(-1)[0],e.pts[0][1]-e.pts.at(-1)[1])-60)]);}
+ const tmp=new Float64Array(NR),at=t=>{const q=W.K;let x=0,z=0,r=0;for(const [a,b,c] of t){x+=a*c;z+=b*c;r+=c;}return{x:x/r*q,z:z/r*q};};for(const k of RK)Object.assign(REGIONS[k],{...at(REGIONS[k].at),...(o.label?.[k]||{})});
+ function buildRoads(){const Y=profiles(W,NODES,NET.y,EDGES,EMAP);
+  for(const e of DECO){const P=EMAP[e.on],q=e.pts[0],z=e.pts.at(-1);let b=1e9,y=0;if(P)for(let i=0;i<=P.n;i++){const d=(P.X[i]-q[0])**2+(P.Z[i]-q[1])**2;if(d<b){b=d;y=P.Y[i];}}else y=Y[e.on]??W.baseHeight(...q);e.a=e.id+'a';e.b=e.id+'b';let L=0;for(let i=1;i<e.pts.length;i++)L+=Math.hypot(e.pts[i][0]-e.pts[i-1][0],e.pts[i][1]-e.pts[i-1][1]);const r=(e.mg||.078)*Math.max(8,L-W.pin*2-8);const y1=clamp(NODES[e.to]?Y[e.to]:Math.max(W.level(...z)+3.5,W.baseHeight(...z)),y-r,y+r);profiles(W,{[e.a]:q,[e.b]:z},{[e.a]:y,[e.b]:y1},[e],EMAP);}
+  for(const e of ROADS)if(e.dam)for(let i=0;i<=e.n;i++)e.br[i]=W.baseHeight(e.X[i],e.Z[i])<e.Y[i]-5?1:0;
+  // where one road passes well above another it becomes a bridge for as long as the ground is far below it
+  const G=new Map();for(const e of EDGES)for(let i=0;i<=e.n;i+=2){const k=Math.floor(e.X[i]/16)*8192+Math.floor(e.Z[i]/16);G.has(k)?G.get(k).push([e,i]):G.set(k,[[e,i]]);}
+  for(const a of EDGES)for(let i=0;i<=a.n;i+=2){if(a.br[i])continue;const u=Math.floor(a.X[i]/16),v=Math.floor(a.Z[i]/16);let hit=0;for(let m=-1;m<2&&!hit;m++)for(let n=-1;n<2&&!hit;n++)for(const [b,j] of G.get((u+m)*8192+v+n)||[])if(b!==a&&a.Y[i]-b.Y[j]>8&&Math.hypot(a.X[i]-b.X[j],a.Z[i]-b.Z[j])<20){hit=1;break;}if(!hit)continue;const hi=q=>a.Y[q]-W.baseHeight(a.X[q],a.Z[q])>9;let p=i,q=i;while(p>4&&(hi(p)||i-p<6))p--;while(q<a.n-4&&(hi(q)||q-i<6))q++;a.br.fill(1,p,q+1);}
+  o.after?.(EMAP,Y);return Y;}
+ // heights, shorelines and region weights are sampled on coarser grids and read back between the points, which keeps loading short
+ let SG=null,WG=null;const N2=(N+1)/2,C2=CELL*2,NW=Math.ceil((N-1)/8)+1,CW=CELL*8;const bil=(g,n,c,x,z)=>{const u=clamp((x+HALF)/c,0,n-1.001),v=clamp((z+HALF)/c,0,n-1.001),i=u|0,j=v|0,a=u-i,b=v-j,k=j*n+i;return(g[k]*(1-a)+g[k+1]*a)*(1-b)+(g[k+n]*(1-a)+g[k+n+1]*a)*b;};
+ const shore=(x,z)=>SG?bil(SG,N2,C2,x,z):W.shore(x,z);
+ const weights=(x,z,out=tmp)=>{if(!WG)return W.regionWeights(x,z,out);const u=clamp((x+HALF)/CW,0,NW-1.001),v=clamp((z+HALF)/CW,0,NW-1.001),i=u|0,j=v|0,a=u-i,b=v-j,k=(j*NW+i)*NR,d=NW*NR;for(let r=0;r<NR;r++)out[r]=(WG[k+r]*(1-a)+WG[k+NR+r]*a)*(1-b)+(WG[k+d+r]*(1-a)+WG[k+d+NR+r]*a)*b;return out;};const tm2=new Float64Array(NR);
+ const regionAt=(x,z)=>{const w=weights(x,z,tm2);let b=0;for(let i=1;i<NR;i++)if(w[i]>w[b])b=i;return RK[b];};
+ function buildHeights(){const HB=new Float32Array(N2*N2);if(!SG){const S=new Float32Array(N2*N2);for(let j=0,k=0;j<N2;j++)for(let i=0;i<N2;i++,k++)S[k]=W.shore(i*C2-HALF,j*C2-HALF);const G=new Float32Array(NW*NW*NR),o=new Float64Array(NR);for(let j=0;j<NW;j++)for(let i=0;i<NW;i++){W.regionWeights(i*CW-HALF,j*CW-HALF,o);G.set(o,(j*NW+i)*NR);}SG=S;WG=G;}
+  for(let j=0,k=0;j<N2;j++)for(let i=0;i<N2;i++,k++)HB[k]=W.baseHeight(i*C2-HALF,j*C2-HALF);
+ const H=new Float32Array(N*N),D=new Float32Array(N*N).fill(999),WY=new Float64Array(N*N),WW=new Float64Array(N*N),R=Math.ceil(88/CELL);
+  for(const e of ROADS)for(let i=0;i<=e.n;i++){if(e.br[i]||e.Y[i]-W.baseHeight(e.X[i],e.Z[i])>9&&e.br[Math.min(e.n,i+30)]+e.br[Math.max(0,i-30)]>0)continue;const gx=Math.round((e.X[i]+HALF)/CELL),gz=Math.round((e.Z[i]+HALF)/CELL);
+   for(let b=-R;b<=R;b++)for(let a=-R;a<=R;a++){const ix=gx+a,iz=gz+b;if(ix<0||iz<0||ix>=N||iz>=N)continue;const dx=ix*CELL-HALF-e.X[i],dz=iz*CELL-HALF-e.Z[i],d=Math.sqrt(dx*dx+dz*dz);if(d>88)continue;const k=iz*N+ix;if(d<D[k])D[k]=d;const w=1/(d*d*d*d+30);WY[k]+=w*e.Y[i];WW[k]+=w;}}
+  for(let iz=0;iz<N;iz++)for(let ix=0;ix<N;ix++){const k=iz*N+ix;const a=ix>>1,b=iz>>1,q=b*N2+a,ox=ix&1,oz=iz&1;let h=ox?oz?(HB[q]+HB[q+1]+HB[q+N2]+HB[q+N2+1])/4:(HB[q]+HB[q+1])/2:oz?(HB[q]+HB[q+N2])/2:HB[q];if(o.exact?.(ix*CELL-HALF,iz*CELL-HALF))h=W.baseHeight(ix*CELL-HALF,iz*CELL-HALF);if(D[k]<88)h=lerp(WY[k]/WW[k]-.22,h,sstep(o.flat||14,o.ease||80,D[k]));H[k]=h;}
+  for(const e of ROADS)for(let i=0;i<=e.n;i++){if(e.br[i])continue;const y=e.Y[i]-.12,r=9.5,x0=Math.floor((e.X[i]-r+HALF)/CELL),x1=Math.ceil((e.X[i]+r+HALF)/CELL),z0=Math.floor((e.Z[i]-r+HALF)/CELL),z1=Math.ceil((e.Z[i]+r+HALF)/CELL);for(let b=z0;b<=z1;b++)for(let a=x0;a<=x1;a++){if(a<0||b<0||a>=N||b>=N)continue;const d=Math.hypot(a*CELL-HALF-e.X[i],b*CELL-HALF-e.Z[i]);if(d<12.5){const k=b*N+a;if(H[k]>y+d*.03)H[k]=y+d*.03;}}}
+  // the ground carries roads across water edges: near a road that is not a bridge it never dips under the lake
+  return{H,D};}
+ return{NAME:W.NAME,TAG:o.tag,HOMES:o.homes,PAL:o.pal,SEGL:o.segs||[],CENTER:o.center,HALF,CELL,N,REGIONS,SUPER:o.super||Object.fromEntries(RK.map(k=>[k,k])),AREAS:o.areas||REGIONS,TOWNS,HOODS:o.hoods||[],RK,NR,NODES,EDGES,DECO,ROADS,EMAP,CITY_E:[],ROUTES:o.routes||[],START:o.start,DEFTOWN:o.deftown,
+  townAt:(x,z)=>TOWNS.find(t=>Math.hypot(x-t.at[0],z-t.at[1])<t.r),city:()=>null,regionWeights:weights,regionAt,river:W.river,shore,rolls:()=>0,level:W.level||(()=>0),baseHeight:W.baseHeight,buildRoads,buildHeights};}

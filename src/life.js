@@ -1,6 +1,6 @@
 // People, oncoming traffic and gulls that keep the road ahead busy
 import * as THREE from 'three';
-import * as M from './map.js';
+import * as M from './map.js';import {loose} from './surf.js';
 import * as K from './kit.js';
 import {mat} from './env.js';
 import {clamp} from './util.js';import {Person} from './people.js';
@@ -20,7 +20,7 @@ export class Life{
   const cc=['#ff6f59','#8fb7e8','#f4b740','#fff6e5','#4ea09a','#e58fb1'],mk=(t,c)=>mm('c'+t+c,()=>K.car(c,t));const kinds=[['hatch',0],['hatch',1],['van',2],['hatch',3],['van',4],['hatch',5],['pickup',1],['pickup',0],['bus',4],['tractor',2]];kinds.slice(0,q.cars).concat(q.cars<9?[kinds[8],kinds[9]]:[]).forEach(([t,c])=>{const m=new THREE.Mesh(mk(t,cc[c]),this.m);m.castShadow=true;m.receiveShadow=true;m.visible=false;this.g.add(m);this.cars.push({m,t,s:-1,v:9,p:{}});});
   const wing=s=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([0,0,-.14,s*.95,.05,-.02,0,0,.16],3));g.computeVertexNormals();return K.paint(g,'#e8eef0',{top:'#ffffff'});};const bg=K.merge([K.at(K.ball(.13,'#ffffff',{w:8,h:6}),0,0,0,0,0,0,[.8,.8,2.4]),K.at(K.ball(.05,'#f4b740',{w:6,h:4}),0,-.01,.34,0,0,0,[.6,.6,1.6])]),wm=mat({side:THREE.DoubleSide,rim:0});for(let i=0;i<8;i++){const g=new THREE.Group();g.add(new THREE.Mesh(bg,this.m));const a=new THREE.Mesh(wing(-1),wm),b=new THREE.Mesh(wing(1),wm);g.add(a,b);this.g.add(g);this.gulls.push({g,a,b,i});}}
  // how busy a stretch of road is
- busy(e,es,x,z){const c=Math.hypot(x-10,z+30);if(c<520)return 1;const t=M.townAt(x,z);if(t)return .8;if(c<900)return .45;return .1;}
+ busy(e,es,x,z){const c=Math.hypot(x-M.CENTER[0],z-M.CENTER[1]);if(c<520)return 1;const t=M.townAt(x,z);if(t)return .8;if(c<900)return .45;return .1;}
  walk(e,s){return this.w.walk.some(q=>q[0]===e.id&&s>=Math.max(20,q[1])&&s<=Math.min(e.len-20,q[2]));}
  reset(){this.peds.forEach(p=>{p.on=0;p.g.visible=false;});this.cars.forEach(c=>{c.s=-1;c.m.visible=false;});this.fresh=1;}
  update(dt,t,path,s,v,meP,weights){const o={};const span=path.loop?path.total*.45:path.total-s-40;let tries=0;
@@ -32,7 +32,7 @@ export class Life{
   this.fresh=0;
   // oncoming cars, on the far side of the road from you
   for(const c of this.cars){if(c.s>=0){c.s-=c.v*dt;if(c.s<s-45||c.s<2)c.s=-1;}
-   if(c.s<0){c.m.visible=false;c.w=(c.w??this.R()*9)-dt;if(c.w>0)continue;c.w=1+this.R()*5;const d=240+this.R()*110;if(d>span)continue;path.at(s+d,o);const b=this.busy(o.edge,0,o.x,o.z),rg=M.regionAt(o.x,o.z);if(c.t==='bus'&&b<.4||c.t==='tractor'&&!(rg==='petal'||rg==='rim'||rg==='lake')||c.t==='pickup'&&b>.9)continue;if(this.R()>.25+b*.75)continue;if(o.edge.hw)continue;if(o.edge.surf==='trail'||o.edge.surf==='gravel'&&this.R()<.7)continue;if(this.cars.some(k=>k!==c&&k.s>0&&Math.abs(k.s-s-d)<26))continue;c.s=s+d;c.v=c.t==='tractor'?5:b>.7?7.5:12;}
+   if(c.s<0){c.m.visible=false;c.w=(c.w??this.R()*9)-dt;if(c.w>0)continue;c.w=1+this.R()*5;const d=240+this.R()*110;if(d>span)continue;path.at(s+d,o);const b=this.busy(o.edge,0,o.x,o.z),rg=M.regionAt(o.x,o.z);if(c.t==='bus'&&b<.4||c.t==='tractor'&&!/petal|rim|lake|basin|wash|otter/.test(rg)||c.t==='pickup'&&b>.9)continue;if(this.R()>.25+b*.75)continue;if(o.edge.hw)continue;if(o.edge.surf==='trail'||o.edge.surf==='seasonal'||loose(o.edge.surf)&&this.R()<.7)continue;if(this.cars.some(k=>k!==c&&k.s>0&&Math.abs(k.s-s-d)<26))continue;c.s=s+d;c.v=c.t==='tractor'?5:b>.7?7.5:12;}
    path.at(c.s,o);const L=-2.25;c.m.visible=true;c.m.position.set(o.x-o.dz*L,o.y+.02,o.z+o.dx*L);const yw=Math.atan2(-o.dx,-o.dz);c.y=c.y===undefined?yw:c.y+Math.atan2(Math.sin(yw-c.y),Math.cos(yw-c.y))*Math.min(1,dt*8);c.m.rotation.set(Math.atan(o.grade),c.y,0,'YXZ');}
-  const gw=weights[5]>.3||M.shore(meP.x,meP.z)<230;for(const u of this.gulls){u.g.visible=gw;if(!gw)continue;const a=t*(.16+u.i*.013)+u.i*1.9,r=22+u.i*7;u.g.position.set(meP.x+Math.cos(a)*r+Math.sin(t*.05+u.i)*20,Math.max(meP.y,3)+13+u.i*1.8+Math.sin(t*.7+u.i)*2,meP.z+Math.sin(a)*r);u.g.rotation.set(0,-a,.3);const f=Math.sin(t*6+u.i*2)*(.5+.3*Math.sin(t*.6+u.i));u.a.rotation.z=-f;u.b.rotation.z=f;}}
+  const gw=(weights[M.RK.indexOf('tide')]||0)>.3||M.shore(meP.x,meP.z)<230;for(const u of this.gulls){u.g.visible=gw;if(!gw)continue;const a=t*(.16+u.i*.013)+u.i*1.9,r=22+u.i*7;u.g.position.set(meP.x+Math.cos(a)*r+Math.sin(t*.05+u.i)*20,Math.max(meP.y,3)+13+u.i*1.8+Math.sin(t*.7+u.i)*2,meP.z+Math.sin(a)*r);u.g.rotation.set(0,-a,.3);const f=Math.sin(t*6+u.i*2)*(.5+.3*Math.sin(t*.6+u.i));u.a.rotation.z=-f;u.b.rotation.z=f;}}
 }
