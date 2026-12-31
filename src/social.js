@@ -1,5 +1,5 @@
 // Riders with a story: the Three Stravatiers, and Gary. They live in the ordinary pack list but drive themselves.
-import * as THREE from 'three';import {Rider} from './rider.js';import {step} from './sim.js';import {clamp} from './util.js';
+import * as THREE from 'three';import {Rider} from './rider.js';import {step} from './sim.js';import * as M from './map.js';import {clamp} from './util.js';
 export const MUSK={name:'The Three Stravatiers',jersey:'#2456b8',accent:'#fff6e5',pattern:'cross',shorts:'#1b2440',helmet:'#2456b8',socks:'#c8402f'};
 const {name:_n,...LOOK}=MUSK;
 const TRIO=[['Wattos',{fc:2,skin:'#e6b08a',hair:'#241a17',bike:'#c8402f',style:'long',build:'slim'}],['Porthole',{fc:7,skin:'#9a6240',hair:'#241a17',bike:'#f4b740',style:'curly',build:'strong'}],['Aeromis',{fc:5,skin:'#f6d2b8',hair:'#a5642c',bike:'#eef2f0',style:'long',build:'mid'}]];
@@ -28,7 +28,7 @@ export class Social{
  tick(dt,free,surf,region,climb){const {c}=this,me=c.me(),PH=c.PH,moving=PH.v>2.5;this.surf=surf;this.reg=region;
   for(const b of this.all)if(b.sayT>0&&(b.sayT-=dt)<=0)this.say(b,'');
   const v=this.sv,L=this.trio;
-  if(v.st==='wait'){if(moving&&free&&this.w==='hub')v.t-=dt;if(v.t<=0&&this.g.st==='wait'&&this.room(400)){v.st='come';v.age=0;v.hold=0;v.lost=0;v.best=0;L.forEach((b,i)=>{this.show(b,me.s-46-i*3.1,me.lat+(me.lat>0?-1.9:1.9));b.ph.v=PH.v+3;});}}
+  if(v.st==='wait'){if(moving&&free&&M.W==='hub')v.t-=dt;if(v.t<=0&&this.g.st==='wait'&&this.room(400)){v.st='come';v.age=0;v.hold=0;v.lost=0;v.best=0;L.forEach((b,i)=>{this.show(b,me.s-46-i*3.1,me.lat+(me.lat>0?-1.9:1.9));b.ph.v=PH.v+3;});}}
   else{v.age+=dt;const tail=L[2],gap=tail.s-me.s;
    if(v.st==='come'&&gap>3.5||v.st==='come'&&v.age>40){v.st='hang';v.age=0;L.forEach(b=>b.home=me.lat);this.say(L[0],SHOUT[0]);c.banner('The Three Stravatiers','Hold their wheel for five minutes and their colors are yours.','');c.fanfare();v.say=60;}
    if(v.st==='hang'){v.say-=dt;if(v.say<0){v.say=55+Math.random()*30;this.say(pick(L),pick(SHOUT));}
@@ -41,7 +41,7 @@ export class Social{
    else{b.age+=dt;const d=B.s-me.s;if(!b.said&&d>-1.5){b.said=1;this.say(B,b.n?pick(NEAR):NEAR[0]);b.n=1;c.bell?.();}if(d>130||b.age>90){this.hide(B);b.st='wait';b.t=0;b.cool=240;}}}
   const g=this.g,G=this.gary;
   if(g.st==='wait'){if(moving)g.t-=dt;if(g.t<=0&&v.st==='wait'&&this.room(300)){const k=/gravel|trail|two|wide|narrow|hardpack|seasonal|champagne|cobble/.test(surf||'')?'sfive':'session';G.r.setLook({...G.r.look,fid:k});g.k=k;this.show(G,me.s-30,me.lat+(me.lat>0?-1.35:1.35));G.ph.v=PH.v+2;g.st='with';g.age=0;g.stay=95+Math.random()*60;g.say=9;g.n=0;g.used=[];}}
-  else if(g.st==='with'){g.age+=dt;g.say-=dt;G.home=me.lat+(me.lat>0?-1.35:1.35);if(g.say<0&&Math.abs(G.s-me.s)<8){g.say=15+Math.random()*7;const pool=g.n===1?[WRONG[g.k]]:g.n===0?['Hello! I am Gary.']:[...TALK.any,...(TALK[this.w==='hub'?region:this.w]||[]),...(TALK[this.w==='hub'?region:this.w]||[])].filter(q=>!g.used.includes(q));const q=pick(pool);g.used.push(q);g.n++;this.say(G,q);}if(g.age>g.stay&&g.say>4){g.st='bye';g.age=0;g.back=Math.random()<.5;this.say(G,pick(BYE));}}
+  else if(g.st==='with'){g.age+=dt;g.say-=dt;G.home=me.lat+(me.lat>0?-1.35:1.35);if(g.say<0&&Math.abs(G.s-me.s)<8){g.say=15+Math.random()*7;const pool=g.n===1?[WRONG[g.k]]:g.n===0?['Hello! I am Gary.']:[...TALK.any,...(TALK[M.W==='hub'?region:this.w]||[]),...(TALK[M.W==='hub'?region:this.w]||[])].filter(q=>!g.used.includes(q));const q=pick(pool);g.used.push(q);g.n++;this.say(G,q);}if(g.age>g.stay&&g.say>4){g.st='bye';g.age=0;g.back=Math.random()<.5;this.say(G,pick(BYE));}}
   else if(g.st==='bye'){g.age+=dt;if(g.age>3&&(Math.abs(G.s-me.s)>120||g.age>40)){this.hide(G);g.st='wait';g.t=1500+Math.random()*1500;}}}
  room(n){const p=this.c.path(),me=this.c.me();return p.loop?p.total>n*1.5:me.s>60&&p.total-me.s>150;}
  // moves one of them; returns the watts to show, or null when hidden
