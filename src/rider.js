@@ -19,7 +19,7 @@ export class Rider{
   const dec=(k,f,par)=>{const [g,m]=memo(k,f),o=new THREE.Mesh(g,m);o.renderOrder=2;par.add(o);this.dec.push(o);},B=(k,f,mt=BM)=>{const o=new THREE.Mesh(memo(k+'|1',()=>f(0)),mt);o.castShadow=true;o.receiveShadow=!this.o.bot;this.lean.add(o);this.lods.push([o,()=>memo(k+'|0',()=>f(1)),()=>memo(k+'|1',()=>f(0))]);return o;};
   const tape=pal.t||(K.C(pal[0]).getHSL({}).l>.72&&T==='road'?'#f3f1ea':'#15171a'),fk='f'+F+tape,pair=lo=>memo(fk+lo,()=>BKit.frame(F,tape,lo)),pk='p'+F+pal.join()+(pal.n||'')+(pal.f||'');
   this.fr=B(fk+'a',lo=>pair(lo)[0],memo(pk,()=>paintMat(pal)));this.fp=B(fk+'b',lo=>pair(lo)[1]);dec('d'+pk,()=>BKit.decals(F,pal),this.lean);
-  this.wr=B('w'+W+tw,lo=>BKit.wheel(W,tw,T,0,lo));this.wr.position.copy(REAR);this.wf=B('v'+W+tw,lo=>BKit.wheel(W,tw,T,1,lo));const G=BKit.geoOf(F);this.wf.position.copy(G.FRONT);this.hd_=G.BAR?[.315,G.BAR.y+.052,G.BAR.z-.018]:null;for(const w of[this.wr,this.wf])dec('r'+W+tw,()=>BKit.rimDecal(W,tw),w);
+  this.wr=B('w'+W+tw,lo=>BKit.wheel(W,tw,T,0,lo));this.wr.position.copy(REAR);this.wf=B('v'+W+tw,lo=>BKit.wheel(W,tw,T,1,lo));const G=BKit.geoOf(F);this.wf.position.copy(G.FRONT);this.hd_=G.BAR?[.315,G.BAR.y+.052,G.BAR.z-.018]:null;for(const w of[this.wr,this.wf])dec('r'+W+tw+(w===this.wf?'f':''),()=>BKit.rimDecal(W,tw,w===this.wf),w);
   this.ck=B('c'+T,lo=>BKit.crank(T,lo));this.ck.position.copy(BB);this.pd=[-1,1].map(x=>{const o=B('pd'+T,()=>BKit.pedal(T));o.userData.s=x;return o;});if(!this.o.bot)this.near(true);
   this.body();}
  // the rider: one skinned mesh for the body, one for the head
