@@ -36,15 +36,16 @@ Logo lettering is cut from open fonts under the SIL Open Font License 1.1, a few
 - `snz`: goldman
 - `grov`: josefin-sans
 - `pain`: russo-one
+- `ally`: days-one
+- `willy`: philosopher
+- `frac`: michroma
+- `sph`: audiowide
+- `pin`: saira
+- `oy`: syncopate
+- `nuke`: saira-stencil-one
+- `closed`: staatliches
+- `bs`: permanent-marker
 - `prov`: staatliches
 - `decaf`: lilita-one
-- `bs`: permanent-marker
-- `nuke`: saira-stencil-one
-- `oy`: syncopate
-- `pin`: saira
-- `sph`: audiowide
-- `frac`: michroma
-- `willy`: philosopher
-- `ally`: days-one
 
 License text: https://openfontlicense.org
