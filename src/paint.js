@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 const FIN={ // metal, rough, clear coat, coat roughness, glitter, color shift
  gloss:[0,.5,1,.035,0,0],satin:[.05,.48,.12,.45,0,0],matte:[0,.72,0,1,0,0],metal:[.72,.34,1,.03,.25,0],glitter:[.55,.36,1,.02,1,0],pearl:[.18,.34,1,.03,.3,.55],cham:[.7,.3,1,.025,.3,1],chamglit:[.66,.32,1,.02,1,1],candy:[.85,.26,1,.02,.35,0],chrome:[1,.08,1,.02,0,0],carbon:[.12,.38,1,.05,0,0],rawsat:[.1,.46,.2,.4,0,0],neon:[0,.4,1,.03,0,0]};
-const SCH={solid:0,fade:1,split:2,splat:3,tips:4,weave:5,pond:6,bands:7,speck:8,rise:9,blocks:10,decor:11};
+const SCH={solid:0,fade:1,split:2,splat:3,tips:4,weave:5,pond:6,bands:7,speck:8,rise:9,blocks:10,decor:11,nose:12,shards:13,plaid:14};
 const GL=`
 varying vec3 vOp;varying float vRole;uniform vec3 pc[3],ps[3];uniform float pCr,pNight,pGlow,pMode,pGlit,pShift,pMetal,pRough;
 float h31(vec3 p){p=fract(p*vec3(.1031,.11369,.13787));p+=dot(p,p.yzx+33.33);return fract((p.x+p.y)*p.z);}
@@ -23,9 +23,16 @@ vec3 paintAt(vec3 p,float role,float px){vec3 c=mix(pc[0],pc[1],role);
  else if(pMode>8.5&&pMode<9.5){float t=clamp((p.y-.3)/.52+(pn(p*9.)-.5)*.16,0.,1.);c=mix(pc[1],pc[0],smoothstep(.1,.6,t));c=mix(c,pc[2],smoothstep(.62,1.,t));}
  else if(pMode>9.5&&pMode<10.5){ // hard-edged masked blocks, each one leaning the other way
   float a=p.z+p.y*.5,b=p.z-p.y*.35;c=pc[0];c=mix(c,pc[1],smoothstep(-px,px,a-.36));c=mix(c,pc[2],smoothstep(-px,px,a-.36)-smoothstep(-px,px,a-.385));c=mix(c,pc[2],smoothstep(-px,px,b-.17)*(1.-smoothstep(-px,px,b-.25)));c=mix(c,pc[1],smoothstep(-px,px,-.24-p.z));c=mix(c,pc[2],smoothstep(-px,px,-.24-p.z)-smoothstep(-px,px,-.265-p.z));}
- else if(pMode>10.5){ // airbrushed panels with fine gold lines at each end and a soft second color in the middle
+ else if(pMode>10.5&&pMode<11.5){ // airbrushed panels with fine gold lines at each end and a soft second color in the middle
   float a=p.z*.72+p.y*.69,n=pn(p*vec3(9.,11.,11.));c=mix(pc[0],pc[2],smoothstep(.1,.0,abs(a-.42))*(.55+.45*n));c=mix(c,pc[2],smoothstep(.09,.0,abs(p.z+.3))*.7);
   float l=0.;for(int i=0;i<4;i++){float k=i<2?.31:.53;float s=(i==0||i==2)?0.:.009;l=max(l,1.-smoothstep(.0011,.0011+px,abs(a-k-s)));}c=mix(c,pc[1],l);c=mix(c,pc[1],role);}
+ else if(pMode>11.5&&pMode<12.5){float t=p.z-.3-(p.y-.76)*.12;c=mix(c,pc[1],smoothstep(-px,px,t));} // the front end in a second color
+ else if(pMode>12.5&&pMode<13.5&&role>.5){ // torn strips over bare carbon
+  float a=(p.z*.8+p.y*1.05)*13.,i=floor(a),f=fract(a),w=.09+.02*h31(vec3(i,3.,1.)),q=(p.z-p.y)*3.+h31(vec3(i,1.,2.))*6.,e=px*13.;c=pc[1]*(.8+.5*pn(p*vec3(90.,120.,90.)));
+  float on=smoothstep(-e,e,f-.2-.3*fract(q))*(1.-smoothstep(-e,e,f-.62));c=mix(c,mod(i,2.)<.5?pc[2]:pc[0],on*step(.3,h31(vec3(i,7.,4.))));}
+ else if(pMode>13.5){ // plaid patches, like a good shirt
+  float z=p.z,y=p.y,m=0.;m=max(m,smoothstep(-px,px,(z+y*.3)-.38)*(1.-smoothstep(-px,px,(z+y*.3)-.47)));m=max(m,smoothstep(-px,px,(z+y*.3)-.19)*(1.-smoothstep(-px,px,(z+y*.3)-.26))*step(.56,y));m=max(m,smoothstep(-px,px,-.13-z)*(1.-smoothstep(-px,px,-.25-z))*step(.4,y));
+  vec2 u=vec2(z*.86+y*.5,y*.86-z*.5)*62.;vec2 b=abs(fract(u)-.5);float k=.62+.24*step(b.x,.22)+.24*step(b.y,.22);vec3 g=pc[2]*k;g=mix(g,vec3(1.),.35*(step(abs(b.x-.36),.035)+step(abs(b.y-.36),.035)));c=mix(c,mix(g,pc[2],smoothstep(.004,.012,px)),m);}
  return c;}
 `;
 // 0 by day, 1 at night. Neon paint is the only one that uses it
