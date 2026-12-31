@@ -3,7 +3,7 @@ import {clamp,sstep} from './util.js';
 // everything worth adjusting after a real ride is in this table
 export const JT={lanes:[-2.1,0,2.1],names:['blue','green','black'],height:[.8,.36,1.35],up:5.2,top:7.5,down:7.5,gap:52,wide:3.25,ease:14,per:4,rest:170};
 export function layJumps(E){for(const e of E){if(!e.trick||e.len<400)continue;const n=e.n,st=e.st,bend=i=>{const a=clamp(i-4,0,n),b=clamp(i,0,n),c=clamp(i+4,0,n),x=e.X[b]-e.X[a],z=e.Z[b]-e.Z[a],u=e.X[c]-e.X[b],v=e.Z[c]-e.Z[b];return Math.abs(Math.atan2(x*v-z*u,x*u+z*v))/(4*st);};
-  const L=JT.up+JT.top+JT.down,ok=s=>{for(let q=s-10;q<=s+L+12;q+=st)if(bend(Math.round(q/st))>.03)return false;return true;};
+  const L=JT.up+JT.top+JT.down,ok=s=>{if(e.xs?.some(x=>x>s-12&&x<s+L+14))return false;for(let q=s-10;q<=s+L+12;q+=st)if(bend(Math.round(q/st))>.03)return false;return true;};
   e.zones=[];let s=110,cur=null,last=-999;while(s<e.len-L-90){if(!ok(s)||s-last<JT.gap){s+=st;continue;}
    if(!cur||s-last>120||cur.j.length>=JT.per){if(cur&&cur.j.length<2)e.zones.pop();const from=e.zones.at(-1);if(from&&s-from.j.at(-1)<JT.rest){s+=st;continue;}cur={j:[]};e.zones.push(cur);}
    cur.j.push(s);last=s;s+=JT.gap;}
