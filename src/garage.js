@@ -18,7 +18,7 @@ export const BRANDS={
  // found, never sold
  crump:{name:'Crumpton',ln:'Fold here. Tea later.'},blamed:{name:'Blamed',ln:'It wasn\u2019t us.'},
  resv:{name:'Reservation',ln:'Do you have one?'},rink:{name:'Red Ink',ln:'We\u2019ll make it up in volume.'},champ:{name:'Champagnolo',ln:'Pop responsibly.'},havoc:{name:'Havoc',ln:'Let slip the spokes.'},gath:{name:'Gather',ln:'Hunting felt like a lot.'},heavy:{name:'Heavyweight',ln:'It\u2019s ironic.'},
- jel:{name:'Jel\u00e9e',ln:'It wobbles. It sets.'},zip:{name:'Zippy',ln:'Marginal gains. Major invoices.'},ched:{name:'DC Ched',ln:'Matured in Switzerland-adjacent caves.'},ind:{name:'Industry 4.5',ln:'Ahead of its time by half.'},karen:{name:'Karen Queen',ln:'She will be heard.'},nerd:{name:'Nerd',ln:'Actually, it is a polymer.'},
+ jel:{name:'Jel\u00e9e',ln:'It wobbles. It sets.'},zip:{name:'Zippy',ln:'Marginal gains. Major invoices.'},ched:{name:'DT Ched',ln:'Matured in Switzerland-adjacent caves.'},ind:{name:'Industry 4.5',ln:'Ahead of its time by half.'},karen:{name:'Crisp King',ln:'She will be heard.'},nerd:{name:'Nerd',ln:'Actually, it is a polymer.'},
  // forks and shocks. They come on bikes and are never sold on their own
  wolv:{name:'Wolv',ln:'Factory Reset.'},socks:{name:'RockSocks',ln:'Pull them up.'},
  // parts. One name for each real company, used on everything that company makes
