@@ -2,7 +2,7 @@
 // under a clear coat that reflects whatever sky or studio the bike is in. Schemes decide where the colors go.
 import * as THREE from 'three';
 const FIN={ // metal, rough, clear coat, coat roughness, glitter, color shift
- gloss:[0,.5,1,.035,0,0],satin:[.05,.48,.12,.45,0,0],matte:[0,.72,0,1,0,0],metal:[.72,.34,1,.03,.25,0],glitter:[.55,.36,1,.02,1,0],pearl:[.18,.34,1,.03,.3,.55],cham:[.7,.3,1,.025,.3,1],chamglit:[.66,.32,1,.02,1,1],candy:[.85,.26,1,.02,.35,0],chrome:[1,.08,1,.02,0,0],carbon:[.12,.38,1,.05,0,0],rawsat:[.1,.46,.2,.4,0,0],neon:[0,.4,1,.03,0,0]};
+ gloss:[0,.5,1,.035,0,0],satin:[.05,.48,.12,.45,0,0],matte:[0,.72,0,1,0,0],metal:[.72,.34,1,.03,.25,0],glitter:[.55,.36,1,.02,1,0],pearl:[.18,.34,1,.03,.3,.55],cham:[.7,.3,1,.025,.3,1],chamglit:[.66,.32,1,.02,1,1],candy:[.85,.26,1,.02,.35,0],chrome:[1,.08,1,.02,0,0],carbon:[.12,.38,1,.05,0,0],rawsat:[.1,.46,.2,.4,0,0],rawti:[.95,.36,0,1,0,0],neon:[0,.4,1,.03,0,0]};
 const SCH={solid:0,fade:1,split:2,splat:3,tips:4,weave:5,pond:6,bands:7,speck:8,rise:9,blocks:10,decor:11,nose:12,shards:13,plaid:14,sunset:15,cuffs:16,dip:17,tail:18,lid:19,sock:20};
 const NOISE=`
 float h31(vec3 p){p=fract(p*vec3(.1031,.11369,.13787));p+=dot(p,p.yzx+33.33);return fract((p.x+p.y)*p.z);}
@@ -10,7 +10,7 @@ vec3 h33(vec3 p){return vec3(h31(p),h31(p+17.3),h31(p+41.7));}
 float pn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h31(i),h31(i+vec3(1,0,0)),f.x),mix(h31(i+vec3(0,1,0)),h31(i+vec3(1,1,0)),f.x),f.y),mix(mix(h31(i+vec3(0,0,1)),h31(i+vec3(1,0,1)),f.x),mix(h31(i+vec3(0,1,1)),h31(i+vec3(1,1,1)),f.x),f.y),f.z);}
 `;
 const GL=`
-varying vec3 vOp;varying float vRole;uniform vec3 pc[3],ps[3];uniform float pCr,pNight,pGlow,pMode,pGlit,pShift,pMetal,pRough;
+varying vec3 vOp;varying float vRole;uniform vec3 pc[3],ps[3];uniform float pCr,pTi,pNight,pGlow,pMode,pGlit,pShift,pMetal,pRough;
 ${NOISE}// round drops of random size, one try per cell
 float drops(vec3 p,float s,float amt,float px){float d=0.;vec3 b=floor(p/s);for(int k=0;k<8;k++){vec3 c=b+vec3(k&1,(k>>1)&1,(k>>2)&1)-.0;vec3 r=h33(c);if(r.x<amt){vec3 q=(c+(r.yzx-.5)*.6)*s;float R=s*(.1+.3*r.z*r.z);d=max(d,1.-smoothstep(R-px,R+px,distance(p,q)));}}return d;}
 vec3 paintAt(vec3 p,float role,float px){vec3 c=mix(pc[0],pc[1],role);
@@ -56,9 +56,9 @@ return vec3(.17,.12,.078)*(l*.32+.04);}
 export const NIGHT={value:0};
 export function paintMat(P){const f=FIN[P.f||'gloss'],m=new THREE.MeshPhysicalMaterial({color:'#ffffff',metalness:f[0],roughness:f[1],clearcoat:f[2],clearcoatRoughness:f[3],envMapIntensity:1.7});m.userData.dirt=0;
  const col=h=>new THREE.Color(h),c=[P[0],P[1],P.c||P[1]].map(col),s=(P.sh||[P[0],P[1],P[0]]).map(col);
- m.onBeforeCompile=function(x){Object.assign(x.uniforms,{pDirt:this.dirtU??={value:this.userData.dirt||0},pNight:NIGHT,pCr:{value:P.cr?1:0},pGlow:{value:P.f==='neon'?1:0},pc:{value:c},ps:{value:s},pMode:{value:SCH[P.s||'solid']},pGlit:{value:P.g??f[4]},pShift:{value:f[5]},pMetal:{value:f[0]},pRough:{value:f[1]}});
+ m.onBeforeCompile=function(x){Object.assign(x.uniforms,{pDirt:this.dirtU??={value:this.userData.dirt||0},pNight:NIGHT,pCr:{value:P.cr?1:0},pTi:{value:P.f==='rawti'?1:0},pGlow:{value:P.f==='neon'?1:0},pc:{value:c},ps:{value:s},pMode:{value:SCH[P.s||'solid']},pGlit:{value:P.g??f[4]},pShift:{value:f[5]},pMetal:{value:f[0]},pRough:{value:f[1]}});
   x.vertexShader='attribute float role;varying vec3 vOp;varying float vRole;\n'+x.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvOp=position;vRole=role;');
-  x.fragmentShader=x.fragmentShader.replace('#include <metalnessmap_fragment>','float metalnessFactor=mix(metalness,1.,pCr*step(.5,vRole));').replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(roughness,.08,pCr*step(.5,vRole));').replace('#include <clearcoat_pars_fragment>','#include <clearcoat_pars_fragment>\n'+GL+'uniform float pDirt;\n'+MUD+MUDLIT).replace('#include <clearcoat_normal_fragment_begin>',`
+  x.fragmentShader=x.fragmentShader.replace('#include <metalnessmap_fragment>','float metalnessFactor=mix(mix(metalness,1.,pCr*step(.5,vRole)),0.,pTi*step(.5,vRole));').replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(mix(roughness,.08,pCr*step(.5,vRole)),.74,pTi*step(.5,vRole))+pTi*(1.-step(.5,vRole))*(.16*(h31(floor(vOp*vec3(1400.,1400.,90.)))-.5));').replace('#include <clearcoat_pars_fragment>','#include <clearcoat_pars_fragment>\n'+GL+'uniform float pDirt;\n'+MUD+MUDLIT).replace('#include <clearcoat_normal_fragment_begin>',`
  vec3 pV=normalize(vViewPosition);float px=length(fwidth(vOp))*.6+.00008,nv=saturate(dot(normal,pV));vec3 glitz=vec3(0.);
  diffuseColor.rgb=paintAt(vOp,vRole,px);
  if(pShift>.01){float t=1.-nv;t=clamp(t*1.25+(normal.y*.5)*.22,0.,1.);vec3 sh=t<.45?mix(ps[0],ps[1],smoothstep(.05,.45,t)):mix(ps[1],ps[2],smoothstep(.45,.88,t));diffuseColor.rgb=mix(diffuseColor.rgb,sh,pShift*(1.-vRole*.0));}
