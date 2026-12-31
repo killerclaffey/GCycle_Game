@@ -220,3 +220,5 @@ body.pad #menu :focus,body.pad .modal :focus,body.pad #ctl :focus{outline:4px so
 #tlog{margin:6px 0 10px;padding:10px 12px;border-radius:10px;background:#12303f;color:#d8eef6;font:500 13px/1.45 ui-monospace,Menlo,monospace;white-space:pre;overflow:auto;max-height:190px}
 
 .rooms{display:grid;grid-template-columns:1fr 1fr;gap:10px}.rooms .btn{display:grid;gap:3px;justify-items:start;text-align:left;padding:12px 16px;height:auto}.rooms small{font-weight:500;font-size:14px;opacity:.85}
+
+#wind{left:24px;top:calc(24px + var(--row) + 12px + 96px + 12px);padding:9px 16px 9px 13px;display:flex;align-items:center;gap:9px;font:600 18px/1 var(--dis);white-space:nowrap}#wind svg{transition:transform .6s}#wind span{font-variant-numeric:tabular-nums;opacity:.95}#wind[data-w=h] svg{color:#ff9a7d}#wind[data-w=t] svg{color:#a9dc6a}#wind.gale{background:rgba(14,18,22,.92)}#wind.hide{display:none}

@@ -14,7 +14,7 @@ const GEO={elevator:Q.elevator,elevator2:()=>Q.elevator('#fff3d6','#8f4a3a'),sil
  bison:()=>merge([Q.bison(),at(Q.bison(),3.4,0,1.6,0,.7),at(Q.bison(),-3,0,2.2,0,-.9,0,.85),at(Q.bison(),1.2,0,-3.4,0,2.6),at(Q.bison(),-4.6,0,-1.8,0,1.2,0,.62)]),corral:Q.corral,goats:()=>merge([Q.goat(),at(Q.goat(),1.8,0,.9,0,1),at(Q.goat(),-1.6,0,1.4,0,-.7,0,.7)]),headframe:Q.headframe,ore:Q.oreCart,ghost:Q.ghost,scarecrow:Q.scarecrow,aid:Q.aid,screen:Q.screen,nest:Q.nest,dish:Q.dish,juniper:Q.juniper,horses:()=>merge([Q.horse(),at(Q.horse('#e6d2b0','#fff6e5'),2.6,0,1.2,0,1.3),at(Q.horse('#4a342a'),-2.4,0,1.8,0,-.8)]),raceflags:()=>{const l=[];['#ff6f59','#f4b740','#2f8a8a','#fff6e5','#e35d9a','#4f7fd1'].forEach((c,i)=>l.push(rod([i*2.4-6,-.3,0],[i*2.4-6,4.6,0],.05,'#dfe6e8',{seg:5}),at(box(.95,2.6,.04,c,{sharp:1}),i*2.4-5.5,1.9,0)));return merge(l);},
  village:()=>merge([['#ff6f59',-7,0],['#f4b740',-2,3],['#2f8a8a',3,-1],['#e35d9a',8,2],['#4f7fd1',-4,-6],['#8db548',5,-7]].map(([c,x,z],i)=>at(K.tent(c),x,0,z,0,i*1.1))),pylon:()=>Q.pylon(30),dock:()=>{const l=[];for(let i=0;i<9;i++)l.push(at(box(2.6,.18,1.9,i%2?'#b99b7c':'#ab8c6d',{sharp:1}),0,.75,i*2));for(const x of[-1.25,1.25])for(let i=0;i<5;i++)l.push(at(cyl(.12,.1,4,'#6b4a35',6),x,-2.6,i*4));return merge(l);}};
 export class CloudWorld extends World{
- async build(step){this.mist=.16;this.marksOf=MARK;this.facM=[];this.walk=[];this.towns=[];this.marks={};this.occ=[];this.P={};this.spans={};
+ async build(step){this.mist=.16;this.windy=1;this.marksOf=MARK;this.facM=[];this.walk=[];this.towns=[];this.marks={};this.occ=[];this.P={};this.spans={};
   await step(.02,'Grading the roads');this.nodeY=M.buildRoads();
   await step(.08,'Filling the lake');const{H,D}=M.buildHeights();this.H=H;this.D=D;this.wetAt=(x,z)=>M.shore(x,z)<26?M.level(x,z)+1:-9;
   await step(.36,'Turning the prairie gold');this.terrain();
@@ -23,10 +23,12 @@ export class CloudWorld extends World{
   await step(.6,'Opening the small towns');siteCafes(this);this.town();buildTowns(this);buildCafes(this);
   for(const q of buildSegs()){if(q.rev)continue;const f=q.legs[0],l=q.legs.at(-1),E0=EMAP[f[0]],E1=EMAP[l[0]],c=segColor[q.kind];arch(this,E0,f[1]>0?q.a:E0.len-q.a,f[1],c,q.name,q.dur?`${q.dur/60} minute${q.dur>60?'s':''}, your best watts`:q.kind==='sprint'?'Sprint':q.kind==='tt'?'Time trial':'Timed climb');if(!q.dur)arch(this,E1,l[1]>0?E1.len-q.b:q.b,l[1],c,q.name,'Finish');}
   this.guides();this.offices();for(const [id,f,dr,a,b,c] of ADS){const e=EMAP[id];if(e)sign(this,e,e.len*f,dr,a,b,c,{w:11,h:4.6,y:3.2,off:15.5,big:1,turn:-.28});}
-  await step(.64,'Counting the cows');this.farms();this.shoreline();this.highCountry();this.train();this.flush();buildFiller(this);
+  await step(.64,'Counting the cows');this.farms();this.shoreline();this.highCountry();this.train();this.hideouts();this.flush();buildFiller(this);
   await step(.7,'Planting the oaks');this.species();this.scatter();
   await step(.86,'Letting the grass go to seed');this.ground();this.roadside();
   await step(.93,'Hanging the mountains');this.backdrop();}
+ // how close the big lake is, 0 to 1. The gale lives there
+ lakeAt(x,z){return M.level(x,z)>30?sstep(1300,650,M.shore(x,z)):0;}
  // ---- ground ----
  pal(){return{basin:['#b3bd55','#dcc468'],wash:['#c3ad50','#e3cd86'],steam:['#86b856','#bcd070'],otter:['#cfa748','#efd58c'],thin:['#8f9560','#bdb68c'],grit:['#b9ae72','#d8cb98']};}
  roadTint(){return{basin:[1.04,1.03,1],wash:[1.05,1.02,.97],steam:[1,1.02,1],otter:[1.07,1.03,.97],thin:[.97,.98,1.02],grit:[1.02,1,.99]};}
@@ -139,6 +141,10 @@ export class CloudWorld extends World{
  // a freight train that shuffles up and down the siding beside Straight Face Road, between two crossings
  train(){const z0=-250,x0=3215,x1=5270,l=[],Y=x=>{let y=0;for(const d of[-30,-15,0,15,30])y+=this.h(clamp(x+d,x0,x1),z0);return y/5+.35;};for(let x=x0;x<x1;x+=8){const a=Y(x),b=Y(Math.min(x1,x+8));for(const o of[-.75,.75])l.push(rod([x,a+.18,z0+o],[x+8,b+.18,z0+o],.07,'#8a8078',{seg:4}));for(let k=0;k<4;k++)l.push(at(box(.5,.18,2.8,'#6b4f3a',{sharp:1}),x+k*2,lerp(a,b,k/4)-.08,z0));l.push(at(box(8.1,.8,4.4,'#a89c8a',{sharp:1,top:'#beb3a0'}),x+4,(a+b)/2-.9,z0));this.take(x+4,z0,5);}const tr=this.stat(merge(l.filter(Boolean)),{cast:false});
   const cars=[Q.loco(),...['#8f4436','#c9b48a','#2f6f8a','#c9b48a','#8f4436','#c9b48a','#5d8a4a','#c9b48a'].map((c,i)=>i%2?Q.hopper():Q.boxcar(c))].map(g=>this.stat(g));this.cars=cars;this.anim.push(t=>{const n=cars.length*13+20,A=x0+n,B=x1-14,L=B-A,T=L/6,u=(t%(2*T+60)),d=u<T?u*6:u<T+30?L:u<2*T+30?L-(u-T-30)*6:0;cars.forEach((m,i)=>{const x=A+d-i*13-(i?2.4:0),y=Y(x);m.position.set(x,y+.3,z0);m.rotation.set(-Math.atan2(Y(x+6)-Y(x-6),12),Math.PI/2,0,'YXZ');});});}
+ // places kept free for things that are not on any map, and lists of what the locals look for
+ hideouts(){const n=(id,f,off,r,o)=>this.near(id,f,off,r,null,o),day=Math.floor(Date.now()/864e5);this.nook={tub:n('s12',.72,13,4,{dy:2,sl:.25}),canary:n('t7',.7,9,2,{sl:.5,dy:3}),cart:n('t16',.3,62,3,{sl:.45,dy:4}),cart2:null,den:n('g10',.58,14,5,{sl:.6,dy:6})};
+  const S=[['s2',.45],['s3',.3],['s5',.62],['s7',.5],['s10',.5],['s14',.35],['s17',.4],['s15',.8],['s1',.6]],[id,f]=S[day%S.length];this.nook.roller=n(id,f,9.5,3.4,{sl:.3,dy:2});
+  this.scare=[...(this.P.scarecrow||[])];this.elev=[...(this.P.elevator||[]),...(this.P.elevator2||[])];}
  // ---- plants and animals ----
  kinds(add,L1,B1){add('fir',K.conifer({h:15,r:3,layers:8,color:'#2f6f50',tip:'#7fb867',seed:1}),L1(3,15,'#337252','#70a75f'),.0045);add('pondo',K.conifer({h:17,r:3.1,layers:6,color:'#4a6b3c',tip:'#adba68',trunk:'#b5683f',bare:.36,seed:9,droop:.3,pow:.7}),merge([cyl(.35,.2,8,'#b5683f',4,{open:1}),L1(3.1,17,'#506f3f','#98ab5e',.34)]),.004);add('bent',K.conifer({h:6.5,r:2.1,layers:5,color:'#4d6a44',tip:'#a5b67a',seed:4,bare:.1,droop:.9}),L1(2.1,6.5,'#527048','#93a86e',.05),.005);
   add('oak',Q.oak(2),B1(4.6,7,'#526f33','#93a350','#6b523f'),.004);add('oak2',Q.oak(7),B1(4.2,6.6,'#5a7338','#a3ab58','#6b523f'),.004);add('aspen',Q.aspen(),merge([rod([0,-.3,0],[.1,6,0],.15,'#e9e6da',{seg:4}),at(K.blob(1.5,'#bdb540','#efdc74',3,{d:0,sy:1.9,rough:.15}),0,6,0)]),.007);add('aspen2',Q.aspen('#8fb04a','#d5e27a'),merge([rod([0,-.3,0],[.1,6,0],.15,'#e9e6da',{seg:4}),at(K.blob(1.5,'#93b24d','#cfdc74',3,{d:0,sy:1.9,rough:.15}),0,6,0)]),.007);add('cotton',K.broadleaf({h:12,r:3.8,color:'#6f9a3e',top:'#d5dc70',seed:5}),B1(4.6,12,'#76a043','#cdd468'),.006);

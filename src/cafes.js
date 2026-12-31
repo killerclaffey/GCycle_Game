@@ -51,7 +51,9 @@ export const CAFES={
  lake:{name:'Dabbling Duck Cyclery',kind:'Boathouse bike shop',town:'Upper Bottom Bracket',wall:'#8fc7dc',roof:'#4f6f8a',awn:'#f4b740',top:'duck',blurb:'A boathouse full of bikes. The owner is a duck. So is the mayor.',
   kit:{name:'Paddle & Pedal',jersey:'#3f9fd0',accent:'#f4b740',pattern:'band',shorts:'#1c3f57',helmet:'#f4b740',socks:'#2f7a5a'},
   say:['Calm on top, pedaling like mad underneath.','Mind the ducks. They have right of way.','Lake loop, then a dip. Then regret.','Quack means go left.','Still water, fast road.']}};
-export const kitOf=k=>k==='musk'?MUSK:CAFES[k].kit;
+// kits that no caf\u00e9 hands out
+const EXTRA={tumble:{name:'The Tumbleweeds',jersey:'#b98a4e',accent:'#6b4428',pattern:'hoop',shorts:'#3a2a20',helmet:'#d9b67a',socks:'#8f5f38'},gary:{name:'Gary\u2019s spare',jersey:'#8db548',accent:'#e35d9a',pattern:'dots',shorts:'#5a3150',helmet:'#f4b740',socks:'#fff3df'}};
+export const kitOf=k=>k==='musk'?MUSK:EXTRA[k]||CAFES[k].kit;
 export const kitLook=k=>{const {name,...o}=kitOf(k);return o;};
 const label=(t,sub,c,ink='#fffaf1')=>{const cv=document.createElement('canvas');cv.width=1024;cv.height=200;const x=cv.getContext('2d');x.fillStyle=c;x.fillRect(0,0,1024,200);x.strokeStyle=ink;x.lineWidth=6;x.strokeRect(14,14,996,172);x.fillStyle=ink;x.textAlign='center';x.textBaseline='middle';let z=100;do x.font=`800 ${z}px "Bricolage Grotesque Variable",sans-serif`;while(x.measureText(t).width>940&&--z>30);x.fillText(t,512,sub?82:102);if(sub){x.font='700 36px Barlow,sans-serif';x.fillText(sub,512,154);}const T=new THREE.CanvasTexture(cv);T.colorSpace=THREE.SRGBColorSpace;T.anisotropy=8;return T;};
 const plane=(w,h,t,g,x,y,z,ry=0,rx=0)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshStandardMaterial({map:t,roughness:.75}));m.position.set(x,y,z);m.rotation.set(rx,ry,0);g.add(m);return m;};
