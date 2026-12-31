@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 const FIN={ // metal, rough, clear coat, coat roughness, glitter, color shift
  gloss:[0,.5,1,.035,0,0],satin:[.05,.48,.12,.45,0,0],matte:[0,.72,0,1,0,0],metal:[.72,.34,1,.03,.25,0],glitter:[.55,.36,1,.02,1,0],pearl:[.18,.34,1,.03,.3,.55],cham:[.7,.3,1,.025,.3,1],chamglit:[.66,.32,1,.02,1,1],candy:[.85,.26,1,.02,.35,0],chrome:[1,.08,1,.02,0,0],carbon:[.12,.38,1,.05,0,0],rawsat:[.1,.46,.2,.4,0,0],neon:[0,.4,1,.03,0,0]};
-const SCH={solid:0,fade:1,split:2,splat:3,tips:4,weave:5,pond:6,bands:7,speck:8,rise:9,blocks:10,decor:11,nose:12,shards:13,plaid:14,sunset:15,cuffs:16,dip:17,tail:18,lid:19};
+const SCH={solid:0,fade:1,split:2,splat:3,tips:4,weave:5,pond:6,bands:7,speck:8,rise:9,blocks:10,decor:11,nose:12,shards:13,plaid:14,sunset:15,cuffs:16,dip:17,tail:18,lid:19,sock:20};
 const GL=`
 varying vec3 vOp;varying float vRole;uniform vec3 pc[3],ps[3];uniform float pCr,pNight,pGlow,pMode,pGlit,pShift,pMetal,pRough;
 float h31(vec3 p){p=fract(p*vec3(.1031,.11369,.13787));p+=dot(p,p.yzx+33.33);return fract((p.x+p.y)*p.z);}
@@ -30,6 +30,7 @@ vec3 paintAt(vec3 p,float role,float px){vec3 c=mix(pc[0],pc[1],role);
  else if(pMode>12.5&&pMode<13.5&&role>.5){ // torn strips over bare carbon
   float a=(p.z*.8+p.y*1.05)*13.,i=floor(a),f=fract(a),w=.09+.02*h31(vec3(i,3.,1.)),q=(p.z-p.y)*3.+h31(vec3(i,1.,2.))*6.,e=px*13.;c=pc[1]*(.8+.5*pn(p*vec3(90.,120.,90.)));
   float on=smoothstep(-e,e,f-.2-.3*fract(q))*(1.-smoothstep(-e,e,f-.62));c=mix(c,mod(i,2.)<.5?pc[2]:pc[0],on*step(.3,h31(vec3(i,7.,4.))));c=mix(c,pc[0],smoothstep(-px,px,p.z+(p.y-.77)*.4-.245));}
+ else if(pMode>19.5){float t=p.y-.395-p.z*.1,k=step(p.z,.4);c=mix(pc[0],pc[1],k*(1.-smoothstep(-px,px,t)));float b=(1.-smoothstep(-px,px,abs(t)-.0115))+(1.-smoothstep(-px,px,abs(t-.05)-.0115));c=mix(c,pc[2],k*clamp(b,0.,1.));} // the lower half pulled up like a sock, two stripes at the top
  else if(pMode>18.5){c=mix(c,pc[2],smoothstep(-px,px,p.y-.675-p.z*.2)*smoothstep(-px,px,p.z+.02));} // the top tube in its own color
  else if(pMode>17.5){float s=smoothstep(-px,px,-.075-p.z+(p.y-.76)*.5)*smoothstep(-px,px,p.y-.52-(p.z+.1)*.25);c=mix(c,pc[2],smoothstep(-px,px,p.y-.735-p.z*.13)*(1.-smoothstep(-px,px,p.z-.27+(p.y-.8))));c=mix(c,pc[1],s);} // back corner in one color, top tube in another
  else if(pMode>16.5){float t=p.y-.59;c=mix(pc[1],pc[0],smoothstep(-px,px,t));c=mix(c,pc[2],smoothstep(-px,px,t)*(1.-smoothstep(-px,px,t-.07-(p.z-.3)*.25))*step(.1,p.z)*(1.-step(.41,p.z)));} // dipped
