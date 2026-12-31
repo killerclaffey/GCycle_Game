@@ -11,8 +11,9 @@ import z_secret_found from'../assets/sound/secret-found.ogg';
 import theme from'../assets/sound/theme.ogg';
 import showroom from'../assets/sound/showroom.ogg';
 import garage from'../assets/sound/garage.ogg';
+import shop from'../assets/sound/shop.ogg';
 // The menu theme and the game sounds are rendered by tools/sound/*.py. Road, bike and weather sounds are made live.
-const SFX={'pr':z_pr,'segment-start':z_segment_start,'segment-finish':z_segment_finish,'level-up':z_level_up,'spare-change':z_spare_change,'power-up':z_power_up,'turn-ahead':z_turn_ahead,'turn-picked':z_turn_picked,'gear-shift':z_gear_shift,'secret-found':z_secret_found},LOOP={theme:[theme,.12,73.84615],showroom:[showroom,.12,54.33961],garage:[garage,.12,71.11111]};
+const SFX={'pr':z_pr,'segment-start':z_segment_start,'segment-finish':z_segment_finish,'level-up':z_level_up,'spare-change':z_spare_change,'power-up':z_power_up,'turn-ahead':z_turn_ahead,'turn-picked':z_turn_picked,'gear-shift':z_gear_shift,'secret-found':z_secret_found},LOOP={theme:[theme,.12,73.84615],showroom:[showroom,.12,54.33961],garage:[garage,.12,71.11111],shop:[shop,.12,45.71429]};
 export class Audio{constructor(){this.vol={music:.5,fx:.7};}
  start(){if(this.c){this.c.resume();return;}const c=this.c=new(window.AudioContext||window.webkitAudioContext)();this.m=c.createDynamicsCompressor();this.m.connect(c.destination);this.mus=c.createGain();this.fx=c.createGain();this.mus.connect(this.m);this.fx.connect(this.m);this.setVol();
   const b=this.nb=c.createBuffer(1,c.sampleRate*3,c.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<d.length;i++){l=l*.6+(Math.random()*2-1)*.4;d[i]=l;}
