@@ -1,9 +1,11 @@
 // Built game, simulated Wattbike FTMS notifications plus a Garmin ANT+ strap.
+import {own} from './own.mjs';
 import {chromium} from 'playwright-core';
 import assert from 'node:assert/strict';
 const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
 try{
  const p=await b.newPage({viewport:{width:1280,height:800}}),errors=[];
+ await own(p);
  p.on('pageerror',e=>errors.push(e.message));
  await p.addInitScript(()=>{
   class Ch extends EventTarget{

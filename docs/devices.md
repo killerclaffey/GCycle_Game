@@ -30,7 +30,7 @@ Spin-down requests depend on trainer support. Follow your trainer’s own instru
 
 Simulation keeps the original physics. Hybrid reduces uphill grade by the selected percentage. Arcade halves climbs and allows a five-second sprint while pedaling, with a 30-second cooldown. Assisted rides skip segment records. Races and structured training keep normal physics. Assign a pause button or press R outside races. The paddles brake on roads and retain their trick controls in jump zones. Left and right choose roads at junctions and change lateral position elsewhere.
 
-**Simulate a ride** uses the keyboard rider. Automated tests also exercise the device protocols with synthetic packets. Run `npm test`, then `npm run build` and the browser checks `node test/controller-ride.mjs`, `node test/devices.mjs` and `node test/ble.mjs link`. These tests cannot establish physical compatibility. For a hardware check, compare watts, cadence and HR against the bike and Garmin, try shifting, verify a flat return after ending ERG and check reconnection after waking each sensor.
+**Simulate a ride** uses the keyboard rider. If you have no bike yet, the game opens the Bike Shop first. Automated tests also exercise the device protocols with synthetic packets. Run `npm test`, then `npm run build` and the browser checks `node test/controller-ride.mjs`, `node test/devices.mjs` and `node test/ble.mjs link`. These tests cannot establish physical compatibility. For a hardware check, compare watts, cadence and HR against the bike and Garmin, try shifting, verify a flat return after ending ERG and check reconnection after waking each sensor.
 
 ## Recommended follow-up work
 

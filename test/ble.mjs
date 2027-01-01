@@ -1,7 +1,8 @@
 // End to end: the built game against a simulated FTMS trainer that speaks real bytes
+import {own} from './own.mjs';
 import {chromium} from 'playwright-core';import assert from 'node:assert';
 const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
-const p=await b.newPage({viewport:{width:640,height:400}});p.on('pageerror',e=>{console.log('PAGEERR',e.stack);process.exitCode=1;});
+const p=await b.newPage({viewport:{width:640,height:400}});await own(p);p.on('pageerror',e=>{console.log('PAGEERR',e.stack);process.exitCode=1;});
 await p.addInitScript(()=>{const K=window.KICKR={writes:[],power:200,cad:90,controlled:false,busy:0,overlap:0,refuse:false};
  class Ch extends EventTarget{constructor(u){super();this.u=u;}async startNotifications(){this.on=true;return this;}fire(a){if(!this.on)return;this.value=new DataView(new Uint8Array(a).buffer);this.dispatchEvent(new Event('characteristicvaluechanged'));}
   async writeValueWithResponse(v){if(K.busy)K.overlap++;K.busy=1;await new Promise(r=>setTimeout(r,25));K.busy=0;const a=[...new Uint8Array(v.buffer||v)];K.writes.push({t:performance.now(),a});let ok=1;if(a[0]===0){if(K.refuse)ok=5;else K.controlled=true;}else if(!K.controlled)ok=5;if(a[0]===0x11){const d=new DataView(new Uint8Array(a).buffer);K.grade=d.getInt16(3,true)/100;K.crr=a[5]/1e4;K.cw=a[6]/100;}if(a[0]===5)K.erg=a[1]|a[2]<<8;setTimeout(()=>this.fire([0x80,a[0],ok]),20);}}

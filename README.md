@@ -6,7 +6,7 @@
 
 A 3D riding game for smart trainers. It runs in one HTML file in Google Chrome or Microsoft Edge, with nothing to install.
 
-**Play:** download [`play/Cycletropolis.html`](play/Cycletropolis.html) and open it in Chrome. Connect a trainer over Bluetooth or ANT+ USB, or ride with the keyboard.
+**Play:** download [`play/Cycletropolis.html`](play/Cycletropolis.html) and open it in Chrome. New riders start with 750 Spare Change. Buy your first bike in the Bike Shop, then connect a trainer over Bluetooth or ANT+ USB, or ride with the keyboard.
 
 **[Device setup and troubleshooting](docs/devices.md)** covers the Wattbike Atom, Garmin heart rate, Zwift controllers, platform limits and testing.
 
@@ -19,7 +19,7 @@ A 3D riding game for smart trainers. It runs in one HTML file in Google Chrome o
 - Simulation, Hybrid and Arcade riding modes
 - One river city, eight towns, 83 routes, free roam, climbs, sprints and power challenges with personal records
 - Switch between virtual gears, ERG and heart rate ERG while you ride; the shift buttons move the target
-- Levels and Spare Change, earned from real rides (nothing to spend it on yet)
+- Levels, roadside coins and race prizes. Spend Spare Change on bikes, wheels, upgrades and servicing.
 - Bikes and wheels that ride differently, and .fit files you can save after a ride
 - Autosave to a file after every ride and purchase, in a folder you pick under Options, Save file
 
@@ -33,7 +33,7 @@ Use Node.js 22.13 or newer in the 22.x series to match CI. Run these commands fr
     npm run build        # write dist/Cycletropolis.html
     npm run package      # build the game and dist/SHA256SUMS
     npm run check        # run lint, tests and packaging in sequence
-    npm run test:browser # run the simulated Bluetooth and ANT+ ride after building
+    npm run test:browser # test a mixed-device ride and the first bike purchase
 
 The browser check uses Chrome at `/usr/bin/google-chrome`. It needs no physical devices. Further checks in `test/` include `devices.mjs`, `ble.mjs` and `opts.mjs`.
 

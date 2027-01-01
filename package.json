@@ -8,7 +8,7 @@
     "build": "node build.mjs",
     "test": "node test/cave.mjs && node test/purse.mjs && node test/save.mjs && node test/online.mjs && node test/equipment.mjs && node test/pads.mjs && node test/bikes.mjs && node test/physics.mjs && node test/tricks.mjs && node test/race.mjs 3",
     "lint": "eslint . --max-warnings 0",
-    "test:browser": "node test/controller-ride.mjs",
+    "test:browser": "node test/controller-ride.mjs && node test/first-bike.mjs",
     "package": "npm run build && node tools/package.mjs",
     "check": "npm run lint && npm test && npm run package"
   },

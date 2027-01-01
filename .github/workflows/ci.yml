@@ -42,7 +42,7 @@ jobs:
             echo "::error::Run npm run build and copy dist/Cycletropolis.html to play/Cycletropolis.html."
             exit 1
           fi
-      - name: Simulate a Bluetooth and ANT+ ride in Chrome
+      - name: Check a mixed-device ride and first bike purchase in Chrome
         run: npm run test:browser
       - name: Save the tested game and checksum
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
