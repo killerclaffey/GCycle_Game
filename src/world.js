@@ -4,7 +4,7 @@ import {buildLocal} from './local.js';
 import * as THREE from 'three';
 import * as M from './map.js';import {HALF,CELL,N,EDGES,EMAP,NODES,RK} from './map.js';
 import {siteCafes,buildCafes,arch} from './cafes.js';import {buildSegs,segColor} from './segs.js';
-import {turns,leadsTo,portalOpen} from './sim.js';import {roadOut} from './roadout.js';
+import {turns,leadsTo,portalOpen} from './sim.js';import {Verge} from './verge.js';import {roadOut} from './roadout.js';
 import * as K from './kit.js';
 import {mat,U,NOISE,LAMPS} from './env.js';
 import {rng,clamp,lerp,sstep,fbm,vnoise,hash2} from './util.js';
@@ -211,7 +211,7 @@ export class World{
   const L1=(r,h,c,t,bare=.12)=>{const l=[];for(let i=0;i<3;i++){const a=i/3;const g=new THREE.ConeGeometry(r*(1-a*.8)*1.02,h*(.5-a*.08),6,1,true);g.translate(0,h*(bare+.24+a*.62*(1-bare)),0);l.push(K.paint(g,c,{top:t}));}return K.merge(l);};
   const B1=(r,h,c,t,tr)=>K.merge([K.at(K.cyl(.3,.2,h*.6,tr||'#7a5a45',4,{open:1}),0,0,0),K.at(K.blob(r,c,t,3,{d:0,sy:.95,rough:.15}),0,h*.5+r*.65,0)]);
   this.kinds(add,L1,B1);
-  for(const s of S){s.near=near*(s.nearK||1);s.far=far*(s.farK||1);const cap=s.id==='elder'?700:9000;s.m0=mat({sway:s.sway,side:THREE.DoubleSide});s.m1=mat({sway:s.sway,fade:s.far,side:THREE.DoubleSide});
+  for(const s of S){s.near=near*(s.nearK||1);s.far=far*(s.farK||1);const cap=s.id==='elder'?700:9000;s.m0=mat({sway:s.sway,side:THREE.DoubleSide,idle:K.IDLE[s.id]});s.m1=mat({sway:s.sway,fade:s.far,side:THREE.DoubleSide});
    s.i0=new THREE.InstancedMesh(s.g0,s.m0,1200);s.i1=new THREE.InstancedMesh(s.g1,s.m1,cap);for(const m of[s.i0,s.i1]){m.frustumCulled=false;m.count=0;m.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(m.instanceMatrix.count*3),3);m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);this.root.add(m);}s.i0.castShadow=true;s.i0.receiveShadow=true;}}
  kinds(add,L1,B1){
   add('fir',K.conifer({h:16,r:3.3,layers:8,color:'#2a7355',tip:'#74bd66',seed:1}),L1(3.3,16,'#2c7556','#66ad5f'),.0045);
@@ -262,7 +262,7 @@ export class World{
  }
  // near ground cover follows the rider
  ground(){const mk=(g,cap,sway)=>{const m=new THREE.InstancedMesh(g,mat({sway,fade:this.q.grass,side:THREE.DoubleSide,rim:0}),cap);m.frustumCulled=false;m.count=0;m.receiveShadow=true;m.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(cap*3).fill(1),3);this.root.add(m);return m;};
-  const c=Math.round(7000*(this.q.grass/60)**2);this.gc=this.tufts(mk,c);}
+  const c=Math.round(7000*(this.q.grass/60)**2);this.gc=this.tufts(mk,c);if(this.q.post&&M.W!=='trail')this.verge=new Verge(this,mk,this.q);}
  tufts(mk,c){return{grass:mk(K.tuft('#86b852','#c4e27c',26,.32),c,.16),dry:mk(K.tuft('#c9a968','#efd996',20,.32),c,.16),lush:mk(K.tuft('#4f8a38','#93c955',24,.4),c,.12),fern:mk(K.fern(),c,.05),pink:mk(K.tuft('#74a548','#bfdf78',8,.36,'#ff8bc2'),1500,.16),yel:mk(K.tuft('#74a548','#bfdf78',8,.36,'#ffd24a'),1500,.16),blue:mk(K.tuft('#74a548','#bfdf78',8,.42,'#8f8bea'),1500,.16),tulip:mk(K.tulip(),9000,.1)};}
  fillGround(px,pz){const R=this.q.grass,st=this.q.gstep,g=this.gc,w=new Float64Array(M.NR),cn={};for(const k in g)cn[k]=0;const tc=TULIP.map(col);
   const put=(k,x,z,s,a,r=1,gg=1,b=1)=>{const m=g[k],i=cn[k];if(i>=m.instanceMatrix.count)return;cn[k]++;const y=this.h(x,z),e=m.instanceMatrix.array,o=i*16,c=Math.cos(a)*s,q=Math.sin(a)*s;e[o]=c;e[o+1]=0;e[o+2]=-q;e[o+3]=0;e[o+4]=0;e[o+5]=s;e[o+6]=0;e[o+7]=0;e[o+8]=q;e[o+9]=0;e[o+10]=c;e[o+11]=0;e[o+12]=x;e[o+13]=y-.03;e[o+14]=z;e[o+15]=1;m.instanceColor.array.set([r,gg,b],i*3);};
@@ -300,6 +300,6 @@ export class World{
   for(const s of this.sp){s.i0.count=s.a;s.i1.count=s.b;for(const m of[s.i0,s.i1]){m.instanceMatrix.needsUpdate=true;m.instanceColor.needsUpdate=true;}}}
  update(t,pos){for(const f of this.anim)f(t);
   if(!this.lp||Math.hypot(pos.x-this.lp[0],pos.z-this.lp[1])>30){this.lp=[pos.x,pos.z];this.refill(pos.x,pos.z);for(const [m,c,f] of this.culls||[])m.visible=Math.hypot(c.x-pos.x,c.z-pos.z)<this.far*f+130;const k=this.q.lod;for(const c of this.chunks){const d=Math.hypot(c.X-pos.x,c.Z-pos.z);const l=d<700*k?0:d<1500*k?1:d<2800*k?2:3;if(l!==c.l){c.l=l;c.me.geometry.setIndex(this.IX[l]);}}}
-  if(!this.lg||Math.hypot(pos.x-this.lg[0],pos.z-this.lg[1])>9){this.lg=[pos.x,pos.z];this.fillGround(pos.x,pos.z);}}
+  if(!this.lg||Math.hypot(pos.x-this.lg[0],pos.z-this.lg[1])>9){this.lg=[pos.x,pos.z];this.fillGround(pos.x,pos.z);this.verge?.fill(pos.x,pos.z);}}
 }
 function ridge2(x){return Math.pow(1-Math.abs(vnoise(x,3.3)),2)*.75+.25*(1-Math.abs(vnoise(x*3.1,8.1)));}
