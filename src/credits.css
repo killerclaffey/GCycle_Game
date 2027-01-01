@@ -1,0 +1,16 @@
+#menu .mh .credit-link{margin-left:auto;min-height:44px;padding:0 4px;font:600 14px var(--ui);color:var(--dim);text-decoration:underline;text-underline-offset:4px}
+#menu .mh .credit-link:hover{color:var(--ink)}
+#credits{margin:auto;padding:0;width:min(32rem,94vw);max-height:90dvh;overflow:hidden;background:var(--panel,#142234);color:var(--ink);border:1px solid var(--ln);border-radius:16px;font:16px/1.45 var(--ui)}
+#credits::backdrop{background:#060a10ac}
+#credits header{display:flex;align-items:center;padding:6px 16px;gap:8px;border-bottom:1px solid var(--ln)}
+#credits header span{flex:1;overflow:hidden}
+#credits svg{display:block;width:32px;height:28px;opacity:0}
+#credits button,#credits summary{min-height:44px;cursor:pointer;color:var(--action,#ffd174);font-weight:600;padding:10px 2px}
+#credits details{border-top:1px solid var(--ln)}
+#credits article{max-height:calc(90dvh - 60px);overflow:auto;overscroll-behavior:contain;padding:18px}
+#credits h3{font-size:22px}
+#credits pre{margin:8px 0 18px;white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.45 var(--ui)}
+@media(prefers-reduced-motion:no-preference){
+ #credits[open] svg{animation:dispatch .68s ease-in both}
+ @keyframes dispatch{0%{opacity:0;transform:translateX(-32px)}16%{opacity:1}46%{transform:translate(34px,-3px) rotate(-10deg)}61%{transform:translate(54px,0)}78%{opacity:1}100%{transform:translateX(116px);opacity:0}}
+}
