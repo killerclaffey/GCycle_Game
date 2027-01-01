@@ -137,7 +137,7 @@ export class World{
      for(const y of[.55,1.1])beam(P(s0,o-.32*sd,y),P(s1,o-.32*sd,y),.07,.09,['#e8edf2','#ffffff'],q,.35);}}
    for(let i=0;i<=np;i++){const s=A+i*pl,q=(s-S0)/L;beam(P(s,-W,-.75),P(s,W,-.75),.35,.5,deck,q,.2);if(i>0&&i<np){beam(P(s,-W,Ht),P(s,W,Ht),.3,.36,C,q);if(i<np-1){beam(P(s,-W,Ht),P(s+pl,W,Ht),.16,.18,C2,q,.8);beam(P(s,W,Ht),P(s+pl,-W,Ht),.16,.18,C2,q,.8);}
       if(i===1||i===np-1)for(const sd of[-1,1])beam(P(s,W*sd,Ht-2),P(s,(W-2.2)*sd,Ht),.24,.26,C2,q);}}
-   if(k<ns-1||1){}lamp(...P(A+sp/2,0,5),[0,0,0]);}
+   lamp(...P(A+sp/2,0,5),[0,0,0]);}
   // piers: tall tapered concrete for the old bridge, hammerheads for the blue one
   for(let k=0;k<=ns;k++){const s=S0+k*sp,end=k===0||k===ns,[x,y,z]=P(s,0,-1),[dx,dz]=M.edgeDir(e,s),ry=Math.atan2(dx,dz),b0=-12,h=y-b0;const g=[];
    if(end)g.push(K.at(K.box(13,h,3.2,'#a79f92',{top:'#cfc8ba'}),0,0,0));
