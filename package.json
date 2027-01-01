@@ -1,6 +1,6 @@
 {
   "name": "cycletropolis",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "An original 3D indoor-trainer riding game that runs in one HTML file",
   "private": true,
   "type": "module",
@@ -9,7 +9,8 @@
     "test": "node test/cave.mjs && node test/purse.mjs && node test/save.mjs && node test/online.mjs && node test/equipment.mjs && node test/pads.mjs && node test/bikes.mjs && node test/physics.mjs && node test/tricks.mjs && node test/race.mjs 3",
     "lint": "eslint . --max-warnings 0",
     "test:browser": "node test/controller-ride.mjs",
-    "check": "npm run lint && npm test && npm run build"
+    "package": "npm run build && node tools/package.mjs",
+    "check": "npm run lint && npm test && npm run package"
   },
   "dependencies": {
     "@fontsource-variable/bricolage-grotesque": "^6.0.2",

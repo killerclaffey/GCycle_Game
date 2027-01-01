@@ -31,7 +31,8 @@ Use Node.js 22.13 or newer in the 22.x series to match CI. Run these commands fr
     npm run lint         # check JavaScript in the game, tests and tools
     npm test             # run the Node test suite
     npm run build        # write dist/Cycletropolis.html
-    npm run check        # run lint, tests and build in sequence
+    npm run package      # build the game and dist/SHA256SUMS
+    npm run check        # run lint, tests and packaging in sequence
     npm run test:browser # run the simulated Bluetooth and ANT+ ride after building
 
 The browser check uses Chrome at `/usr/bin/google-chrome`. It needs no physical devices. Further checks in `test/` include `devices.mjs`, `ble.mjs` and `opts.mjs`.
@@ -39,6 +40,14 @@ The browser check uses Chrome at `/usr/bin/google-chrome`. It needs no physical 
 [GitHub Actions](.github/workflows/ci.yml) checks pull requests and pushes to `main`. You can also start a run from the Actions tab. CI compares the build with the downloadable game before running the browser check. If a game change affects the build, run `npm run build` and copy `dist/Cycletropolis.html` to `play/Cycletropolis.html` in the same change.
 
 ESLint applies its recommended JavaScript rules. The [baseline](eslint-suppressions.json) tracks existing unused variables and redundant assignments by file and rule. Increases fail lint. When you remove an existing violation, run `npx eslint . --prune-suppressions` and commit the reduced baseline.
+
+## Builds and releases
+
+Download **Cycletropolis.html** from the [latest stable release](https://github.com/killerclaffey/GCycle_Game/releases/latest) or [rolling preview](https://github.com/killerclaffey/GCycle_Game/releases/tag/preview). Open the HTML file directly in Chrome or Edge. To check a download, save both assets in the same folder and run `sha256sum --check SHA256SUMS` there.
+
+CI keeps each passing build and its checksum as a workflow artifact for 14 days. Pull requests and manual runs only build and test. Each passing push to the head of `main` refreshes the `preview` prerelease. Only the release job has write access, and it publishes the files that passed the browser check.
+
+For a stable release, update the package version and lockfile together with `npm version minor --no-git-tag-version` (or the appropriate bump), commit and push to `main`. After CI passes, create a signed tag matching the package version, for example `git tag -s v0.4.0 -m "Release notes here"`. Push that tag with `git push origin v0.4.0`. CI checks the version, reruns the build and tests, then publishes a stable GitHub Release using the tag notes. Use a new version for corrections.
 
 ## Where things are
 
