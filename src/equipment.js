@@ -1,8 +1,8 @@
 import {Ant,types} from './ant.js';
 import {log} from './trainer.js';
 
-export function equipment({kit,S,local,persist,redraw,esc,error,toast,riding}){
-  let radio,busy=false,test,testing=false;
+export function equipment({kit,S,local,persist,redraw,error,toast,riding}){
+  let radio,busy=false,test,testing=false,testDevice;
   const {trainer,power,heart,cadence,pad}=kit;
   const name=d=>'ANT+ '+types[d.type][1]+' #'+d.num;
   const roles=['trainer','power','heart','cadence'];
@@ -17,7 +17,7 @@ export function equipment({kit,S,local,persist,redraw,esc,error,toast,riding}){
     const a=radio;
     if(!a)return;
     radio=null;
-    if(!reason&&trainer.ant&&(trainer.sent||trainer.busy))await trainer.ant.control({mode:'sim',grade:0}).catch(()=>{});
+    if(!reason&&trainer.ant)await trainer.ant.neutral();
     for(const r of roles)if(kit[r].ant)release(kit[r]);
     await a.close();
     if(reason)error(reason.message+' · Check USB permissions and close other cycling apps.');
@@ -29,9 +29,20 @@ export function equipment({kit,S,local,persist,redraw,esc,error,toast,riding}){
     k.bye=true;k.dev=null;k.last=-Infinity;k.cp=null;k.hasCad=false;k.cadence=0;
     if(k===trainer)k.resetData();
     const link=k.ant={
-      control:want=>a.control(link.channel,want),
+      control(want){
+        // A slope is two FE-C pages. Keep a queued flat reset after both.
+        const send=()=>a.control(link.channel,want);
+        const reply=(link.queue||Promise.resolve()).then(send);
+        link.queue=reply.catch(()=>{});
+        return reply;
+      },
+      async neutral(){
+        if(!k.canControl)return;
+        k.canControl=false;
+        if(k.sent||k.busy)await link.control({mode:'sim',grade:0}).catch(e=>log.add('ANT+',e.message));
+      },
       async stop(){
-        if(k===trainer&&(k.sent||k.busy))await link.control({mode:'sim',grade:0}).catch(()=>{});
+        if(k===trainer)await link.neutral();
         if(k.ant!==link)return;
         release(k);
         try{await a.detach(link.channel);}catch(e){await close(e);}
@@ -42,8 +53,10 @@ export function equipment({kit,S,local,persist,redraw,esc,error,toast,riding}){
       if(k.ant!==link)return;
       if(k===trainer){
         if(page[0]===1)trainer.spin='Calibration response received. Check the trainer display.';
-        if(page[0]===71&&[49,50,51].includes(page[1])&&[1,2,3].includes(page[3])){
-          trainer.deaf=true;log.add('ANT+','Trainer rejected FE-C page '+page[1]);trainer.emit('ack');
+        if(page[0]===71&&[49,50,51].includes(page[1])&&page[3]<=3){
+          link.rejected=page[3]!==0;
+          trainer.deaf=link.rejected;
+          log.add('ANT+','FE-C page '+page[1]+' status '+page[3]);trainer.emit('ack');
         }
         k.data(data,'ANT+');
       }else if(k===heart){
@@ -65,7 +78,7 @@ export function equipment({kit,S,local,persist,redraw,esc,error,toast,riding}){
     if(busy)return;
     busy=true;error('');
     try{
-      if(value==='open'){
+      if(value==='open'&&!radio){
         const a=radio=new Ant();
         a.change=()=>{if(!busy)redraw();};
         a.failure=e=>close(e);
@@ -87,7 +100,7 @@ export function equipment({kit,S,local,persist,redraw,esc,error,toast,riding}){
         }else if(!await trainer.cmd(Uint8Array.of(19,1)))trainer.spin='Spin-down unavailable';
       }else if(value==='test'){
         if(riding()||!trainer.canControl||testing)return;
-        testing=true;
+        testing=true;testDevice=trainer.ant||trainer.dev;
         trainer.control({mode:'sim',grade:.01});
         test=setTimeout(stopTest,4000);
       }else if(value==='flat')stopTest();
@@ -100,14 +113,15 @@ export function equipment({kit,S,local,persist,redraw,esc,error,toast,riding}){
   function stopTest(){
     if(!testing)return;
     testing=false;clearTimeout(test);
-    trainer.flat();redraw();
+    if(testDevice===(trainer.ant||trainer.dev))trainer.flat();
+    redraw();
   }
   const btn=(v,t)=>'<button class="btn q sm" data-radio="'+v+'">'+t+'</button>';
   function ui(){
     const rows=roles.map(r=>{
       const k=kit[r],d=saved().find(d=>types[d.type][0]===r);
-      if(!d)return '';
-      return '<div class="row">'+name(d)+(k.ant?(k.state==='on'?'': ' · Searching')+btn('stop-'+r,'Disconnect'):btn('forget-'+r,'Forget'))+'</div>';
+      if(!d||k.ant&&k.state==='on')return '';
+      return '<div class="row">'+name(d)+(k.ant?' · Searching'+btn('stop-'+r,'Disconnect'):btn('forget-'+r,'Forget'))+'</div>';
     }).join('');
     const nearby=radio?[...radio.found.values()].filter(d=>{
       const k=kit[types[d.type][0]];
@@ -139,7 +153,7 @@ export function equipment({kit,S,local,persist,redraw,esc,error,toast,riding}){
       if(!d||d.battery==null)continue;
       const text=(d.name||d.was||'Device')+' · '+d.battery+'% battery';
       lines.push(text);
-      if(d.battery<=15&&!low.has(d)){low.add(d);toast(esc(text));}
+      if(d.battery<=15&&!low.has(d)){low.add(d);toast(text);}
     }
     if(trainer.spin)lines.push(trainer.spin);
     if(el)el.textContent=lines.join('\n')||'Pedal or wake a sensor to see its readings.';

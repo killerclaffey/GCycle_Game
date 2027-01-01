@@ -14,7 +14,7 @@ export async function look(d){const g=await d.gatt.connect(),has=new Set();for(c
 // pick: which chooser to show. A device from this visit can be handed over instead
 export async function connectAny(K,step=()=>{},pick=ask){const d=await pick();step(nameOf(d)||'device');for(const k in K)if(K[k].using(d))return{d,name:nameOf(d)||'It',roles:[],already:true};
  let roles;try{roles=await look(d);log.add('link',`${nameOf(d)||'device'} is: ${roles.join(' and ')||'nothing the game knows'}`);if(!roles.length)throw Object.assign(new Error(`${nameOf(d)||'That device'} is not a trainer, a power meter, a cadence sensor, a heart rate strap or a controller the game knows.`),{name:'Unknown'});}catch(e){try{d.gatt.disconnect();}catch{}throw e;}
- await join(K,d,roles);return{d,name:nameOf(d)||'It',roles};}
+ try{await join(K,d,roles);}catch(e){if(!Object.values(K).some(k=>k.using(d)))d.gatt.disconnect();throw e;}return{d,name:nameOf(d)||'It',roles};}
 export async function join(K,d,roles){for(const r of roles)if(!K[r]||K[r].ant)throw Error('Disconnect the ANT+ '+r+' first.');
  for(const r of roles)await K[r].connect(d);
  watchBattery(d);}

@@ -16,7 +16,7 @@ export const zw={hello:()=>new Uint8Array([0x52,0x69,0x64,0x65,0x4f,0x6e]),
 export function parseBike(v){if(v.byteLength<2)return {};let o=2;const f=v.getUint16(0,true),r={},need=n=>o+n<=v.byteLength;const u16=()=>{const x=v.getUint16(o,true);o+=2;return x;};
  if(!(f&1)&&need(2))r.speed=u16()/100;if(f&2&&need(2))u16();if(f&4&&need(2))r.cadence=u16()/2;if(f&8&&need(2))u16();if(f&16&&need(3))o+=3;if(f&32&&need(2))o+=2;if(f&64&&need(2)){r.power=v.getInt16(o,true);o+=2;}if(f&128&&need(2))o+=2;if(f&256&&need(5))o+=5;if(f&512&&need(1)){const h=v.getUint8(o);if(h)r.hr=h;}return r;}
 export function parseCPM(v,st){if(v.byteLength<4)return {};const f=v.getUint16(0,true);const r={power:v.getInt16(2,true)};let o=4;if(f&1)o+=1;if(f&4)o+=2;if(f&16)o+=6;if(f&32&&o+4<=v.byteLength){const n=v.getUint16(o,true),t=v.getUint16(o+2,true);if(st.n!==undefined){const dn=(n-st.n)&0xffff,dt=(t-st.t)&0xffff;if(dn&&dt&&dn<8){r.cadence=dn*60*1024/dt;st.at=performance.now();}else if(performance.now()-(st.at||0)>2600)r.cadence=0;}st.n=n;st.t=t;}return r;}
-export const parseHR=v=>v.getUint8(0)&1?v.getUint16(1,true):v.getUint8(1);
+export const parseHR=v=>v.byteLength<2?0:v.getUint8(0)&1?v.byteLength>=3?v.getUint16(1,true):0:v.getUint8(1);
 // Safari has no Web Bluetooth, and neither do the big browsers on iPhone and iPad. An iPad calls itself a Mac
 export const NOBT=typeof navigator!=='undefined'&&(/iPhone|iPad|iPod/.test(navigator.userAgent)||/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1)?'Safari and Chrome on iPhone and iPad cannot connect to trainers. To ride with yours, open the game in Chrome on a computer or an Android phone. You can still shop, tune and look around here.':'This browser has no Bluetooth. Open the game in Google Chrome or Microsoft Edge.';
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -29,7 +29,7 @@ export const log=new Log();
 const said=b=>b[0]===0x11?`slope ${((b[3]|b[4]<<24>>16)/100).toFixed(2)}%, rolling ${(b[5]/1e4).toFixed(4)}, air ${(b[6]/100).toFixed(2)}`:b[0]===5?`hold ${b[1]|b[2]<<24>>16} W`:({0:'ask for control',1:'reset',7:'start'}[b[0]]||'command '+b[0]);
 class Emitter extends EventTarget{emit(t,d){this.dispatchEvent(new CustomEvent(t,{detail:d}));}on(t,f){this.addEventListener(t,e=>f(e.detail));return this;}}
 export class Trainer extends Emitter{
- constructor(){super();this.state='off';this.power=0;this.cadence=0;this.last=0;this.canControl=false;this.name='';this.mode=null;this.sent=null;this.queue=Promise.resolve();}
+ constructor(){super();this.state='off';this.power=0;this.cadence=0;this.last=-Infinity;this.canControl=false;this.name='';this.mode=null;this.sent=null;this.queue=Promise.resolve();}
  static available(){return typeof navigator!=='undefined'&&!!navigator.bluetooth;}
  set(s,m){this.state=s;this.emit('state',{state:s,msg:m});}
  using(d){return this.dev===d&&this.state==='on';}
@@ -37,7 +37,7 @@ export class Trainer extends Emitter{
   const dev=d||await navigator.bluetooth.requestDevice({filters:[{services:[S.ftms]},{services:[S.cps]},{namePrefix:'KICKR'},{namePrefix:'Wahoo'}],optionalServices:[S.ftms,S.cps,S.csc,S.bat,S.info,S.zw,S.zw2]});
   if(this.dev&&this.dev!==dev){this.bye=true;try{this.dev.gatt.disconnect();}catch{}}
   this.dev=dev;this.name=dev.name||dev.was||'Smart trainer';if(!dev._rs){dev._rs=true;dev.addEventListener('gattserverdisconnected',()=>{if(this.dev===dev)this.lost();});}this.bye=false;await this.open();}
- resetData(){Object.assign(this,{last:-Infinity,power:0,cadence:0,wheel:0,hasCad:false,feat:undefined,cp:null,nat:null,sent:null,deaf:false,miss:0,spin:''});}
+ resetData(){Object.assign(this,{last:-Infinity,power:0,cadence:0,wheel:undefined,ftPower:-Infinity,ftCad:-Infinity,hasCad:false,feat:undefined,cp:null,nat:null,sent:null,deaf:false,miss:0,spin:''});}
  async open(){this.resetData();this.set('connecting');this.canControl=false;this.cp=null;this.nat=null;log.add('link','connecting to '+this.name);const g=await this.dev.gatt.connect();let got=false;
   try{const v=await(await(await g.getPrimaryService(S.info)).getCharacteristic(0x2a26)).readValue();log.add('link','firmware '+new TextDecoder().decode(v).replace(/\0/g,''));}catch{}
   try{const s=await g.getPrimaryService(S.ftms);const d=await s.getCharacteristic(C.bike);d.addEventListener('characteristicvaluechanged',e=>this.data(parseBike(e.target.value),'ftms'));await d.startNotifications();got=true;
@@ -46,7 +46,19 @@ export class Trainer extends Emitter{
    if(b[0]===0xff&&this.canControl)this.cmd(enc.request(),true);});await q.startNotifications();}catch{}
    try{const cp=await s.getCharacteristic(C.cp);cp.addEventListener('characteristicvaluechanged',e=>this.reply(e.target.value));await cp.startNotifications();this.cp=cp;const ok=await this.cmd(enc.request());if(!ok)throw new Error('control refused');await this.cmd(enc.start(),true);this.canControl=true;}catch(e){this.cp=null;this.ctlErr=e.message;log.add('link','no control: '+e.message);}
   }catch(e){this.svcErr=e.message;}
-  if(!got||this.needPower){try{const s=await g.getPrimaryService(S.cps),c=await s.getCharacteristic(C.cpm),st={};c.addEventListener('characteristicvaluechanged',e=>this.data(parseCPM(e.target.value,st),'cps'));await c.startNotifications();got=true;}catch(e){}}
+  // Some smart bikes expose FTMS control but publish power or cadence separately.
+  if(!got||this.needPower||/watt\s*bike|atom\b/i.test(this.name)){
+   try{
+    const s=await g.getPrimaryService(S.cps),c=await s.getCharacteristic(C.cpm),st={};
+    c.addEventListener('characteristicvaluechanged',e=>{
+     const r=parseCPM(e.target.value,st),now=performance.now();
+     if(now-this.ftPower<2500)delete r.power;
+     if(now-this.ftCad<2500)delete r.cadence;
+     if(r.power!==undefined||r.cadence!==undefined)this.data(r,'cps');
+    });
+    await c.startNotifications();got=true;
+   }catch{}
+  }
   if(this.canControl)await this.ownGears(g);
   if(!got){this.bye=true;this.dev.gatt.disconnect();this.set('off');throw new Error('Connected, but it did not offer bike trainer data. Update its firmware in its own app, then try again.');}
   this.sent=null;this.deaf=false;this.miss=0;this.tries=0;log.add('link',`connected, control ${this.canControl?'yes':'no'}`);this.set('on');}
@@ -60,7 +72,12 @@ export class Trainer extends Emitter{
  // the gear goes out the moment it changes, the road at most every half second
  gearTo(want){if(!this.nat||this.busy)return;const now=performance.now(),p=this.sent?.mode==='gear'?this.sent:null,old=now-(p?.t||0)>12000,g=!p||old||p.ratio!==want.ratio||p.rider!==want.rider,r=!p||old||now-p.t>500&&(Math.abs(p.grade-want.grade)>.0008||Math.abs(p.cw-want.cw)>.02||Math.abs(p.crr-want.crr)>.0004);if(!g&&!r)return;
   this.busy=true;const t0=performance.now();(async()=>{if(r)await this.natW(zw.road(want));if(g)await this.natW(zw.gear(want));log.add('sent',`${g?`gear ${want.ratio.toFixed(2)}`:''}${g&&r?', ':''}${r?`road ${(want.grade*100).toFixed(2)}%, rolling ${want.crr.toFixed(4)}, air ${want.cw.toFixed(2)}`:''}, written in ${Math.round(performance.now()-t0)} ms`);this.sent={...(p||want),...(g?{ratio:want.ratio,rider:want.rider}:{}),...(r?{grade:want.grade,cw:want.cw,crr:want.crr,t:now}:{}),mode:'gear'};this.nMiss=0;this.emit('sent',want);})().catch(e=>{log.add('gears','write failed: '+e.message);if((this.nMiss=(this.nMiss||0)+1)>=3)this.dropNat('writes fail');}).finally(()=>this.busy=false);}
- data(r,src){if(r.power!==undefined){this.last=performance.now();this.power=Math.max(0,r.power);}if(r.cadence!==undefined){this.cadence=r.cadence;this.hasCad=true;}if(r.speed!==undefined)this.wheel=r.speed;if(r.hr)this.emit('hr',r.hr);this.packets=(this.packets||0)+1;if(this.last-(this.lgT||0)>2000){this.lgT=this.last;log.add('data',`${this.power} W, ${this.hasCad?this.cadence+' rpm':'no cadence'}, wheel ${(this.wheel??0).toFixed(1)} km/h`);}}
+ data(r,src){
+  if(src==='ftms'){
+   if(r.power!==undefined)this.ftPower=performance.now();
+   if(r.cadence!==undefined)this.ftCad=performance.now();
+  }
+  if(r.power!==undefined){this.last=performance.now();this.power=Math.max(0,r.power);}if(r.cadence!==undefined){this.cadence=r.cadence;this.hasCad=true;}if(r.speed!==undefined)this.wheel=r.speed;if(r.hr)this.emit('hr',r.hr);this.packets=(this.packets||0)+1;if(this.last-(this.lgT||0)>2000){this.lgT=this.last;log.add('data',`${this.power} W, ${this.hasCad?this.cadence+' rpm':'no cadence'}, wheel ${(this.wheel??0).toFixed(1)} km/h`);}}
  reply(v){if(v.byteLength<3)return;
   if(v.getUint8(0)===128&&v.getUint8(1)===19&&v.getUint8(2)===1&&v.byteLength>=7)
    this.spin='Reach '+v.getUint16(3,true)/100+'–'+v.getUint16(5,true)/100+' km/h, then coast.';
@@ -75,20 +92,21 @@ export class Trainer extends Emitter{
   try{
    if(this.ant)await this.ant.control(want);
    else await this.cmd(enc.sim(want),true);
+   this.sent=null;
   }catch(e){log.add('link','Could not return to flat: '+e.message);}
  }
  // call often: only sends on change and at most every 700 ms, newest value wins
  control(want){if(want.mode==='gear'){this.gearTo(want);return;}if(this.state!=='on'||!this.canControl||this.busy)return;const now=performance.now(),p=this.sent;if(p&&now-p.t<(want.quick?200:want.gear?450:700))return;
   if(p&&p.mode===want.mode&&(want.mode==='erg'?Math.abs(p.w-want.w)<(want.gear?Math.max(2,want.w*.012):1):Math.abs(p.grade-want.grade)<(want.quick?.0001:.0008)&&Math.abs(p.crr-want.crr)<.0004&&Math.abs(p.cw-want.cw)<(want.quick?.005:Math.max(.01,want.cw*.06)))&&now-p.t<12000)return;
   this.busy=true;const b=want.mode==='erg'?enc.power(want.w):enc.sim(want);const link=this.ant;
-  (link?link.control(want).then(()=>true,e=>{log.add('ANT+',e.message);return false;}):this.cmd(b)).then(ok=>{if(this.ant!==link)return;if(ok){this.sent={...want,t:performance.now()};this.miss=0;this.acks=(this.acks||0)+1;if(this.deaf){this.deaf=false;this.emit('ack');}this.emit('sent',want);}else{this.sent={...want,t:performance.now()-400,grade:9,w:-1};if(++this.miss>=4){this.miss=0;if(!this.deaf){this.deaf=true;this.emit('ack');}return this.cmd(enc.request(),true);}}}).catch(()=>{}).finally(()=>this.busy=false);}
+  (link?link.control(want).then(()=>true,e=>{log.add('ANT+',e.message);return false;}):this.cmd(b)).then(ok=>{if(this.ant!==link)return;if(ok){this.sent={...want,t:performance.now()};this.miss=0;this.acks=(this.acks||0)+1;if(this.deaf&&!link?.rejected){this.deaf=false;this.emit('ack');}this.emit('sent',want);}else{this.sent={...want,t:performance.now()-400,grade:9,w:-1};if(++this.miss>=4){this.miss=0;if(!this.deaf){this.deaf=true;this.emit('ack');}return this.cmd(enc.request(),true);}}}).catch(()=>{}).finally(()=>this.busy=false);}
  fresh(){return this.state==='on'&&performance.now()-this.last<3500;}
  async lost(){this.power=0;this.cadence=0;this.canControl=false;this.busy=false;if(this.pend){this.pend.res(false);this.pend=null;}if(this.bye){this.set('off');return;}this.set('lost','Trainer dropped out. Reconnecting.');
   for(let i=0;i<12&&!this.bye;i++){await wait(Math.min(8000,900*1.5**i));if(this.ant||this.bye)return;try{await this.open();return;}catch(e){if(this.bye){this.set('off');return;}this.set('lost','Trainer dropped out. Reconnecting.');}}this.set('off','Could not get the trainer back. Pedal to wake it, then connect again.');}
  async disconnect(){this.bye=true;if(this.ant)return this.ant.stop();if(this.canControl)try{await this.cmd(enc.sim({grade:0}),true);}catch{}try{this.dev?.gatt.disconnect();}catch{}this.set('off');}
 }
 // Power meter pedals or crank: the standard cycling power service. They only measure, the trainer still makes the resistance.
-export class Pedals extends Emitter{constructor(){super();this.state='off';this.power=0;this.cadence=0;this.last=0;this.name='';}
+export class Pedals extends Emitter{constructor(){super();this.state='off';this.power=0;this.cadence=0;this.last=-Infinity;this.name='';}
  using(d){return this.dev===d&&this.state==='on';}
  async connect(q){const d=q||await navigator.bluetooth.requestDevice({filters:[{services:[S.cps]},{namePrefix:'ASSIOMA'},{namePrefix:'Assioma'}],optionalServices:[S.cps,S.bat]});if(this.dev&&this.dev!==d)this.off();this.dev=d;this.name=d.name||d.was||(this instanceof Cadence?'Cadence sensor':'Power pedals');this.bye=false;if(!d._rp){d._rp=true;d.addEventListener('gattserverdisconnected',()=>{if(this.dev!==d)return;this.power=this.cadence=0;this.state='off';log.add('pedals','dropped out, using the trainer\u2019s power');this.emit('state');if(!this.bye)this.back();});}await this.open();}
  async back(n=0){await wait(Math.min(15000,2000*1.4**n));if(this.ant||this.bye||this.state==='on'||n>20)return;try{await this.open();}catch{this.back(n+1);}}

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {Stream,frame,fec,decode} from '../src/ant.js';
-import {rolesOf} from '../src/devices.js';
+import {rolesOf,watchBattery} from '../src/devices.js';
 import {parseCSC,Trainer,HeartRate,Pedals,Cadence} from '../src/trainer.js';
 import {equipment} from '../src/equipment.js';
 
@@ -62,8 +62,36 @@ assert.deepEqual(writes.at(-1),[79,1,...fec({mode:'erg',w:250})[0]]);
 kit.trainer.ant.channel.last-=7000;hw.live();
 assert.equal(kit.trainer.state,'lost');
 broadcast(1,42,17,bike);await wait();assert.equal(kit.trainer.state,'on');
+kit.trainer.control({mode:'sim',grade:.08});
 await hw.action('stop-trainer');
+assert.deepEqual(writes.filter(b=>b[0]===79).at(-1),[79,1,...fec({mode:'sim',grade:0})[1]]);
 assert.equal(kit.trainer.state,'off');assert.equal(kit.heart.state,'on');
 await hw.action('close');assert.deepEqual(errors,[]);
 assert.equal(kit.heart.state,'off');assert.equal(S.antDevices.trainer.num,42);
 console.log('ANT+ discovery, pinned channels, FE-C control, signal recovery, HR and Bluetooth cadence passed');
+
+// The Atom may advertise FTMS while only Cycling Power supplies watts.
+class Characteristic extends EventTarget{
+ async startNotifications(){}
+ notify(...bytes){this.value=view(...bytes);this.dispatchEvent(new Event('characteristicvaluechanged'));}
+}
+const ft=new Characteristic(),cp=new Characteristic(),atom=new Trainer();
+const d=Object.assign(new EventTarget(),{name:'Wattbike Atom',gatt:{
+ async connect(){return this;},
+ async getPrimaryService(id){
+  return {async getCharacteristic(char){
+   if(id===0x1826&&char===0x2ad2)return ft;
+   if(id===0x1818&&char===0x2a63)return cp;
+   if(id===0x180f&&char===0x2a19)return {readValue:async()=>view(14)};
+   throw Error('Unavailable');
+  }};
+ }
+}});
+Object.defineProperty(navigator,'bluetooth',{value:{}});
+await atom.connect(d);
+ft.notify(4,0,0,0,160,0);assert(!atom.fresh());
+cp.notify(0,0,203,0);assert.equal(atom.power,203);assert.equal(atom.cadence,80);
+ft.notify(68,0,0,0,162,0,190,0);cp.notify(0,0,210,0);
+assert.equal(atom.power,190);assert.equal(atom.cadence,81);
+await watchBattery(d);assert.equal(d.battery,14);
+console.log('Atom split-service fallback and Bluetooth battery passed');
