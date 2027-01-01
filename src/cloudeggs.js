@@ -3,7 +3,7 @@ import * as THREE from 'three';import * as K from './kit.js';import * as Q from 
 const {at,box,cyl,ball,rod,merge,paint}=K,LV=LEVEL*HS;
 export class CloudEggs{
  // a spot with the nearest point of the road it faces, level with the highest ground under it
- byRoad(id,[x,,z]){const e=M.EMAP[id],q={};let d=1e9,r=null;for(let s=0;s<e.len;s+=4){M.edgePoint(e,s,q);const k=Math.hypot(q.x-x,q.z-z);if(k<d){d=k;r=[q.x,q.z];}}let y=-1e9;for(const a of[-1.5,0,1.5])for(const b of[-1.5,0,1.5])y=Math.max(y,this.w.h(x+a,z+b));return{x,y:y+.02,z,rx:r[0],rz:r[1]};}
+ byRoad(id,[x,,z]){const e=M.EMAP[id],q={};let d=1e9,r=null;for(let s=0;s<e.len;s+=4){M.edgePoint(e,s,q);const k=Math.hypot(q.x-x,q.z-z);if(k<d){d=k;r=[q.x,q.z];}}let y=-1e9;for(const a of[-2,0,2])for(const b of[-2,0,2])y=Math.max(y,this.w.h(x+a,z+b));return{x,y:y+.02,z,rx:r[0],rz:r[1]};}
  constructor(w,env,o){this.w=w;this.env=env;this.found=o.found;this.see=o.see;this.L=[];this.log={};this.g=new THREE.Group();w.scene.add(this.g);this.m=mat({side:THREE.DoubleSide});const N=w.nook,R=rng(1975);
   const mesh=(g,p)=>{const m=new THREE.Mesh(g,this.m);m.castShadow=true;(p||this.g).add(m);return m;},add=(k,text,r,g,f,x={})=>{g.visible=false;this.L.push({k:'c-'+k,text,r,g,f,...x});};
   const put=(k,m,p,turn=0,dy=0)=>{m.position.set(p[0],p[1]+dy,p[2]);m.rotation.y=p[3]+turn;this.log[k]=[Math.round(p[0]),Math.round(p[2])];return m;};

@@ -58,7 +58,8 @@ export class TrailWorld extends World{
    const put=(v,i,j,dy)=>{const gi=cx*CN+i,gj=cz*CN+j,k=gj*N+gi;p[v*3]=gi*CELL-HALF;p[v*3+1]=H[k]-dy;p[v*3+2]=gj*CELL-HALF;const nx=H[gj*N+Math.max(0,gi-1)]-H[gj*N+Math.min(N-1,gi+1)],nz=H[Math.max(0,gj-1)*N+gi]-H[Math.min(N-1,gj+1)*N+gi],ny=2*CELL,L=Math.hypot(nx,ny,nz)/127;nn[v*4]=nx/L;nn[v*4+1]=ny/L;nn[v*4+2]=nz/L;for(let q=0;q<3;q++)cc[v*4+q]=Math.min(255,Math.sqrt(Math.max(0,G[k*3+q]))*255);cc[v*4+3]=255;ff[v]=F[k];mn=Math.min(mn,H[k]);mx=Math.max(mx,H[k]);};
    for(let j=0;j<S;j++)for(let i=0;i<S;i++)put(j*S+i,i,j,0);for(let i=0;i<S;i++){put(S*S+i,i,0,14);put(S*S+S+i,i,CN,14);put(S*S+2*S+i,0,i,14);put(S*S+3*S+i,CN,i,14);}
    if(mx<-10)continue;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('normal',new THREE.BufferAttribute(nn,4,true));g.setAttribute('color',new THREE.BufferAttribute(cc,4,true));g.setAttribute('fld',new THREE.BufferAttribute(ff,1,true));g.setIndex(IX[2]);
-   const me=new THREE.Mesh(g,m);me.receiveShadow=true;const X=(cx+.5)*CN*CELL-HALF,Z=(cz+.5)*CN*CELL-HALF;g.boundingSphere=new THREE.Sphere(new THREE.Vector3(X,(mn+mx)/2,Z),Math.hypot(CN*CELL*.71,(mx-mn)/2+14));this.root.add(me);this.chunks.push({me,X,Z,l:2});}
+   const me=new THREE.Mesh(g,m);me.receiveShadow=true;const X=(cx+.5)*CN*CELL-HALF,Z=(cz+.5)*CN*CELL-HALF;g.boundingSphere=new THREE.Sphere(new THREE.Vector3(X,(mn+mx)/2,Z),Math.hypot(CN*CELL*.71,(mx-mn)/2+14));this.root.add(me);this.chunks.push({me,X,Z,l:2,cx,cz});}
+  this.farLand(IX,m);
   // colours are stored as square roots to keep the dark greens smooth in eight bits
   const old=m.onBeforeCompile;m.onBeforeCompile=s=>{old(s);s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>','diffuseColor.rgb*=vColor.rgb*vColor.rgb;');};
  }

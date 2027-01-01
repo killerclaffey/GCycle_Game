@@ -1,4 +1,4 @@
-import{EARN,levelOf,rideXp,seed}from'./purse.js';
+import './still.js';import{EARN,levelOf,rideXp,seed}from'./purse.js';
 import * as THREE from 'three';
 import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
