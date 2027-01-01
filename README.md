@@ -2,6 +2,8 @@
 
 # Grand Cyclissimo
 
+[![CI](https://github.com/killerclaffey/GCycle_Game/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/killerclaffey/GCycle_Game/actions/workflows/ci.yml)
+
 A 3D riding game for smart trainers. It runs in one HTML file in Google Chrome or Microsoft Edge, with nothing to install.
 
 **Play:** download [`play/Cycletropolis.html`](play/Cycletropolis.html) and open it in Chrome. Connect a trainer over Bluetooth or ANT+ USB, or ride with the keyboard.
@@ -21,13 +23,22 @@ A 3D riding game for smart trainers. It runs in one HTML file in Google Chrome o
 - Bikes and wheels that ride differently, and .fit files you can save after a ride
 - Autosave to a file after every ride and purchase, in a folder you pick under Options, Save file
 
-## Build
+## Build and check
 
-    npm install
-    npm run build      # writes dist/Cycletropolis.html
-    npm test           # levels, saves, controllers, gears, ride physics
+Use Node.js 22.13 or newer in the 22.x series to match CI. Run these commands from the repository root.
 
-The browser checks in `test/` (`ride1.mjs`, `ble.mjs`, `opts.mjs` and others) drive the built file with a simulated trainer. They need Chrome at `/usr/bin/google-chrome`. Run them from this folder after a build.
+    npm ci               # install the locked dependencies
+    npm run lint         # check JavaScript in the game, tests and tools
+    npm test             # run the Node test suite
+    npm run build        # write dist/Cycletropolis.html
+    npm run check        # run lint, tests and build in sequence
+    npm run test:browser # run the simulated Bluetooth and ANT+ ride after building
+
+The browser check uses Chrome at `/usr/bin/google-chrome`. It needs no physical devices. Further checks in `test/` include `devices.mjs`, `ble.mjs` and `opts.mjs`.
+
+[GitHub Actions](.github/workflows/ci.yml) checks pull requests and pushes to `main`. You can also start a run from the Actions tab. CI compares the build with the downloadable game before running the browser check. If a game change affects the build, run `npm run build` and copy `dist/Cycletropolis.html` to `play/Cycletropolis.html` in the same change.
+
+ESLint applies its recommended JavaScript rules. The [baseline](eslint-suppressions.json) tracks existing unused variables and redundant assignments by file and rule. Increases fail lint. When you remove an existing violation, run `npx eslint . --prune-suppressions` and commit the reduced baseline.
 
 ## Where things are
 

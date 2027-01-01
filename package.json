@@ -6,7 +6,10 @@
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
-    "test": "node test/cave.mjs && node test/purse.mjs && node test/save.mjs && node test/online.mjs && node test/equipment.mjs && node test/pads.mjs && node test/bikes.mjs && node test/physics.mjs && node test/tricks.mjs && node test/race.mjs 3"
+    "test": "node test/cave.mjs && node test/purse.mjs && node test/save.mjs && node test/online.mjs && node test/equipment.mjs && node test/pads.mjs && node test/bikes.mjs && node test/physics.mjs && node test/tricks.mjs && node test/race.mjs 3",
+    "lint": "eslint . --max-warnings 0",
+    "test:browser": "node test/controller-ride.mjs",
+    "check": "npm run lint && npm test && npm run build"
   },
   "dependencies": {
     "@fontsource-variable/bricolage-grotesque": "^6.0.2",
@@ -15,5 +18,10 @@
     "esbuild": "^0.28.2",
     "playwright-core": "^1.66.1",
     "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1"
   }
 }
