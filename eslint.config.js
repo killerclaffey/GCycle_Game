@@ -27,7 +27,7 @@ export default [
     files: ['src/**/*.js', 'tools/bikes/page.js', 'test/**/*.mjs', 'tools/**/*.mjs'],
     languageOptions: { globals: globals.browser },
   },
-  page(['src/main.js', 'test/**/*.mjs', 'tools/bikes/{cost,race}.mjs', 'tools/intro/play.mjs'], 'RS'),
+  page(['src/main.js', 'test/**/*.mjs', 'tools/bikes/{cost,race}.mjs', 'tools/intro/play.mjs'], 'GC'),
   page(['test/audio.mjs'], 'A'),
   page(['test/ble.mjs', 'test/tune.mjs'], 'KICKR run mv'),
   page(['test/ble.mjs'], 'pin'),

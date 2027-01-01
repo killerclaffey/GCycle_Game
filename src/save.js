@@ -1,8 +1,8 @@
 // The whole of a rider's progress as one save: what is in it, reading one back, schema migration, and joining two together.
 // Used by the save file (autosave.js), browser mirror (save-mirror.js), and cloud saves (online/account.js). No page or browser code here, so it runs in the tests.
 import {levelOf,START_CHANGE} from './purse.js';
-// the names in here are from before the game was renamed. They stay, or older saves would stop loading
-export const VERSION=1,APP='cycletropolis',PREFIX='rainshadow.';
+import {modernize,OLD_APP} from './renames.js';
+export const VERSION=2,APP='grand-cyclissimo',PREFIX='cyclissimo.';
 // Every key the game keeps in the browser is in one of these two lists. test/save.mjs fails when a new one is in neither.
 export const KEYS=['settings','purse','rides','prs','pbs','done','stamps','eggs','kits','wear','padmap','trio','rode-cloud','serial','tricks','trickn','medals','races','training'];
 export const NOT_SAVED=['trlog','devices','ant','profiles','intro']; // the trainer log, the remembered Bluetooth devices and having seen the opening film only mean something on this computer
@@ -40,7 +40,7 @@ const map=(o,f)=>{const r={};if(isO(o))for(const k of Object.keys(o))if(ID.test(
 const deep=(v,k,n=0)=>typeof v==='string'?(k==='name'?v.slice(0,80):v.replace(/[<>"]/g,'').slice(0,400)):typeof v==='number'?num(v):typeof v==='boolean'||v===null?v:n>6?undefined:Array.isArray(v)?v.slice(0,2000).map(x=>deep(x,'',n+1)):isO(v)?Object.fromEntries(Object.keys(v).filter(q=>/^[^<>"]{1,64}$/.test(q)&&q!=='__proto__').map(q=>[q,deep(v[q],q,n+1)])):undefined;
 const CLEAN={
  settings:v=>isO(v)?deep(v):undefined,
- purse:v=>isO(v)?{...deep(v),xp:pos(v.xp),c:pos(v.c),...(v.w?{w:ids(v.w)}:{}),...(v.b?{b:ids(v.b)}:{})}:undefined,
+ purse:v=>isO(v)?{...deep(v),xp:pos(v.xp),spareChange:pos(v.spareChange),...(v.wheels?{wheels:ids(v.wheels)}:{}),...(v.bikes?{bikes:ids(v.bikes)}:{})}:undefined,
  rides:v=>arr(v).filter(r=>isO(r)&&!isNaN(Date.parse(r.date))).slice(0,60).map(r=>({name:String(r.name??'Ride').slice(0,80),date:new Date(r.date).toISOString(),...Object.fromEntries(['t','dist','up','av','np','kj'].map(k=>[k,pos(r[k])])),demo:!!r.demo,segs:arr(r.segs).filter(q=>Array.isArray(q)&&ID.test(q[0])).map(q=>[q[0],pos(q[1]),pos(q[2]),q[3]?1:0]),...(ID.test(r.bike)?{bike:r.bike}:{})})),
  prs:v=>map(v,p=>isO(p)&&p.t>0?{t:num(p.t),w:pos(p.w),n:pos(p.n)||1,d:pos(p.d)}:undefined),
  pbs:v=>map(v,w=>w>0&&Number.isFinite(w)?w:undefined),
@@ -61,14 +61,14 @@ export function migrate(save,migrations=MIGRATIONS,target=VERSION){
 }
 
 export function parse(text){let s;try{s=JSON.parse(text);}catch{throw Error('That file is not a Grand Cyclissimo save.');}
- if(!isO(s)||s.app!==APP||!isO(s.data))throw Error('That file is not a Grand Cyclissimo save.');if(!(s.v>=1))throw Error('That save is damaged.');if(s.v>VERSION)throw Error('That save is from a newer version of the game. Update the game first.');
- const m=migrate(s),data=clean(m.data);
+ if(!isO(s)||s.app!==APP&&s.app!==OLD_APP||!isO(s.data))throw Error('That file is not a Grand Cyclissimo save.');if(!(s.v>=1))throw Error('That save is damaged.');if(s.v>VERSION)throw Error('That save is from a newer version of the game. Update the game first.');
+ const m=migrate(s),data=clean(modernize(m.data));
  return{app:APP,v:VERSION,at:isNaN(Date.parse(m.at))?new Date(0).toISOString():new Date(m.at).toISOString(),data};}
 
 // does a save hold any real progress beyond a brand-new untouched profile?
 export function hasProgress(s){
  const d=s?.data;if(!isO(d))return false;
- return(d.purse?.xp||0)>.5||(d.purse?.b?.length||0)>0||(d.rides?.length||0)>0||
+ return(d.purse?.xp||0)>.5||(d.purse?.bikes?.length||0)>0||(d.rides?.length||0)>0||
   Object.keys(d.prs||{}).length>0||Object.keys(d.pbs||{}).length>0||Object.keys(d.medals||{}).length>0||
   Object.keys(d.races||{}).length>0||Object.keys(d.tricks||{}).length>0||
   SETS.some(k=>(d[k]||[]).length>0)||(d.trio||0)>0||(d.trickn||0)>0||
@@ -77,16 +77,17 @@ export function hasProgress(s){
 }
 
 // a few numbers to recognize a save by
-export function about(s){const d=s.data;return{at:s.at,level:levelOf(d.purse?.xp||0).l,xp:d.purse?.xp||0,coins:Math.floor(d.purse?.c||0),bikes:(d.purse?.b||[]).length,rides:(d.rides||[]).length,prs:Object.keys(d.prs||{}).length,medals:Object.keys(d.medals||{}).length,stamps:(d.stamps||[]).length,workouts:arr(d.training?.own).length,last:d.rides?.[0]?.date||null};}
+export function about(s){const d=s.data;return{at:s.at,level:levelOf(d.purse?.xp||0).l,xp:d.purse?.xp||0,spareChange:Math.floor(d.purse?.spareChange||0),bikes:(d.purse?.bikes||[]).length,rides:(d.rides||[]).length,prs:Object.keys(d.prs||{}).length,medals:Object.keys(d.medals||{}).length,stamps:(d.stamps||[]).length,workouts:arr(d.training?.own).length,last:d.rides?.[0]?.date||null};}
 
 // does save b hold real progress that a lacks? Then b must not be written over without keeping a copy
 export function ahead(b,a,isDur){
  const x=b?.data||{},y=a?.data||{};
  const has=new Set((y.rides||[]).map(r=>r.date)),old=(y.rides||[]).length>=60?y.rides.at(-1).date:'';
  if((x.purse?.xp||0)>(y.purse?.xp||0)+.5)return true;
- if(!y.purse&&(x.purse?.c||0)>START_CHANGE)return true;
- if((x.purse?.b||[]).some(i=>!(y.purse?.b||[]).includes(i)))return true;
- if(x.purse?.w&&(y.purse?.w?x.purse.w.some(i=>!y.purse.w.includes(i)):x.purse.w.length>0&&hasProgress(b)))return true;
+ if(!y.purse&&(x.purse?.spareChange||0)>START_CHANGE)return true;
+ if((x.purse?.bikes||[]).some(i=>!(y.purse?.bikes||[]).includes(i)))return true;
+ if(x.purse?.wheels&&(y.purse?.wheels?x.purse.wheels.some(i=>!y.purse.wheels.includes(i)):x.purse.wheels.length>0&&hasProgress(b)))return true;
+ if((x.purse?.parts||[]).some(i=>!(y.purse?.parts||[]).includes(i)))return true;
  if((x.rides||[]).some(r=>r.date>old&&!has.has(r.date)))return true;
  if(SETS.some(k=>(x[k]||[]).some(i=>!(y[k]||[]).includes(i))))return true;
  if(Object.keys(x.medals||{}).some(k=>{const p=x.medals[k],q=y.medals?.[k];return!q||q.m>p.m||[0,1,2].some(i=>(p.c?.[i]||0)>(q.c?.[i]||0))||(p.l||0)>(q.l||0);}))return true;
@@ -111,7 +112,7 @@ export const better=(a,b,dur)=>!b||(dur?a.w>b.w:a.t<b.t);
 // because spending can not be told apart from never having earned
 export function merge(a,b,isDur=()=>false){const [n,o]=a.at>=b.at?[a,b]:[b,a],N=n.data,O=o.data,d={...O,...N};
  for(const k of SETS)if(N[k]||O[k])d[k]=[...new Set([...(O[k]||[]),...(N[k]||[])])];
- if(N.purse&&O.purse){d.purse={...O.purse,...N.purse,xp:Math.max(N.purse.xp,O.purse.xp)};for(const k of['w','b'])if(N.purse[k]||O.purse[k])d.purse[k]=[...new Set([...(O.purse[k]||[]),...(N.purse[k]||[])])];}
+ if(N.purse&&O.purse){d.purse={...O.purse,...N.purse,xp:Math.max(N.purse.xp,O.purse.xp)};for(const k of['wheels','bikes','parts'])if(N.purse[k]||O.purse[k])d.purse[k]=[...new Set([...(O.purse[k]||[]),...(N.purse[k]||[])])];}
  if(N.prs&&O.prs){d.prs={...N.prs};for(const k in O.prs){const p=O.prs[k],q=d.prs[k];d.prs[k]=q?{...(better(p,q,isDur(k))?p:q),n:Math.max(p.n,q.n)}:p;}}
  if(N.pbs&&O.pbs){d.pbs={...N.pbs};for(const k in O.pbs)d.pbs[k]=Math.max(O.pbs[k],d.pbs[k]||0);}
  if(N.rides&&O.rides)d.rides=[...new Map([...O.rides,...N.rides].map(r=>[r.date,r])).values()].sort((x,y)=>x.date<y.date?1:-1).slice(0,60);

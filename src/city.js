@@ -1,4 +1,4 @@
-// Cycletropolis itself, and the five small towns around it
+// Crankwater itself, and the five small towns around it
 import * as THREE from 'three';
 import * as M from './map.js';import {EMAP,NODES,CELL} from './map.js';
 import * as K from './kit.js';
