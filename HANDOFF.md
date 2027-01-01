@@ -1,41 +1,34 @@
 # Current handoff
 
-## Phase 5: reproducible builds
+## Phase 6: GitHub Actions
 
-- Worktree: `GCycle_Development/phase-5`, branch `setup/phase-5`, based on
-  Phase 4 commit `0196512`. `build.mjs` now sorts bundled font filenames
-  before embedding them so filesystem enumeration cannot reorder the CSS.
-  The [development workflow](docs/development.md#check-build-repeatability)
-  documents how to repeat the check.
-- The source game, `package-lock.json`, and `play/GrandCyclissimo.html` are
-  unchanged. No dependencies were added.
+- Worktree: `GCycle_Development/phase-6`, branch `setup/phase-6`, based on
+  the approved handoff commit `7b7a411`. The workflow is in
+  [`.github/workflows/ci.yml`](.github/workflows/ci.yml).
+- One standard `ubuntu-24.04` job uses Node 24 and `npm ci`. It runs syntax,
+  lint, and type checks, the full `npm test` suite, and `npm run build`.
+  Pull requests to `main` run automatically; manual runs are available once
+  the workflow is on the default branch.
+- The job has read-only repository access, a 10-minute timeout, and cancels
+  superseded runs for the same ref. It uses no paid services, cache storage,
+  artifact uploads, or release steps. This change does not require changes
+  to GitHub settings. Browser and hardware checks remain separate.
 
 ## Verification
 
-- macOS 27.2.1 (arm64), Node v26.15.0, npm 11.21.3. Both runs started with
-  no existing `dist/GrandCyclissimo.html` and used `npm ci --offline --no-audit
-  --no-fund` followed by `npm run build`. npm emitted the existing esbuild
-  install-script policy warning; both builds succeeded.
-- Both builds (`dist/reproducibility/first.html` and
-  `dist/GrandCyclissimo.html`), an extra build with reversed font enumeration
-  (`dist/reproducibility/reversed-fonts.html`), and the tracked playable
-  matched byte for byte. Their SHA-256 is
+- `actionlint` 1.7.12 accepted the workflow. All npm steps passed locally on
+  macOS arm64 with Node v24.24.0 and npm 11.21.3, including all 16 races.
+  npm emitted the existing esbuild install-script policy warning.
+- The local build matched the tracked playable byte for byte. SHA-256:
   `b7b0752d311cd9899168f404a674fc1b2833d2f2341c9b45cc7f3f7595a3f222`.
-  The unchanged lockfile SHA-256 is
-  `f4f0af614d917f1a42135cf92999f4a34621febe06ff42c8cd491e8209d91a5e`.
-- The second clean build passed the menu smoke test (`menu ok`) in
-  Chrome 159.0.8154.113:
-  `CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" npm run test:smoke`.
-  Its checksum was unchanged afterward. Syntax, lint and `git diff --check`
-  also passed. Other platforms and toolchain versions were not checked.
-- Phase 4 passed the full logic suite and the synthetic browser save and
-  local group-ride tests. These and real hardware checks were not run in
-  Phase 5.
+  The workflow was not run on GitHub. Browser and hardware checks were not
+  repeated in Phase 6.
+- Phase 5 verified two clean builds and an extra build with reversed font
+  enumeration, all byte-identical to the tracked playable. See the
+  [repeatability procedure](docs/development.md#check-build-repeatability).
 
 ## Remaining phases
 
-- **Phase 6 — GitHub Actions:** automate the existing build and validation
-  checks in CI. Confirm which checks and triggers to use with the owner.
 - No phases beyond Phase 6 are defined in the current plan.
 
 Ask the owner for explicit approval before starting any later phase,
