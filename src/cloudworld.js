@@ -155,6 +155,8 @@ export class CloudWorld extends World{
  // places kept free for things that are not on any map, and lists of what the locals look for
  hideouts(){const n=(id,f,off,r,o)=>this.near(id,f,off,r,null,o),day=Math.floor(Date.now()/864e5);this.nook={tub:n('s12',.72,13,4,{dy:2,sl:.25}),canary:n('t7',.7,9,2,{sl:.5,dy:3}),cart:n('t16',.3,62,3,{sl:.45,dy:4}),cart2:null,den:n('g10',.58,14,5,{sl:.6,dy:6})};
   const S=[['s2',.45],['s3',.3],['s5',.62],['s7',.5],['s10',.5],['s14',.35],['s17',.4],['s15',.8],['s1',.6]],[id,f]=S[day%S.length];this.nook.roller=n(id,f,9.5,3.4,{sl:.3,dy:2});
+  // the Grovel leans on a mine shack at the top of The Thin Air
+  this.nook.lean=n('t15',.45,12,4,{sl:.35,dy:2.4});
   this.scare=[...(this.P.scarecrow||[])];this.elev=[...(this.P.elevator||[]),...(this.P.elevator2||[])];}
  // ---- plants and animals ----
  kinds(add,L1,B1){add('fir',K.conifer({h:15,r:3,layers:8,color:'#2f6f50',tip:'#7fb867',seed:1}),L1(3,15,'#337252','#70a75f'),.0045);add('pondo',K.conifer({h:17,r:3.1,layers:6,color:'#4a6b3c',tip:'#adba68',trunk:'#b5683f',bare:.36,seed:9,droop:.3,pow:.7}),merge([cyl(.35,.2,8,'#b5683f',4,{open:1}),L1(3.1,17,'#506f3f','#98ab5e',.34)]),.004);add('bent',K.conifer({h:6.5,r:2.1,layers:5,color:'#4d6a44',tip:'#a5b67a',seed:4,bare:.1,droop:.9}),L1(2.1,6.5,'#527048','#93a86e',.05),.005);

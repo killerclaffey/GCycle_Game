@@ -1,4 +1,4 @@
-// Cloud County's roads: node tools/cloudnet.mjs > src/cloudnet.js
+// Cloud County's roads: node tools/cloudnet.mjs > src/cloudnet.js. Run tools/ways.mjs after it
 import * as W from '../src/cloud.js';const M={...W.design,DAM:W.DAM};import {layout} from './lay.mjs';import {tidy,spur} from './junc.mjs';import {writeFileSync} from 'node:fs';
 const L=layout(M,48),{N,E,S,R,put,cut,arm,smooth,rg}=L;const cs=(n,o={})=>({name:n,surf:'chip',...o}),gr=(n,o={})=>({name:n,surf:'gravel',mg:.11,...o}),mm=(n,o={})=>({name:n,surf:'rough',mg:.13,...o}),mine=(n,o={})=>({name:n,surf:'gravel',hill:1,mg:.13,passes:70,...o});
 const cutN=(id,q)=>{cut(id,'Nc',q);return'Nc';};const P=(k,a,b,m)=>N[k]=[a,b];

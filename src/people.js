@@ -1,5 +1,5 @@
 // People on foot: the same jointed body the riders have, in everyday clothes, standing, walking, waving or chatting.
-import * as THREE from 'three';import * as BD from './body.js';import {head} from './head.js';import {mat} from './env.js';import {clamp,lerp} from './util.js';
+import * as THREE from 'three';import * as BD from './body.js';import {get as geo} from './geopool.js';import {mat} from './env.js';import {clamp,lerp} from './util.js';
 const V=(x,y,z)=>new THREE.Vector3(x,y,z),{sin,cos,PI,max,min,abs}=Math;
 const k=(top,sleeve,leg,shoe,o)=>({top,sleeve,leg,shoe,...o});
 // each entry is one neighbor
@@ -16,11 +16,11 @@ export const WHO=[
  {skin:'#c98a5f',hair:'#3a2a24',style:'long',jersey:'#2f8a8a',accent:'#f4b740',shorts:'#3a3f4a',wear:k('open','long','long','#d9a05a'),face:{jaw:.93,lip:1.2},lips:'#b04a48'},
  {skin:'#e6b08a',hair:'#8a4a2a',style:'short',jersey:'#c8443d',accent:'#25343a',pattern:'check',shorts:'#3f5f8a',beard:1,cap:'#c08a3a',wear:k('tee','long','long','#6a4a33'),build:'strong'},
  {skin:'#9a6240',hair:'#241a17',style:'curly',jersey:'#8fb7e8',accent:'#ffffff',pattern:'peaks',shorts:'#b08a66',wear:k('tee','short','short','#f4b740'),face:{nose:1.08,lip:1.2}}];
-const memo=new Map(),mm=(q,f)=>{if(!memo.has(q))memo.set(q,f());return memo.get(q);};let PM;
+let PM;
 export const CROWD=WHO.length;
 export class Person{
- constructor(i=0){PM??=mat({roughness:.6});i%=WHO.length;const L={eyes:['#5a3b24','#2a1f1c','#4d8f4a','#3a2618','#3f7fb5','#2a1f1c','#6b7f4a','#241a17','#4d7fa8','#4a2f1c','#7a7f86','#3a2618'][i],fc:[3,7,4,5,2,6,1,0,1,4,5,7][i],seed:i+1,freck:i===2||i===6,build:'mid',pattern:'plain',socks:'#f4f1ea',helmet:'#fff',bare:1,...WHO[i]};this.g=new THREE.Group();const {B,sk}=BD.skeleton(this.g,1),m=this.m=new THREE.SkinnedMesh(mm('b'+i,()=>BD.bodyGeo(L,0,1)),BD.bodyMat(L));m.castShadow=true;m.boundingSphere=new THREE.Sphere(V(0,.9,0),1.3);this.g.add(m);m.bind(sk,new THREE.Matrix4());this.B=B;this.J={};
-  this.hd=new THREE.Mesh(mm('h'+i,()=>head(L,0,1)),PM);this.hd.castShadow=true;this.g.add(this.hd);this.P={hip:V(0,.86,0),hand:[.25,.8,.05],hr:0,hz:.022,footL:V(.1,.08,0),footR:V(-.1,.08,0),tipL:0,tipR:0,loose:1,kn:.12};this.u=Math.random();this.t=Math.random()*9;this.old=L.face?.age||0;this.pose('stand',0,0);}
+ constructor(i=0){PM??=mat({roughness:.6});i%=WHO.length;const L={eyes:['#5a3b24','#2a1f1c','#4d8f4a','#3a2618','#3f7fb5','#2a1f1c','#6b7f4a','#241a17','#4d7fa8','#4a2f1c','#7a7f86','#3a2618'][i],fc:[3,7,4,5,2,6,1,0,1,4,5,7][i],seed:i+1,freck:i===2||i===6,build:'mid',pattern:'plain',socks:'#f4f1ea',helmet:'#fff',bare:1,...WHO[i]};this.g=new THREE.Group();const {B,sk}=BD.skeleton(this.g,1),m=this.m=new THREE.SkinnedMesh(geo('Pb'+i,'body',L,0,1),BD.bodyMat(L));m.castShadow=true;m.boundingSphere=new THREE.Sphere(V(0,.9,0),1.3);this.g.add(m);m.bind(sk,new THREE.Matrix4());this.B=B;this.J={};
+  this.hd=new THREE.Mesh(geo('Ph'+i,'head',L,0,1),PM);this.hd.castShadow=true;this.g.add(this.hd);this.P={hip:V(0,.86,0),hand:[.25,.8,.05],hr:0,hz:.022,footL:V(.1,.08,0),footR:V(-.1,.08,0),tipL:0,tipR:0,loose:1,kn:.12};this.u=Math.random();this.t=Math.random()*9;this.old=L.face?.age||0;this.pose('stand',0,0);}
  // mode: walk, cheer, chat or stand. v: walking speed
  pose(mode,dt,v,look=0){const P=this.P,t=this.t+=dt,o=this.old;let hL,hR,el=.18,elR;P.roll=0;P.tp=.02+o*.05;P.tc=.04+o*.12;P.hr=sin(t*.7)*.04;P.hyaw=look+sin(t*.31)*.12;P.kn=.12;P.hip.set(0,.86,0);P.tipL=P.tipR=0;this.up=0;
   if(mode==='walk'){const st=.6+.32*v,A=.3*st;this.u=(this.u+v*dt/st)%1;P.tc+=.05;P.hip.y=.842+.014*cos(this.u*4*PI+.6);

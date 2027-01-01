@@ -1,12 +1,13 @@
 Logo lettering is cut from open fonts under the SIL Open Font License 1.1, a few letters each:
 
+- `exl`: orbitron
+- `park`: michroma
 - `part`: archivo-black
 - `sir`: outfit
 - `lore`: sora
 - `ditch`: unbounded
 - `scoot`: archivo-black
 - `med`: krona-one
-- `reas`: syncopate
 - `loaf`: nunito
 - `guack`: chango
 - `old`: anton
@@ -24,8 +25,9 @@ Logo lettering is cut from open fonts under the SIL Open Font License 1.1, a few
 - `jel`: righteous
 - `zip`: racing-sans-one
 - `ched`: titillium-web
+- `wolv`: russo-one
+- `socks`: titan-one
 - `ind`: chakra-petch
-- `karen`: bowlby-one
 - `nerd`: varela-round
 - `scram`: titillium-web
 - `pw`: oxanium
@@ -40,14 +42,14 @@ Logo lettering is cut from open fonts under the SIL Open Font License 1.1, a few
 - `puff`: chewy
 - `winn`: shrikhand
 - `snz`: goldman
-- `grov`: josefin-sans
+- `grov`: playfair-display
 - `pain`: russo-one
 - `ally`: days-one
 - `willy`: philosopher
 - `frac`: michroma
 - `sph`: audiowide
 - `pin`: saira
-- `oy`: syncopate
+- `oy`: paytone-one
 - `nuke`: saira-stencil-one
 - `jone`: limelight
 - `stain`: rubik-wet-paint
@@ -55,8 +57,23 @@ Logo lettering is cut from open fonts under the SIL Open Font License 1.1, a few
 - `bs`: permanent-marker
 - `prov`: staatliches
 - `decaf`: lilita-one
-- `exl`: orbitron
-- `park`: michroma
-- `lunch`: comfortaa
+- `crump`: fredoka
+- `blamed`: russo-one
+- `karen`: yeseva-one
+- `shim`: exo-2
+- `garb`: comfortaa
+- `kfc`: rammetto-one
+- `cspd`: orbitron
+- `nope`: graduate
+- `phil`: rye
+- `torq`: fugaz-one
+- `incon`: titillium-web
+- `vic`: playfair-display
+- `shwal`: saira
+- `maxx`: anton
+- `kinda`: bowlby-one
+- `wth`: syncopate
+- `pierogi`: oswald
+- `misch`: kanit
 
 License text: https://openfontlicense.org

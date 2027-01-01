@@ -11,18 +11,29 @@ float fb(vec2 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*vn(p);p=mat2(1.6,1.2,
 `;
 export {NOISE};
 const RIM=`{vec3 vv=normalize(vViewPosition);float rim=pow(1.-saturate(dot(normal,vv)),3.);outgoingLight+=diffuseColor.rgb*rim*.35;}\n#include <opaque_fragment>`;
+// an animal that grazes, looks around and flicks its tail. a: height and depth of the neck joint, where the head begins and ends along the body, how far it bends down, where the tail starts
+const idleGLSL=([py,pz,z0,z1,bend,tail])=>{const f=v=>v.toFixed(3);return`vec3 IDLE(vec3 p,float pt){vec3 q=pt>.5?p:normal;
+#ifdef USE_INSTANCING
+ float a=instanceMatrix[3].x*.37+instanceMatrix[3].z*.23,g=smoothstep(-.15,.3,sin(uT*.23+a*3.)),w=smoothstep(${f(z0)},${f(z1)},p.z)*smoothstep(${f(py*.6)},${f(py*.8)},p.y);
+ float b=w*(g*${f(bend)}+g*sin(uT*3.1+a)*.05),y=w*(1.-g)*sin(uT*.41+a*1.7)*.55,c=cos(b),s=sin(b);vec3 o=vec3(0.,${f(py)},${f(pz)})*pt;q-=o;q.yz=vec2(q.y*c-q.z*s,q.y*s+q.z*c);c=cos(y);s=sin(y);q.xz=vec2(q.x*c+q.z*s,q.z*c-q.x*s);q+=o;
+ if(pt>.5)q.x+=sin(uT*2.3+a)*(.3+.7*step(.6,sin(uT*.7+a)))*.16*smoothstep(${f(-tail)},${f(-tail-.15)},p.z)*smoothstep(${f(py)},${f(py*.5)},p.y);
+#endif
+ return q;}
+`;};
 export function mat(o={}){ // shared soft material, optional sway + distance fade
- const {sway=0,fade=0,near=0,rim=1,...p}=o;const m=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.68,metalness:0,envMapIntensity:1,...p});
+ const {sway=0,fade=0,near=0,rim=1,idle=null,...p}=o;const m=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.68,metalness:0,envMapIntensity:1,...p});
  m.onBeforeCompile=s=>{Object.assign(s.uniforms,{uT:U.time,uW:U.wind,uFar:{value:fade},uCam:U.cam});m.userData.s=s;
   s.vertexShader='uniform float uT,uW,uFar;uniform vec3 uCam;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+${idle?'transformed=IDLE(position,1.);':''}
 #ifdef USE_INSTANCING
  vec3 io=instanceMatrix[3].xyz;
  ${sway?`float hh=max(position.y,0.);float ph=io.x*.07+io.z*.05;float sw=(sin(uT*1.3+ph)+.5*sin(uT*2.9+ph*2.3+position.y*.3))*uW*${sway.toFixed(4)}*hh;transformed.x+=sw;transformed.z+=sw*.6;`:''}
  ${fade?`float df=distance(io.xz,uCam.xz);transformed*=1.-smoothstep(uFar*.84,uFar,df);`:''}
 #endif`);
+  if(idle)s.vertexShader=s.vertexShader.replace('void main() {',idleGLSL(idle)+'void main() {').replace('#include <beginnormal_vertex>','#include <beginnormal_vertex>\nobjectNormal=IDLE(position,0.);');
   if(!rim)s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_begin>','vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;');
   if(rim)s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>',RIM);};
- m.customProgramCacheKey=()=>`k${sway}|${fade?1:0}|${rim}`;m.setFade=v=>{if(m.userData.s)m.userData.s.uniforms.uFar.value=v;};return m;}
+ m.customProgramCacheKey=()=>`k${sway}|${fade?1:0}|${rim}|${idle||''}`;m.setFade=v=>{if(m.userData.s)m.userData.s.uniforms.uFar.value=v;};return m;}
 
 export const TIMES={
  day:{name:'Bright morning',el:44,az:-38,sun:'#fff0d2',si:2.75,top:'#3d9bec',mid:'#92d6f7',hor:'#e6f8f7',fog:'#cfecf3',amb:1.42,exp:1.0,cloud:'#ffffff',shade:'#cfe2f3',night:0},
@@ -82,7 +93,7 @@ export class Env{
  setWorld(w){this.chop.value=0;const u=this.wU;u.ht.value.dispose();u.ht.value=this.htTex(w.H);u.hf.value=HALF+CELL/2;u.sz.value=N*CELL;for(const s of this.sheets){s.geometry.dispose();s.material.dispose();this.scene.remove(s);}this.sheets=(w.sheets?.()||[]).map(q=>{const m=new THREE.ShaderMaterial({fog:true,vertexShader:this.water.material.vertexShader,fragmentShader:this.water.material.fragmentShader});m.uniforms={...u,lv:{value:q.y},hole:{value:new THREE.Vector4(...(q.hole||[0,0,-1,0]))},chop:q.chop?this.chop:{value:0}};const s=new THREE.Mesh(q.g,m);s.position.y=q.y;s.frustumCulled=false;this.scene.add(s);return s;});this.snap=true;}
  set(k){this.key=k;const T=this.T=TIMES[k],u=this.skyU;u.top.value.set(T.top);u.mid.value.set(T.mid);u.hor.value.set(T.hor);u.cl.value.set(T.cloud);u.sh.value.set(T.shade);u.sunc.value.set(T.sun);u.night.value=T.night;
   const e=T.el*Math.PI/180,a=T.az*Math.PI/180;this.dir=new THREE.Vector3(Math.sin(a)*Math.cos(e),Math.sin(e),Math.cos(a)*Math.cos(e));u.sd.value.copy(this.dir);
-  this.sun.color.set(T.sun);this.sun.intensity=T.si;this.hemi.color.set(T.mid).lerp(new THREE.Color('#fff'),.45);this.hemi.intensity=T.amb*.75;this.wU.lum.value=T.lum||(T.night>.9?.5:1);U.night.value=NIGHT.value=T.night>.3?T.night:0;this.r.toneMappingExposure=T.exp;
+  this.sun.color.set(T.sun);this.sun.intensity=T.si;this.hemi.color.set(T.mid).lerp(new THREE.Color('#fff'),.45);this.hemi.intensity=T.amb*.75;this.hemi.groundColor.set('#d8c199').lerp(new THREE.Color(T.sun),.25);this.wU.lum.value=T.lum||(T.night>.9?.5:1);U.night.value=NIGHT.value=T.night>.3?T.night:0;this.r.toneMappingExposure=T.exp;
   // small image-based light from a gradient room
   const s=new THREE.Scene(),g=new THREE.SphereGeometry(10,24,16),p=g.attributes.position,c=new Float32Array(p.count*3),q=new THREE.Color(),gr=new THREE.Color('#d2cfbd').multiplyScalar(T.night>.9?.35:.8);
   for(let i=0;i<p.count;i++){const y=p.getY(i)/10;if(y<0)q.set(T.hor).lerp(gr,Math.min(1,-y*4));else q.set(T.hor).lerp(new THREE.Color(T.top),Math.min(1,y*1.4));c.set([q.r,q.g,q.b],i*3);}g.setAttribute('color',new THREE.BufferAttribute(c,3));

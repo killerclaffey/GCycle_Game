@@ -3,69 +3,108 @@
 import * as THREE from 'three';import * as G from './garage.js';import * as BKit from './bikekit.js';
 const V=(x,y,z)=>new THREE.Vector3(x,y,z);
 export const COL={black:['Black','#15171a'],silver:['Silver','#d5dadd'],gold:['Gold','#dca52c'],red:['Red','#d0222e'],orange:['Orange','#ea6f22'],pink:['Pink','#ee5da2'],purple:['Purple','#7b4fd0'],blue:['Blue','#2b6fe0'],white:['White','#f4f1e6'],yellow:['Yellow','#ffd21f'],green:['Green','#4fae4a'],tan:['Tan','#b0834f'],brown:['Brown','#7a4526'],cream:['Cream','#e9dcbb'],oil:['Oil slick','conic-gradient(from 40deg,#ff5fa8,#ffb84a,#6fe08a,#3fc4e8,#7a5cf0,#ff5fa8)']};
-const o=(n,p,m,bl)=>({n,p,bl,...m});
+// a maker from BRANDS and what they call the thing, so a name is only ever written once. t: the only kind of bike it fits
+const SHORT={kfc:'KFC'},o=(b,n,p,m,bl)=>({b,n:b?((SHORT[b]||G.BRANDS[b].name)+' '+n).trim():n,p,bl,...m}),MET=['black','silver','gold','red','orange','pink','purple','blue','oil'];
+const road={t:['road']},grav={t:['gravel']},mtb={t:['mtb']};
 export const PARTS={
- wheels:{n:'Wheels',spin:1},
- tires:{n:'Tires',spin:1,cp:40,col:['black','tan','cream','red','blue'],cn:'Sidewalls',k:{
-  stock:o('House Rubber',0,{},'Black, round, included.'),
-  thick:o('Shwallow Marathon Minus',90,{kg:.16,sm:1.07,ro:.95},'Glass, gravel and criticism bounce right off.'),
-  quick:o('Victoria Coarse-a',160,{kg:-.05,sm:.93,ro:.985},'Supple and fast. Best before the first pothole.'),
-  race:o('Incontinental GP5001',340,{kg:-.1,sm:.87,ro:.975},'The fastest one. Leaks a little when it gets excited.')}},
- hubs:{n:'Hubs',spin:1,cp:60,col:['black','silver','gold','red','orange','pink','purple','blue','oil'],cn:'Hub color',k:{
-  stock:o('Whatever Came With It',0,{},'It goes around. It has always gone around.'),
-  loud:o('DT Swizzle',180,{kg:-.015,sm:.997,ro:.998,hub:'loud'},'A firm, confident click. People assume you know things.'),
-  hush:o('Phonyx Silent',280,{kg:.03,sm:.992,ro:.996,hub:'silent'},'Coasts without a sound. Sneak up on friends.'),
-  bees:o('Crisp King Buzz',380,{kg:-.02,sm:.993,ro:.996,hub:'bees'},'Everyone will know when you stop pedaling. Everyone.'),
-  ceramic:o('Ceramic Speeding',620,{kg:-.04,sm:.975,ro:.988},'Tiny plates, spinning. You will bring them up at dinner.')}},
- spokes:{n:'Spokes',spin:1,cp:50,col:['black','silver','white','gold','red','orange','pink','purple','blue','oil'],cn:'Spoke color',k:{
-  stock:o('Round Steel',0,{},'Many thin wires, all holding a grudge.'),
-  blade:o('Say-Please Blades',140,{kg:-.03,a:-.0011},'Flat steel. Slips through the air, spreads nicely.'),
-  carbon:o('Carbon Sticks',620,{kg:-.13,a:-.0014},'Stiff, light and impossible to find on a Sunday.')}},
- bb:{n:'Bottom bracket',cp:50,col:['black','silver','gold','red','orange','pink','purple','blue','oil'],cn:'Cup color',k:{
-  stock:o('Press Fit and Hope',0,{},'Creaks on climbs. So do you.'),
-  nope:o('Nope',90,{eff:1.002},'Does it creak? See name.'),
-  phil:o('Phil Would',190,{kg:.03,eff:1.004},'Heavy, smooth and older than you. Phil would. Phil did.'),
-  king:o('Crisp King',260,{kg:-.01,eff:1.005},'Stays crunchy in milk, never in the frame.'),
-  ceramic:o('Ceramic Speeding',640,{kg:-.025,eff:1.008},'Saves about as much power as closing your mouth.')}},
- bars:{n:'Bars',cp:25,col:['black','white','brown','red','pink','blue','yellow','green'],cn:'Bar tape',k:{
-  stock:o('Plain Alloy',0,{},'Bends you can trust.'),
-  carbon:o('Envy Carbon',350,{kg:-.12},'Same shape, less of it.'),
-  wing:o('Envy Wing',780,{kg:-.09,a:-.0045},'Flat on top like a tiny airplane. Do not flap.')}},
- bolts:{n:'Bolts',cp:30,col:['black','silver','gold','red','orange','purple','blue','oil'],cn:'Bolt color',k:{
-  stock:o('Steel Bolts',0,{},'Eleven bolts nobody has ever looked at.'),
-  alu:o('Soda Can Bolts',70,{kg:-.022},'Aluminum. Tighten with your feelings, not your arms.'),
-  ti:o('Titanium Bolts',220,{kg:-.031},'Saves less than a sip of water. Worth every coin.')}},
  group:{n:'Drivetrain',col:[],k:{
-  stock:o('As it comes',0,{},'It shifts. Usually when asked.'),
-  ultimato:o('Shimmyno Ultimato',650,{kg:-.09,eff:1.003},'Does the job, never brags. Your sensible friend owns it.'),
-  rouge:o('SCRAM Rouge',1900,{kg:-.24,eff:1.005},'No wires, no patience. Shifts when you think about it.'),
-  durable:o('Shimmyno Durable-Ace',2100,{kg:-.2,eff:1.007},'Perfect, and a bit smug about being perfect.'),
-  champ:o('Champagnolo Super Wretched',3200,{kg:-.31,eff:1.006},'Carbon, titanium and feelings. Improves with age, like the invoice.'),
-  extra:o('Shimmyno XTRA',1500,{kg:-.22,eff:1.006},'Extra crisp. Extra money.'),
-  seagull:o('SCRAM Double-X Seagull',1900,{kg:-.26,eff:1.004},'Steals your chips, then shifts under full power.')}},
- bottle:{n:'Water bottle',cp:10,col:['white','black','silver','red','orange','yellow','green','blue','purple','pink'],cn:'Bottle',bn:'Stripe',k:{
-  stock:o('Free With the Bike',0,{},'Tastes faintly of the factory.'),
-  camel:o('Camelbutt Squeezy',15,{kg:-.01},'Soft, squeezable and a little rude.'),
-  thermo:o('Lukewarm Flask',45,{kg:.11},'Keeps cold drinks cool and hot drinks also cool.'),
-  aero:o('Slippery Flask',140,{kg:.02,a:-.0016},'Shaped by the wind. Holds four sips.'),
-  none:o('No Bottle',0,{kg:-.08},'Lighter. You will think about it for hours.')}},
+  stock:o(0,'As it comes',0,{},'It shifts. Usually when asked.'),
+  sorry:o('shim','Sorry',0,{...road,kg:.35,eff:.992},'Apologizes before every shift.'),
+  fine:o('shim','One-Oh-Fine',300,{...road,kg:.15,eff:.997},'It\u2019s fine. It\u2019s really fine.'),
+  rival:o('scram','Rivalry',450,{...road,kg:.12,eff:.998},'Wireless, and a little competitive.'),
+  ultimato:o('shim','Ultimato',650,{...road,kg:-.09,eff:1.003},'Does the job, never brags. Your sensible friend owns it.'),
+  farce:o('scram','Farce',900,{...road,kg:-.12,eff:1.003},'Rouge with a sense of humor.'),
+  chorus:o('champ','Chorus Line',1100,{...road,kg:-.15,eff:1.004},'Kicks in unison.'),
+  rouge:o('scram','Rouge',1900,{...road,kg:-.24,eff:1.005},'No wires, no patience. Shifts when you think about it.'),
+  durable:o('shim','Durable-Ace',2100,{...road,kg:-.2,eff:1.007},'Perfect, and a bit smug about being perfect.'),
+  champ:o('champ','Super Wretched',3200,{...road,kg:-.31,eff:1.006},'Carbon, titanium and feelings. Improves with age, like the invoice.'),
+  grrx:o('shim','GRRX',700,{...grav,kg:-.05,eff:1.003},'Growls, politely.'),
+  explore:o('scram','Rouge Explor\u00e9ish',1800,{...grav,kg:-.2,eff:1.004},'Ten to forty-six, and a map.'),
+  eekar:o('champ','Eek-ar',2400,{...grav,kg:-.22,eff:1.005},'Thirteen gears and one small scream.'),
+  deorly:o('shim','Deorly',250,{...mtb,kg:.2,eff:.998},'Early to the trail, late to the party.'),
+  slex:o('shim','SLEX',600,{...mtb,kg:-.05,eff:1.002},'Good at everything, which nobody has forgiven.'),
+  gwhiz:o('scram','G-Whiz Seagull',700,{...mtb,kg:.05,eff:1.002},'Steals chips at a fair price.'),
+  extra:o('shim','XTRA',1500,{...mtb,kg:-.22,eff:1.006},'Extra crisp. Extra money.'),
+  seagull:o('scram','Double-X Seagull',1900,{...mtb,kg:-.26,eff:1.004},'Steals your chips, then shifts under full power.')}},
+ crank:{n:'Crank and rings',col:[],k:{
+  stock:o(0,'Comes with the drivetrain',0,{},'Round, and it goes round.'),
+  ringbolts:o('champ','Super Wretched ring bolts',120,{kg:-.008},'Six tiny bolts, each with a lawyer.'),
+  oval:o('garb','oval ring',220,{eff:1.002},'Round is a suggestion. Your knees disagree.'),
+  watts:o('scram','Watt-Up power crank',900,{kg:.03,sv:1},'Shows your watts to everyone, including you.')}},
+ cass:{n:'Cassette',col:[],k:{
+  stock:o(0,'Comes with the drivetrain',0,{},'A pile of cogs in order of regret.'),
+  rainbow:o('scram','XG-1290 Rainbow',400,{kg:-.04},'Oil-slick finish. Shifts the same, looks louder.'),
+  durcass:o('shim','Durable-Ace cassette',450,{kg:-.06},'Twelve perfect circles.'),
+  garb:o('garb','10-52 Lightweight',650,{...mtb,kg:-.12},'Hand-machined from a single block of guilt.')}},
  chain:{n:'Chain',cp:60,col:['silver','black','gold','red','oil'],cn:'Chain color',k:{
-  stock:o('Oily Chain',0,{},'Leaves a tattoo on your right calf.'),
-  wax:o('Silky Hot Wax',120,{eff:1.009},'Dipped in hot wax. Clean, quiet and a little smug.'),
-  hollow:o('OMG Hollow',290,{kg:-.035,eff:1.009},'Waxed, then drilled full of holes. You paid for the holes.')}}};
+  stock:o('kfc','Original Recipe',0,{},'Leaves a tattoo on your right calf.'),
+  wax:o('kfc','Hot Wax',120,{eff:1.009},'Dipped, not fried.'),
+  flat:o('scram','Flattop',220,{kg:-.01,eff:1.004},'Flat on top. Nobody knows why.'),
+  hollow:o('kfc','Extra Crispy Hollow',290,{kg:-.035,eff:1.009},'Drilled full of holes. You paid for the holes.')}},
+ pulley:{n:'Pulleys',col:[],k:{
+  stock:o(0,'Two Small Wheels',0,{},'They have been turning this whole time. Nobody thanked them.'),
+  cage:o('garb','cage',300,{...mtb,kg:-.01,eff:1.002},'Holds a 52 like it is nothing.'),
+  big:o('cspd','Big Wheels',550,{kg:.02,eff:1.006},'Oversized pulleys. Keep on turning.')}},
+ bb:{n:'Bottom bracket',cp:50,col:MET,cn:'Cup color',k:{
+  stock:o(0,'Press Fit and Hope',0,{},'Creaks on climbs. So do you.'),
+  nope:o('nope','Stainless',90,{eff:1.002},'Does it creak? See name.'),
+  phil:o('phil','',190,{kg:.03,eff:1.004},'Heavy, smooth and older than you. Phil would. Phil did.'),
+  king:o('karen','ThreadBare',260,{kg:-.01,eff:1.005},'Stays quiet. Asks for the manager anyway.'),
+  ceramic:o('cspd','bottom bracket',640,{kg:-.025,eff:1.008},'Saves about as much power as closing your mouth.')}},
+ wheels:{n:'Wheels',spin:1},
+ tires:{n:'Tires',spin:1,cp:40,col:['black','tan','cream','white','red','blue'],cn:'Sidewalls',k:G.TIRES},
+ hubs:{n:'Hubs',spin:1,cp:60,col:MET,cn:'Hub color',k:{
+  stock:o(0,'Whatever Came With It',0,{},'It goes around. It has always gone around.'),
+  loud:o('ched','240-Day Aged',180,{kg:-.015,sm:.997,ro:.998,hub:'loud'},'A firm, confident click. People assume you know things.'),
+  yorks:o('nope','Pro 5',220,{kg:.01,sm:.995,ro:.997,hub:'loud'},'The sound of Yorkshire.'),
+  hush:o('phil','Hush',280,{kg:.03,sm:.992,ro:.996,hub:'silent'},'Phil would rather not talk about it.'),
+  bees:o('karen','Complaint Hub',380,{kg:-.02,sm:.993,ro:.996,hub:'bees'},'Everyone will know when you stop pedaling. Everyone.'),
+  ceramic:o('cspd','hubs',620,{kg:-.04,sm:.975,ro:.988},'Tiny plates, spinning. You will bring them up at dinner.')}},
+ spokes:{n:'Spokes',spin:1,cp:50,col:['black','silver','white','gold','red','orange','pink','purple','blue','oil'],cn:'Spoke color',k:{
+  stock:o(0,'Round Steel',0,{},'Many thin wires, all holding a grudge.'),
+  blade:o('ched','Aero Comt\u00e9',140,{kg:-.03,a:-.0011},'Flat steel. Slips through the air, spreads nicely.'),
+  carbon:o(0,'Carbon Sticks',620,{kg:-.13,a:-.0014},'Stiff, light and impossible to find on a Sunday.')}},
+ bars:{n:'Bars',cp:25,col:['black','white','brown','red','pink','blue','yellow','green'],cn:'Bar tape',k:{
+  stock:o(0,'Plain Alloy',0,{},'Bends you can trust.'),
+  carbon:o(0,'Carbon',350,{kg:-.12},'Same shape, less of it.'),
+  wing:o(0,'Carbon Aero',780,{kg:-.09,a:-.0045},'Flat on top, priced on top.')}},
+ bolts:{n:'Bolts',cp:30,col:['black','silver','gold','red','orange','purple','blue','oil'],cn:'Bolt color',k:{
+  stock:o(0,'Steel Bolts',0,{},'Eleven bolts nobody has ever looked at.'),
+  alu:o(0,'Soda Can Bolts',70,{kg:-.022},'Aluminum. Tighten with your feelings, not your arms.'),
+  ti:o('torq','Titanium',220,{kg:-.031},'Everyone\u2019s talking about our bolts.'),
+  rainbow:o('torq','Rainbow Ti',260,{kg:-.031},'Same weight, louder.'),
+  gold:o('torq','Gold Ti',320,{kg:-.031},'Same bolts. Now jewelry.')}},
+ ties:{n:'Zip ties',col:[],k:{
+  stock:o(0,'Black Zip Ties',0,{},'Holding this whole thing together.'),
+  match:o('torq','Color-Matched Zip Ties',45,{kg:-.0004},'Saves 0.4 grams. Adds 40 percent drip.'),
+  flush:o('torq','Flush-Cut Aero Zip Ties',60,{a:-.00001},'Trimmed flush. Saves a watt, allegedly.')}},
+ bottle:{n:'Water bottle',cp:10,col:['white','black','silver','red','orange','yellow','green','blue','purple','pink'],cn:'Bottle',bn:'Stripe',k:{
+  stock:o(0,'Free With the Bike',0,{},'Tastes faintly of the factory.'),
+  camel:o(0,'Squeezy Bottle',15,{kg:-.01},'Soft, squeezable and a little rude.'),
+  thermo:o(0,'Lukewarm Flask',45,{kg:.11},'Keeps cold drinks cool and hot drinks also cool.'),
+  aero:o(0,'Slippery Flask',140,{kg:.02,a:-.0016},'Shaped by the wind. Holds four sips.'),
+  none:o(0,'No Bottle',0,{kg:-.08},'Lighter. You will think about it for hours.')}}};
 const hasBottle=k=>{if(!(k in BKit.BOTTLE)){BKit.frame(k,undefined,1);BKit.BOTTLE[k]??=null;}return!!BKit.BOTTLE[k];};
 const CARBON=k=>G.priceOf(k)>=2000;
-// what this bike can take: some wheels bring their own spokes, and expensive bikes come with carbon bars
-export function kinds(part,k,wid){const P=PARTS[part],W=G.WHEELS[wid],F=G.FRAMES[k];let L=Object.keys(P.k);
+const FUN=['winn','puff','rib','prov','crump'];
+// Bought before every kind of bike had its own list. They still fit where they were sold, for whoever has them
+const OLD={tires:['thick','quick','race'],group:['ultimato','rouge','durable','champ']},was=(part,kind,F)=>!F.fat&&!F.one&&!!OLD[part]?.includes(kind)&&(part==='tires'||F.t==='gravel');
+// what the shop offers this bike. some wheels bring their own spokes, and expensive bikes come with carbon bars. has: what the rider owns, as part:kind
+export function kinds(part,k,wid,has){const P=PARTS[part],W=G.WHEELS[wid],F=G.FRAMES[k];let L=Object.keys(P.k).filter(x=>!P.k[x].t||part==='tires'||P.k[x].t.includes(F.t));
+ if(F.one&&['group','cass','pulley'].includes(part))return{L:[],why:{group:'One gear, already chosen. There is nothing here to upgrade, and it knows that.',cass:'One cog. That is the cassette.',pulley:'No derailleur, no pulleys, no opinions about pulleys.'}[part]};
+ if(part==='tires')L=L.filter(x=>x==='stock'||(F.fat?F.fat&&P.k[x].t==='fat':P.k[x].t===F.t||P.k[x].t==='fun'&&FUN.includes(F.b)));
  if(part==='spokes'&&(W.str||W.cs||W.g3))return{L:[],why:`${G.wfull(wid)} spokes are part of the wheel, so they stay. You can still color them.`};
  if(part==='bars'){if(CARBON(k))L=L.filter(x=>x!=='carbon');if(F.t==='mtb'||F.sh.bar||F.sh.deck||F.sh.quill||F.sh.wing||(F.sh.st?.[1]||0)>.03)L=L.filter(x=>x!=='wing');}
- if(part==='group'){const g=(F.group||G.build(k,wid).group||'').toLowerCase(),mt=F.t==='mtb';L=L.filter(x=>x==='stock'||(mt?['extra','seagull']:['ultimato','rouge','durable','champ']).includes(x)&&!g.includes(PARTS.group.k[x].n.toLowerCase()));}
+ if(part==='group'){const g=G.stockGroup(k).toLowerCase();L=L.filter(x=>x==='stock'||g!==P.k[x].n.toLowerCase());}
  if(part==='bottle'&&!hasBottle(k))return{L:[],why:'No room for a bottle on this one. Bring a friend with a bottle.'};
+ if(has)for(const x of OLD[part]||[])if(!L.includes(x)&&has(part+':'+x)&&was(part,x,F))L.push(x);
  return{L};}
-export const label=(part,kind,k,wid)=>part==='bars'&&kind==='stock'&&CARBON(k)?{...PARTS.bars.k.stock,n:'Stock Carbon',bl:'Already carbon. That is where the money went.'}:part==='group'&&kind==='stock'?{...PARTS.group.k.stock,n:G.build(k,wid).group}:part==='bottle'&&!hasBottle(k)?{n:'None',p:0,bl:''}:part==='spokes'&&!kinds('spokes',k,wid).L.length?{n:'Came with the wheels',p:0,bl:''}:PARTS[part].k[kind];
+// does this part count and show on this bike?
+export const goes=(part,kind,k,wid)=>kinds(part,k,wid).L.includes(kind)||was(part,kind,G.FRAMES[k]);
+export const label=(part,kind,k,wid)=>part==='bars'&&kind==='stock'&&CARBON(k)?{...PARTS.bars.k.stock,n:'Stock Carbon',bl:'Already carbon. That is where the money went.'}:part==='bars'&&kind!=='stock'&&G.FRAMES[k].t!=='road'?{...PARTS.bars.k[kind],n:G.FRAMES[k].t==='mtb'?'Carbon Riser':'Flared '+PARTS.bars.k[kind].n}:part==='tires'&&kind==='stock'?G.houseTire(k):part==='group'&&kind==='stock'?{...PARTS.group.k.stock,n:G.stockGroup(k)}:part==='bottle'&&!hasBottle(k)?{n:'None',p:0,bl:''}:part==='spokes'&&!kinds('spokes',k,wid).L.length?{n:'Came with the wheels',p:0,bl:''}:PARTS[part].k[kind];
 // the bike with its parts on, as the ride physics wants it
-export function tuned(k,wid,fit){const b=G.build(k,wid);if(!fit)return b;const m=mods(fit,k,b.wheels);b.kg=+(b.kg+m.kg).toFixed(3);b.cda=+(b.cda+m.a).toFixed(5);b.crr={road:b.crr.road*m.sm,gravel:b.crr.gravel*m.ro,cobble:b.crr.cobble*m.ro,trail:b.crr.trail*m.ro};b.eff*=m.eff;b.hub=m.hub;const g=PARTS.group.k[fit.group?.k];if(g&&g!==PARTS.group.k.stock&&kinds('group',k,b.wheels).L.includes(fit.group.k))b.group=g.n;return b;}
-export function mods(fit,k,wid){const m={kg:0,a:0,sm:1,ro:1,eff:1,hub:G.WHEELS[wid].hub};for(const p in fit){const d=PARTS[p]?.k?.[fit[p].k];if(!d||!kinds(p,k,wid).L.includes(fit[p].k))continue;m.kg+=d.kg||0;m.a+=d.a||0;m.sm*=d.sm||1;m.ro*=d.ro||1;m.eff*=d.eff||1;if(d.hub)m.hub=d.hub;}return m;}
+export function tuned(k,wid,fit){const b=G.build(k,wid);if(!fit)return b;const m=mods(fit,k,b.wheels);b.kg=+(b.kg+m.kg).toFixed(3);b.cda=+(b.cda+m.a).toFixed(5);b.crr={road:b.crr.road*m.sm,gravel:b.crr.gravel*m.ro,cobble:b.crr.cobble*m.ro,trail:b.crr.trail*m.ro};b.eff*=m.eff;b.hub=m.hub;if(fit.tires&&goes('tires',fit.tires.k,k,b.wheels))b.rub=G.rubber(k,fit.tires.k);const g=PARTS.group.k[fit.group?.k];if(g&&g!==PARTS.group.k.stock&&goes('group',fit.group.k,k,b.wheels))b.group=g.n;return b;}
+export function mods(fit,k,wid){const m={kg:0,a:0,sm:1,ro:1,eff:1,hub:G.WHEELS[wid].hub};for(const p in fit){const d=PARTS[p]?.k?.[fit[p].k];if(!d||!goes(p,fit[p].k,k,wid))continue;m.kg+=d.kg||0;m.a+=d.a||0;m.sm*=d.sm||1;m.ro*=d.ro||1;m.eff*=d.eff||1;if(d.hub)m.hub=d.hub;}return m;}
 /* ---- looks ---- */
 const HC='#fe01fd',SC='#01fefd'; // stand-ins, swapped for the real color after the wheel is built
 export function wheelKey(wid,fit,k){const h=fit.hubs?.c,s=fit.spokes?.c,W=G.WHEELS[wid],kd=kinds('spokes',k,wid).L.includes(fit.spokes?.k)?fit.spokes.k:'stock';if((!h||h==='stock')&&(!s||s==='stock')&&kd==='stock')return wid;
@@ -77,10 +116,10 @@ function swap(b,mesh,jobs){const g=mesh.geometry=keep(b,mesh.geometry.clone()),c
 const hex=c=>c==='oil'?'oil':COL[c][1],on=f=>f&&f.c&&f.c!=='stock';
 const boltM={},keep=(b,g)=>{(b.cl??=[]).push(g);return g;};
 // b.cl collects what this bike alone uses, so it can be freed when the parts change
-export function dressParts(b,k,wid,fit,env){b.ms??=[];const F=G.FRAMES[k],tw=BKit.tireOf(k),R=.342-tw,geo=BKit.geoOf(k),wj=[],fj=[];
+export function dressParts(b,k,wid,fit,env){b.ms??=[];const F=G.FRAMES[k],tw=BKit.tireOf(k),geo=BKit.geoOf(k),R=(geo.wr||.342)-tw,wj=[],fj=[];
  if(on(fit.hubs))wj.push([HC,hex(fit.hubs.c),[.95,.24],null,(x,y,z)=>x*9+Math.atan2(y,z)/6.283]);
  if(on(fit.spokes))wj.push([SC,hex(fit.spokes.c),[.7,.32],null,(x,y,z)=>Math.atan2(y,z)/6.283]);
- if(on(fit.tires)){const side=F.t==='gravel'?'#a67c4e':F.t==='road'?'#232528':'#26282b';wj.push([side,hex(fit.tires.c),[0,.75],(x,y,z)=>Math.hypot(y,z)>R-tw*.75]);}
+ const wall=on(fit.tires)?hex(fit.tires.c):G.TIRES[fit.tires?.k]?.wall&&goes('tires',fit.tires.k,k,wid)?hex(G.TIRES[fit.tires.k].wall):null;if(wall){const side=F.t==='gravel'?'#a67c4e':F.t==='road'?'#232528':'#26282b';wj.push([side,wall,[0,.75],(x,y,z)=>Math.hypot(y,z)>R-tw*.75]);}
  if(wj.length)for(const w of[b.wr,b.wf])swap(b,w,wj);
  // bars and stem: plain alloy unless they're carbon
  const near=(x,y,z)=>z>.3&&y>.8,carbon=CARBON(k)||['carbon','wing'].includes(fit.bars?.k),wing=fit.bars?.k==='wing'&&kinds('bars',k,wid).L.includes('wing');
@@ -88,10 +127,12 @@ export function dressParts(b,k,wid,fit,env){b.ms??=[];const F=G.FRAMES[k],tw=BKi
  if(carbon&&fit.bars?.k==='carbon')for(const h of['#e3e7e9','#dfe4e6'])fj.push([h,'#0f1012',[.35,.16],near]);
  const pal=F.paint[b.look.pt||0]||F.paint[0];
  if(on(fit.bars)){const tape=pal.t||(new THREE.Color(pal[0]).getHSL({}).l>.72&&F.t==='road'?'#f3f1ea':'#15171a');for(const h of[tape,'#141518'])fj.push([h,hex(fit.bars.c),null,(x,y,z)=>near(x,y,z)&&Math.abs(x)>.1]);}
- if(on(fit.chain))for(const h of['#565d62','#c98a3a'])fj.push([h,hex(fit.chain.c),[.95,.24],(x,y,z)=>x<0&&y<.5,(x,y,z)=>z*2.2+y]);
+ if(on(fit.chain))for(const h of['#565d62','#c98a3a','#8b9399','#e0a24e'])fj.push([h,hex(fit.chain.c),[.95,.24],(x,y,z)=>x<0&&y<.5,(x,y,z)=>z*2.2+y]);
  // drivetrain: cranks, rings, cassette and derailleur in the maker's own finish
- const gr=kinds('group',k,wid).L.includes(fit.group?.k)?fit.group.k:'stock',GR={ultimato:['#3a3f45','#5b6268','#aab1b5','#3a3f45'],durable:['#16181c','#1f2226','#c9ced1','#16181c'],rouge:['#101113','#d9dde0','#b9c0c4','#b01f2a'],champ:['#0e0f11','#d8dcde','#c9a86a','#c9ced1'],extra:['#4a4f55','#23262a','#aab1b5','#4a4f55'],seagull:['#101113','#c9a24a','#c9a24a','#101113']}[gr];
- if(GR){const c=['champ','rouge','seagull'].includes(gr)?[.3,.16]:[.9,.24],j=[['#121417',GR[0],c],['#15171a',GR[0],c],['#aeb5b9',GR[1],[.95,.22]],['#8c9498',GR[1],[.95,.26]]];if(b.ck)swap(b,b.ck,j);const back=(x,y,z)=>z<-.3&&y<.5;fj.push(['#c3c9cc',GR[2],null,back],['#202428',GR[3],[.7,.25],(x,y,z)=>back(x,y,z)&&x<-.03]);}
+ const gr=goes('group',fit.group?.k,k,wid)?fit.group.k:'stock',GR={ultimato:['#3a3f45','#5b6268','#aab1b5','#3a3f45'],durable:['#16181c','#1f2226','#c9ced1','#16181c'],rouge:['#101113','#d9dde0','#b9c0c4','#b01f2a'],champ:['#0e0f11','#d8dcde','#c9a86a','#c9ced1'],extra:['#4a4f55','#23262a','#aab1b5','#4a4f55'],seagull:['#101113','#c9a24a','#c9a24a','#101113'],grrx:['#2b2f33','#4a5056','#aab1b5','#2b2f33'],chorus:['#0e0f11','#9aa1a6','#c9ced1','#0e0f11'],eekar:['#0e0f11','#d8dcde','#c9a86a','#6a4a2c'],explore:['#101113','#d9dde0','#b9c0c4','#3f5a48']}[gr];
+ if(GR){const c=['champ','rouge','seagull','chorus','eekar','explore'].includes(gr)?[.3,.16]:[.9,.24],j=[['#121417',GR[0],c],['#15171a',GR[0],c],['#aeb5b9',GR[1],[.95,.22]],['#8c9498',GR[1],[.95,.26]]];if(b.ck)swap(b,b.ck,j);const back=(x,y,z)=>z<-.3&&y<.5;fj.push(['#c3c9cc',GR[2],null,back],['#202428',GR[3],[.7,.25],(x,y,z)=>back(x,y,z)&&x<-.03]);}
+ b.dv?.dress((o,j)=>swap(b,o,j),{chain:on(fit.chain)?hex(fit.chain.c):null,group:GR});
+ {const c={rainbow:'oil',durcass:'#d3d9dc',garb:'#1b1d20'}[fit.cass?.k];if(c&&goes('cass',fit.cass.k,k,wid)&&b.dv)swap(b,b.dv.cs,[['#c3c9cc',c,[.95,.22]]]);}
  // bottle
  const bot=BKit.BOTTLE[k],bt=fit.bottle||{};
  if(bot){const [O,U]=bot,at=(x,y,z)=>{const d=V(x,y,z).sub(O),h=d.dot(U);return[h,Math.sqrt(Math.max(0,d.lengthSq()-h*h))];},inB=(x,y,z)=>{const [h,q]=at(x,y,z);return h>-.004&&h<.19&&q<.0385;};
@@ -102,13 +143,15 @@ export function dressParts(b,k,wid,fit,env){b.ms??=[];const F=G.FRAMES[k],tw=BKi
  const B=geo.BAR||V(0,.903,.532);
  if(wing){const p=b.fp.geometry.attributes.position,c=b.fp.geometry.attributes.color.array,q=lin('#0f1012');for(let i=0;i<p.count;i++){const x=Math.abs(p.getX(i));if(x>.021&&x<.2&&same(c,i*3,q)&&Math.abs(p.getZ(i)-B.z)<.02){const e=Math.min(1,(x-.021)/.03);p.setZ(i,B.z-.006*e+(p.getZ(i)-B.z)*(1+1.35*e));p.setY(i,B.y+(p.getY(i)-B.y)*(1-.42*e));}}p.needsUpdate=true;b.fp.geometry.computeVertexNormals();}
  // bolts
- const kd=fit.bolts?.k||'stock',bc=on(fit.bolts)?fit.bolts.c:kd==='ti'?'ti':kd==='alu'?'silver':'black';
+ const kd=fit.bolts?.k||'stock',bc=on(fit.bolts)?fit.bolts.c:kd==='ti'?'ti':kd==='rainbow'?'oil':kd==='gold'?'gold':kd==='alu'?'silver':'black';
  const col=i=>bc==='oil'?slick(i*.13).clone():lin(bc==='ti'?'#b3aca0':bc==='black'?'#24272b':COL[bc][1]);
  const bolt=(par,P,ax,r,i,h=.006)=>{const m=boltM[bc+(bc==='oil'?i:'')]??=new THREE.MeshStandardMaterial({color:col(i),metalness:.95,roughness:.24,envMap:env||null}),s=boltM.sock??=new THREE.MeshBasicMaterial({color:'#050607'}),g=new THREE.Group(),a=new THREE.Mesh(keep(b,new THREE.CylinderGeometry(r*.9,r,h,20)),m),d=new THREE.Mesh(keep(b,new THREE.CircleGeometry(r*.5,6).rotateX(-Math.PI/2).translate(0,h/2+.0002,0)),s);g.add(a,d);g.position.copy(P);g.quaternion.setFromUnitVectors(V(0,1,0),ax);par.add(g);b.ms.push([m,1.2]);};
  // bottom bracket cups, outside the frame on both sides
  {const c=on(fit.bb)?fit.bb.c:fit.bb&&fit.bb.k!=='stock'?'silver':'black';for(const x of[-1,1])for(const [r,w,o] of[[.0262,.011,.0445],[.022,.006,.0525]]){const g=keep(b,new THREE.CylinderGeometry(r,r,w,40).rotateZ(Math.PI/2)),m=new THREE.MeshStandardMaterial({color:c==='oil'?'#ffffff':c==='black'?'#24272b':COL[c][1],vertexColors:c==='oil',metalness:.95,roughness:.25,envMap:env||null});if(c==='oil'){const p=g.attributes.position,a=[];for(let i=0;i<p.count;i++){const q=slick(Math.atan2(p.getY(i),p.getZ(i))/6.283);a.push(q.r,q.g,q.b);}g.setAttribute('color',new THREE.Float32BufferAttribute(a,3));}const e=new THREE.Mesh(g,m);e.position.set(x*o,.285,-.02);b.lean.add(e);b.ms.push([m,1.2]);}}
  const X=V(-1,0,0),rr=(F.t==='mtb'?.066:F.t==='gravel'?.083:.098)*.74;let i=0;
  if(b.ck){for(let j=0;j<4;j++)bolt(b.ck,V(-.0525,Math.cos(j*1.571)*rr,Math.sin(j*1.571)*rr),X,.0062,i++);bolt(b.ck,V(-.0885,0,0),X,.0095,i++);}
- bolt(b.wf,V(-.0535,0,0),X,.0085,i++,.007);bolt(b.lean,V(-.071,.324,-.446),X,.0065,i++);
+ bolt(b.wf,V(-.0535,0,0),X,.0085,i++,.007);bolt(b.lean,V(-.071-(geo.dx||0),geo.REAR.y-.016,geo.REAR.z-.016),X,.0065,i++);
  if(!F.sh.quill&&!F.sh.bar&&!F.sh.vstem)for(const x of[-1,1])for(const y of[-1,1])bolt(b.lean,V(x*.0125,B.y+y*.0095,B.z+.0165),V(0,0,1),.0046,i++,.005);
+ // zip ties: round the bars where the hoses run, in the color of the frame if you paid for that. The free ones are too dull to draw
+ const zk=fit.ties?.k;if(zk==='match'||zk==='flush'){const zc=zk==='match'?(b.look.own?b.look.bike:F.sh.rawti?pal[1]:pal[0]):'#15171a',m=new THREE.MeshStandardMaterial({color:zc,roughness:.45,envMap:env||null});for(const [x,dy,dz] of[[.045,.012,.012],[-.045,.012,.012],[.075,.006,.006],[-.075,.006,.006]]){const g=keep(b,new THREE.TorusGeometry(.0185,.0022,8,28).rotateY(Math.PI/2)),q=new THREE.Mesh(g,m);q.position.set(x,B.y,B.z);b.lean.add(q);if(zk==='match'){const t=new THREE.Mesh(keep(b,new THREE.BoxGeometry(.0024,.013,.0012)),m);t.position.set(x,B.y-.0235,B.z-.004);b.lean.add(t);}}b.ms.push([m,1]);(b.cl??=[]).push(m);}
 }

@@ -1,10 +1,10 @@
-import {buildJunctions} from './junctions.js';
+import {everything} from './still.js';import {buildJunctions} from './junctions.js';
 import {buildFiller} from './filler.js';
 import {buildLocal} from './local.js';
 import * as THREE from 'three';
 import * as M from './map.js';import {HALF,CELL,N,EDGES,EMAP,NODES,RK} from './map.js';
 import {siteCafes,buildCafes,arch} from './cafes.js';import {buildSegs,segColor} from './segs.js';
-import {turns,leadsTo,portalOpen} from './sim.js';
+import {turns,leadsTo,portalOpen} from './sim.js';import {Verge} from './verge.js';import {roadOut} from './roadout.js';
 import * as K from './kit.js';
 import {mat,U,NOISE,LAMPS} from './env.js';
 import {rng,clamp,lerp,sstep,fbm,vnoise,hash2} from './util.js';
@@ -58,7 +58,9 @@ export class World{
   this.tMat=m;const CN=32,cnt=(N-1)/CN;const w=new Float64Array(M.NR),c=col(0),a=col(0),b=col(0);
   // colour and normals for the whole grid
   const G=new Float32Array(N*N*3),F=new Float32Array(N*N);
-  for(let j=0;j<N;j++)for(let i=0;i<N;i++){const k=j*N+i,x=i*CELL-HALF,z=j*CELL-HALF,h=H[k];M.regionWeights(x,z,w);const il=Math.max(0,i-1),ir=Math.min(N-1,i+1),jl=Math.max(0,j-1),jr=Math.min(N-1,j+1);
+  // which region a point belongs to changes slowly, so it is worked out at every fourth point and blended between
+  const NR=M.NR,n4=(N-1)/4+1,W4=new Float32Array(n4*n4*NR);for(let j=0;j<n4;j++)for(let i=0;i<n4;i++){M.regionWeights(i*4*CELL-HALF,j*4*CELL-HALF,w);W4.set(w,(j*n4+i)*NR);}
+  for(let j=0;j<N;j++)for(let i=0;i<N;i++){const k=j*N+i,x=i*CELL-HALF,z=j*CELL-HALF,h=H[k];{const p=Math.min(i>>2,n4-2),q=Math.min(j>>2,n4-2),a=i/4-p,b=j/4-q,c0=(1-a)*(1-b),c1=a*(1-b),c2=(1-a)*b,c3=a*b,o=(q*n4+p)*NR,u=o+n4*NR;for(let r=0;r<NR;r++)w[r]=W4[o+r]*c0+W4[o+NR+r]*c1+W4[u+r]*c2+W4[u+NR+r]*c3;}const il=Math.max(0,i-1),ir=Math.min(N-1,i+1),jl=Math.max(0,j-1),jr=Math.min(N-1,j+1);
    const sl=Math.hypot(H[j*N+ir]-H[j*N+il],H[jr*N+i]-H[jl*N+i])/(2*CELL);const n=fbm(x*.006,z*.006,3)*.5+.5;c.setRGB(0,0,0);for(let r=0;r<M.NR;r++){a.copy(P[r][0]).lerp(P[r][1],n);c.r+=a.r*w[r];c.g+=a.g*w[r];c.b+=a.b*w[r];}
    this.tint(c,{x,z,h,sl,n,w,k,d:D[k],F});
    G[k*3]=c.r;G[k*3+1]=c.g;G[k*3+2]=c.b;}
@@ -71,7 +73,8 @@ export class World{
    const put=(v,i,j,dy)=>{const gi=cx*CN+i,gj=cz*CN+j,k=gj*N+gi;p[v*3]=gi*CELL-HALF;p[v*3+1]=H[k]-dy;p[v*3+2]=gj*CELL-HALF;const l=H[gj*N+Math.max(0,gi-1)],r=H[gj*N+Math.min(N-1,gi+1)],u=H[Math.max(0,gj-1)*N+gi],d=H[Math.min(N-1,gj+1)*N+gi];let nx=l-r,ny=2*CELL,nz=u-d;const L=Math.hypot(nx,ny,nz);nn[v*3]=nx/L;nn[v*3+1]=ny/L;nn[v*3+2]=nz/L;cc[v*3]=G[k*3];cc[v*3+1]=G[k*3+1];cc[v*3+2]=G[k*3+2];ff[v]=F[k];mn=Math.min(mn,H[k]);mx=Math.max(mx,H[k]);};
    for(let j=0;j<S;j++)for(let i=0;i<S;i++)put(j*S+i,i,j,0);for(let i=0;i<S;i++){put(S*S+i,i,0,14);put(S*S+S+i,i,CN,14);put(S*S+2*S+i,0,i,14);put(S*S+3*S+i,CN,i,14);}
    if(mx<(this.sink??-10))continue;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('normal',new THREE.BufferAttribute(nn,3));g.setAttribute('color',new THREE.BufferAttribute(cc,3));g.setAttribute('fld',new THREE.BufferAttribute(ff,1));g.setIndex(IX[2]);
-   const me=new THREE.Mesh(g,m);me.receiveShadow=true;const X=(cx+.5)*CN*CELL-HALF,Z=(cz+.5)*CN*CELL-HALF;g.boundingSphere=new THREE.Sphere(new THREE.Vector3(X,(mn+mx)/2,Z),Math.hypot(CN*CELL*.711,(mx-mn)/2+14));this.root.add(me);this.chunks.push({me,X,Z,l:2});}
+   const me=new THREE.Mesh(g,m);me.receiveShadow=true;const X=(cx+.5)*CN*CELL-HALF,Z=(cz+.5)*CN*CELL-HALF;g.boundingSphere=new THREE.Sphere(new THREE.Vector3(X,(mn+mx)/2,Z),Math.hypot(CN*CELL*.711,(mx-mn)/2+14));this.root.add(me);this.chunks.push({me,X,Z,l:2,cx,cz});}
+  this.farLand(IX,m);
   this.IX=IX;}
  roadTint(){return{port:[1,1,1.03],moss:[.82,.88,.86],kettle:[1,1,1.05],rim:[1.1,1.03,.96],petal:[1.06,1.04,1],tide:[1.06,1.06,1.06],maybe:[.96,.98,1.04],lake:[1.02,1.02,1],isle:[1.08,1.06,1.02]};}
  roads(){const cv=document.createElement('canvas');cv.width=512;cv.height=1024;const c=cv.getContext('2d');c.fillStyle='#8a8f99';c.fillRect(0,0,512,1024);const R=rng(4);
@@ -149,6 +152,11 @@ export class World{
   const me=new THREE.Mesh(K.merge(G),m);me.castShadow=me.receiveShadow=true;this.root.add(me);
   // truss lamps drift through the same colours as the shader
   const base=LAMPS.used-(ns-1)*2-ns;this.anim.push(t=>{for(let k=0;k<ns;k++){if(base+k>=LAMPS.n)break;const x=((k+.5)/ns*.9+t*.012)%1,c=LAMPS.c[base+k];if(steel)c.set(.08,.4,.9);else x<.3?c.set(.8,.1,.8):x<.62?c.set(1,.25,.25):x<.8?c.set(1,.35,.1):c.set(.75,.1,.8);c.multiplyScalar(.8);}});}
+ // hills far away are drawn sixteen pieces at a time. Same points, same triangles, far fewer things to draw
+ // one copy for the middle distance and a coarser one for the horizon
+ farLand(IX,m){const G=new Map();for(const c of this.chunks){const k=(c.cx>>2)+'|'+(c.cz>>2);G.has(k)?G.get(k).push(c):G.set(k,[c]);}this.lands=[];const M2=[2,3].map(l=>{const ix=IX[l].array,at=new Map(),us=[];for(const i of ix)if(!at.has(i)){at.set(i,us.length);us.push(i);}return{us,rx:Array.from(ix,i=>at.get(i))};});
+  for(const l of G.values()){if(l.length<2)continue;const me=M2.map(({us,rx})=>{const n=us.length,g=new THREE.BufferGeometry(),A=l[0].me.geometry.attributes;for(const k in A){const w=A[k].itemSize,o=new A[k].array.constructor(n*l.length*w);l.forEach((c,j)=>{const a=c.me.geometry.attributes[k].array;for(let i=0;i<n;i++)for(let q=0;q<w;q++)o[(j*n+i)*w+q]=a[us[i]*w+q];});g.setAttribute(k,new THREE.BufferAttribute(o,w,A[k].normalized));}
+   const x=new Uint16Array(rx.length*l.length);l.forEach((c,j)=>{for(let i=0;i<rx.length;i++)x[j*rx.length+i]=rx[i]+j*n;});g.setIndex(new THREE.BufferAttribute(x,1));g.computeBoundingSphere();const o=new THREE.Mesh(g,m);o.receiveShadow=true;o.visible=false;this.root.add(o);return o;});this.lands.push({me,l,v:0});}}
  stat(g,o={}){const m=new THREE.Mesh(g,this.pm||(this.pm=mat({side:THREE.DoubleSide})));m.castShadow=o.cast??true;m.receiveShadow=true;if(o.p)m.position.set(...o.p);if(o.ry)m.rotation.y=o.ry;if(o.s)m.scale.setScalar(o.s);(o.parent||this.root).add(m);return m;}
  inst(g,list,o={}){if(!list.length)return;if(!o.whole&&list.length>3){const c=new Map();for(const q of list){const k=Math.floor(q[0]/220)+'|'+Math.floor(q[2]/220);c.has(k)?c.get(k).push(q):c.set(k,[q]);}if(c.size>1){const G=[];for(const l of c.values()){const m=this.inst(g,l,{...o,whole:1});if(!o.sky){g.boundingSphere||g.computeBoundingSphere();(this.culls||(this.culls=[])).push([m,m.boundingSphere.center,g.boundingSphere.radius<4?.42:1]);}G.push(m);}return G;}}const m=new THREE.InstancedMesh(g,o.mat||this.pm||(this.pm=mat({side:THREE.DoubleSide})),list.length);const d=new THREE.Object3D();list.forEach((q,i)=>{d.position.set(q[0],q[1],q[2]);d.rotation.set(0,q[3]||0,0);d.scale.setScalar(q[4]||1);if(q[5])d.scale.y*=q[5];d.updateMatrix();m.setMatrixAt(i,d.matrix);});m.castShadow=o.cast??true;m.receiveShadow=true;m.computeBoundingSphere();this.root.add(m);return m;}
  // occupied spots, in a 64 m hash so checks stay quick
@@ -170,7 +178,7 @@ export class World{
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nr,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(ix);const T=new THREE.CanvasTexture(c);T.colorSpace=THREE.SRGBColorSpace;T.anisotropy=8;this.root.add(new THREE.Mesh(g,new THREE.MeshStandardMaterial({map:T,roughness:.7})));
   this.inst(K.merge([K.at(K.cyl(.09,.08,3.6,'#7b868c',8),-1.2,-.3,-.02),K.at(K.cyl(.09,.08,3.6,'#7b868c',8),1.2,-.3,-.02),K.at(K.box(3.6,2.1,.08,'#8d979c'),0,1.3,0)]),post);}
  // roads to other worlds: a tunnel under a green hill once that world is in the build, a gate and a promise until then
- portals(){for(const e of EDGES)if(e.portal){const on=portalOpen(e),nm=(M.worldName(e.portal)==='trail'?'Trailville':M.worldName(e.portal)==='cloud'?'Cloud County':M.worldName(e.portal)).toUpperCase(),s=Math.min(46,e.len*.4),q=M.edgePoint(e,s-7,{}),v=M.edgeDir(e,s-7),l=[];arch(this,e,s,1,{cloud:'#b8743a',trail:'#4f8a4a',hub:'#2f6f9a'}[e.portal]||'#4f8a4a',nm,on?'Straight on through the hill':'Opening soon');
+ portals(){for(const e of EDGES)if(e.portal){if(portalOpen(e)){roadOut(this,e);continue;}const on=portalOpen(e),nm=(M.worldName(e.portal)==='trail'?'Trailville':M.worldName(e.portal)==='cloud'?'Cloud County':M.worldName(e.portal)).toUpperCase(),s=Math.min(46,e.len*.4),q=M.edgePoint(e,s-7,{}),v=M.edgeDir(e,s-7),l=[];arch(this,e,s,1,{cloud:'#b8743a',trail:'#4f8a4a',hub:'#2f6f9a'}[e.portal]||'#4f8a4a',nm,on?'Straight on through the hill':'Opening soon');
   if(!on){for(const o of[-2.7,0,2.7]){for(const k of[-1,1])l.push(K.at(K.box(.1,1.25,.6,'#e9edf0'),o+k*1.05,0,0));for(let i=0;i<8;i++)for(const y of[.62,1.02])l.push(K.at(K.box(.3,.26,.06,i%2?'#ffffff':'#ff6f59',{sharp:1}),o-1.05+i*.3,y,0));}this.stat(K.merge(l),{p:[q.x,q.y,q.z],ry:Math.atan2(-v[0],-v[1])});continue;}
   const a=Math.min(82,e.len*.55),A=M.edgePoint(e,a,{}),d=M.edgeDir(e,a),L=e.len-a+14,g=new THREE.Group();g.position.set(A.x,A.y,A.z);g.rotation.y=Math.atan2(d[0],d[1]); // +z runs into the hill
   const sh=new THREE.Shape();sh.moveTo(-15,-2);sh.lineTo(-13,8.6);sh.quadraticCurveTo(0,12.6,13,8.6);sh.lineTo(15,-2);const ho=new THREE.Path();ho.moveTo(-5.4,-2.1);ho.lineTo(-5.4,2.6);ho.absarc(0,2.6,5.4,Math.PI,0,true);ho.lineTo(5.4,-2.1);sh.holes.push(ho);const face=new THREE.ExtrudeGeometry(sh,{depth:1.4,bevelEnabled:false,curveSegments:20});l.push(K.paint(face,'#a79f92',{top:'#d6cfc0'}));for(let i=0;i<=14;i++){const t=Math.PI*i/14;l.push(K.at(K.box(1.25,1.3,.5,i===7?'#f4b740':'#c9c2b4',{b:.06}),Math.cos(t)*6.1,2.6+Math.sin(t)*6.1-.65,-.12,0,0));}
@@ -211,7 +219,7 @@ export class World{
   const L1=(r,h,c,t,bare=.12)=>{const l=[];for(let i=0;i<3;i++){const a=i/3;const g=new THREE.ConeGeometry(r*(1-a*.8)*1.02,h*(.5-a*.08),6,1,true);g.translate(0,h*(bare+.24+a*.62*(1-bare)),0);l.push(K.paint(g,c,{top:t}));}return K.merge(l);};
   const B1=(r,h,c,t,tr)=>K.merge([K.at(K.cyl(.3,.2,h*.6,tr||'#7a5a45',4,{open:1}),0,0,0),K.at(K.blob(r,c,t,3,{d:0,sy:.95,rough:.15}),0,h*.5+r*.65,0)]);
   this.kinds(add,L1,B1);
-  for(const s of S){s.near=near*(s.nearK||1);s.far=far*(s.farK||1);const cap=s.id==='elder'?700:9000;s.m0=mat({sway:s.sway,side:THREE.DoubleSide});s.m1=mat({sway:s.sway,fade:s.far,side:THREE.DoubleSide});
+  for(const s of S){s.near=near*(s.nearK||1);s.far=far*(s.farK||1);const cap=s.id==='elder'?700:9000;s.m0=mat({sway:s.sway,side:THREE.DoubleSide,idle:K.IDLE[s.id]});s.m1=mat({sway:s.sway,fade:s.far,side:THREE.DoubleSide});
    s.i0=new THREE.InstancedMesh(s.g0,s.m0,1200);s.i1=new THREE.InstancedMesh(s.g1,s.m1,cap);for(const m of[s.i0,s.i1]){m.frustumCulled=false;m.count=0;m.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(m.instanceMatrix.count*3),3);m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);this.root.add(m);}s.i0.castShadow=true;s.i0.receiveShadow=true;}}
  kinds(add,L1,B1){
   add('fir',K.conifer({h:16,r:3.3,layers:8,color:'#2a7355',tip:'#74bd66',seed:1}),L1(3.3,16,'#2c7556','#66ad5f'),.0045);
@@ -262,7 +270,7 @@ export class World{
  }
  // near ground cover follows the rider
  ground(){const mk=(g,cap,sway)=>{const m=new THREE.InstancedMesh(g,mat({sway,fade:this.q.grass,side:THREE.DoubleSide,rim:0}),cap);m.frustumCulled=false;m.count=0;m.receiveShadow=true;m.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(cap*3).fill(1),3);this.root.add(m);return m;};
-  const c=Math.round(7000*(this.q.grass/60)**2);this.gc=this.tufts(mk,c);}
+  const c=Math.round(7000*(this.q.grass/60)**2);this.gc=this.tufts(mk,c);if(this.q.post&&M.W!=='trail')this.verge=new Verge(this,mk,this.q);}
  tufts(mk,c){return{grass:mk(K.tuft('#86b852','#c4e27c',26,.32),c,.16),dry:mk(K.tuft('#c9a968','#efd996',20,.32),c,.16),lush:mk(K.tuft('#4f8a38','#93c955',24,.4),c,.12),fern:mk(K.fern(),c,.05),pink:mk(K.tuft('#74a548','#bfdf78',8,.36,'#ff8bc2'),1500,.16),yel:mk(K.tuft('#74a548','#bfdf78',8,.36,'#ffd24a'),1500,.16),blue:mk(K.tuft('#74a548','#bfdf78',8,.42,'#8f8bea'),1500,.16),tulip:mk(K.tulip(),9000,.1)};}
  fillGround(px,pz){const R=this.q.grass,st=this.q.gstep,g=this.gc,w=new Float64Array(M.NR),cn={};for(const k in g)cn[k]=0;const tc=TULIP.map(col);
   const put=(k,x,z,s,a,r=1,gg=1,b=1)=>{const m=g[k],i=cn[k];if(i>=m.instanceMatrix.count)return;cn[k]++;const y=this.h(x,z),e=m.instanceMatrix.array,o=i*16,c=Math.cos(a)*s,q=Math.sin(a)*s;e[o]=c;e[o+1]=0;e[o+2]=-q;e[o+3]=0;e[o+4]=0;e[o+5]=s;e[o+6]=0;e[o+7]=0;e[o+8]=q;e[o+9]=0;e[o+10]=c;e[o+11]=0;e[o+12]=x;e[o+13]=y-.03;e[o+14]=z;e[o+15]=1;m.instanceColor.array.set([r,gg,b],i*3);};
@@ -298,8 +306,11 @@ export class World{
  refill(px,pz){for(const s of this.sp){s.a=0;s.b=0;}const F=this.far+30,c0=Math.floor((px-F+HALF)/this.CS),c1=Math.floor((px+F+HALF)/this.CS),d0=Math.floor((pz-F+HALF)/this.CS),d1=Math.floor((pz+F+HALF)/this.CS);
   for(let j=Math.max(0,d0);j<=Math.min(this.CN-1,d1);j++)for(let i=Math.max(0,c0);i<=Math.min(this.CN-1,c1);i++)for(const q of this.cells[j*this.CN+i]){const s=this.sp[q[0]],dx=q[1]-px,dz=q[3]-pz,d2=dx*dx+dz*dz;if(d2>(s.far+20)**2)continue;const n=d2<s.near*s.near&&s.a<1200;const m=n?s.i0:s.i1,k=n?s.a++:s.b++;if(k>=m.instanceMatrix.count){s.b--;continue;}const e=m.instanceMatrix.array,o=k*16,S=q[5],c=Math.cos(q[4])*S,v=Math.sin(q[4])*S;e[o]=c;e[o+1]=0;e[o+2]=-v;e[o+3]=0;e[o+4]=0;e[o+5]=S;e[o+6]=0;e[o+7]=0;e[o+8]=v;e[o+9]=0;e[o+10]=c;e[o+11]=0;e[o+12]=q[1];e[o+13]=q[2]-.1;e[o+14]=q[3];e[o+15]=1;const C=m.instanceColor.array;C[k*3]=q[6];C[k*3+1]=q[7];C[k*3+2]=q[8];}
   for(const s of this.sp){s.i0.count=s.a;s.i1.count=s.b;for(const m of[s.i0,s.i1]){m.instanceMatrix.needsUpdate=true;m.instanceColor.needsUpdate=true;}}}
- update(t,pos){for(const f of this.anim)f(t);
-  if(!this.lp||Math.hypot(pos.x-this.lp[0],pos.z-this.lp[1])>30){this.lp=[pos.x,pos.z];this.refill(pos.x,pos.z);for(const [m,c,f] of this.culls||[])m.visible=Math.hypot(c.x-pos.x,c.z-pos.z)<this.far*f+130;const k=this.q.lod;for(const c of this.chunks){const d=Math.hypot(c.X-pos.x,c.Z-pos.z);const l=d<700*k?0:d<1500*k?1:d<2800*k?2:3;if(l!==c.l){c.l=l;c.me.geometry.setIndex(this.IX[l]);}}}
-  if(!this.lg||Math.hypot(pos.x-this.lg[0],pos.z-this.lg[1])>9){this.lg=[pos.x,pos.z];this.fillGround(pos.x,pos.z);}}
+ // things that would be smaller than a couple of dots on the screen are not drawn. Checked about once a second
+ specks(t,pos){if(t-this.spT<1&&t>=this.spT)return;this.spT=t;if(this.spN!==this.root.children.length){this.spN=this.root.children.length;everything(this.root);const L=this.sp_=[],own=new Set([...this.chunks.map(c=>c.me),...this.lands.flatMap(l=>l.me)]);this.root.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||!o.frustumCulled||own.has(o))return;const g=o.geometry;g.boundingSphere||g.computeBoundingSphere();const e=o.matrixWorld.elements,s=g.boundingSphere;L.push([o,s.center.clone(),s.radius*Math.hypot(e[0],e[1],e[2])/.0016]);});}
+  for(const [o,c,r] of this.sp_){const e=o.matrixWorld.elements,x=e[0]*c.x+e[4]*c.y+e[8]*c.z+e[12]-pos.x,z=e[2]*c.x+e[6]*c.y+e[10]*c.z+e[14]-pos.z;o.layers.mask=x*x+z*z<r*r?1:0;}}
+ update(t,pos){this.specks(t,pos);for(const f of this.anim)f(t);
+  if(!this.lp||Math.hypot(pos.x-this.lp[0],pos.z-this.lp[1])>30){this.lp=[pos.x,pos.z];this.refill(pos.x,pos.z);for(const [m,c,f] of this.culls||[])m.visible=Math.hypot(c.x-pos.x,c.z-pos.z)<this.far*f+130;const k=this.q.lod;for(const c of this.chunks){const d=Math.hypot(c.X-pos.x,c.Z-pos.z);const l=d<700*k?0:d<1500*k?1:d<2800*k?2:3;if(l!==c.l){c.l=l;c.me.geometry.setIndex(this.IX[l]);}}for(const L of this.lands){let v=3;for(const c of L.l)v=Math.min(v,c.l);v=v<2?0:v-1;if(L.v!==v){L.v=v;L.me[0].visible=v===1;L.me[1].visible=v===2;for(const c of L.l)c.me.visible=!v;}}}
+  if(!this.lg||Math.hypot(pos.x-this.lg[0],pos.z-this.lg[1])>9){this.lg=[pos.x,pos.z];this.fillGround(pos.x,pos.z);this.verge?.fill(pos.x,pos.z);}}
 }
 function ridge2(x){return Math.pow(1-Math.abs(vnoise(x,3.3)),2)*.75+.25*(1-Math.abs(vnoise(x*3.1,8.1)));}
