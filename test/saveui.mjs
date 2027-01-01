@@ -2,7 +2,7 @@
 import {own} from './own.mjs';
 import {chromium} from 'playwright-core';import http from 'node:http';import fs from 'node:fs';
 const srv=http.createServer((q,r)=>{r.setHeader('content-type','text/html');fs.createReadStream('dist/GrandCyclissimo.html').pipe(r);}).listen(0);await new Promise(r=>srv.once('listening',r));const url=`http://localhost:${srv.address().port}/?q=low&still&online=local`;
-const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']}),c=await b.newContext({viewport:{width:1280,height:720}});let bad=0;const ok=(n,v)=>{console.log(v?'ok  ':'FAIL',n);if(!v)bad=1;};fs.mkdirSync('shots',{recursive:true});
+const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']}),c=await b.newContext({viewport:{width:1280,height:720}});let bad=0;const ok=(n,v)=>{console.log(v?'ok  ':'FAIL',n);if(!v)bad=1;};fs.mkdirSync('shots',{recursive:true});
 // a private folder of the test page stands in for the one a rider picks: Chrome's own picker can not be driven from here
 await c.addInitScript(()=>{window.showDirectoryPicker=async()=>(await navigator.storage.getDirectory()).getDirectoryHandle('saves',{create:true});for(const k of['queryPermission','requestPermission'])FileSystemHandle.prototype[k]=async()=>window.DENY?'denied':'granted';});
 const open=async(u=url)=>{const p=await c.newPage();await own(p);p.on('pageerror',e=>{console.log(e.stack.slice(0,600));bad=1;});await p.goto(u);await p.waitForFunction('window.GC',null,{timeout:120000});await p.evaluate(()=>GC.hold(true));return p;};

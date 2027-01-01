@@ -1,6 +1,6 @@
 // The first-ride faults: a pretend KICKR and pretend newer Zwift Play, driven only by button packets
 import {chromium} from 'playwright-core';import fs from 'node:fs';
-const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});let bad=0;const ok=(n,v,x='')=>{console.log(v?'ok  ':'FAIL',n,x);if(!v)bad=1;};
+const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});let bad=0;const ok=(n,v,x='')=>{console.log(v?'ok  ':'FAIL',n,x);if(!v)bad=1;};
 const p=await b.newPage({viewport:{width:1280,height:760}});p.on('pageerror',e=>{console.log(e.stack.slice(0,600));bad=1;});
 const src=fs.readFileSync('test/ble.mjs','utf8');const init=src.slice(src.indexOf('addInitScript(()=>{')+19,src.indexOf('configurable:true});});')+20);
 await p.addInitScript(init.replace(/^\{?/,''));

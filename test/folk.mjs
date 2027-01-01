@@ -1,6 +1,6 @@
 // the locals of Cloud County turn up, behave and leave; every egg can be found; the door opens: node test/folk.mjs
 import {chromium} from 'playwright-core';
-const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});const p=await b.newPage({viewport:{width:640,height:360}});let bad=0;p.on('pageerror',e=>{bad++;console.log('ERR',e.stack.slice(0,900));});p.on('console',m=>['error','warning'].includes(m.type())&&!/ReadPixels/.test(m.text())&&console.log(m.type(),m.text().slice(0,300)));
+const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});const p=await b.newPage({viewport:{width:640,height:360}});let bad=0;p.on('pageerror',e=>{bad++;console.log('ERR',e.stack.slice(0,900));});p.on('console',m=>['error','warning'].includes(m.type())&&!/ReadPixels/.test(m.text())&&console.log(m.type(),m.text().slice(0,300)));
 await p.goto(`file://${process.cwd()}/dist/GrandCyclissimo.html?q=low`);await p.waitForFunction('window.GC',null,{timeout:90000});
 const r=await p.evaluate(async()=>{GC.hold(true);await GC.travel('cloud');const o=[],ok=(n,c,v='')=>o.push([c?'ok  ':'FAIL',n,v].join(' '));const F=GC.folk;GC.setDemo(true);
  const start=(id,s)=>{if(GC.ride){GC.ride.t=0;GC.endRide();}GC.pick(id,'day');GC.startRide();GC.me.s=s;GC.PH.v=8;GC.snap();GC.soc.sv.t=GC.soc.g.t=1e9;};

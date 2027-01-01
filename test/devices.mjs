@@ -1,6 +1,6 @@
 // One Connect button: every kind of device lands in the right job, and comes back after a reload
 import {chromium} from 'playwright-core';import assert from 'node:assert';
-const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
+const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
 const p=await b.newPage({viewport:{width:1280,height:800}});let bad=0;p.on('pageerror',e=>{console.log('PAGEERR',e.stack);bad=1;});
 await p.addInitScript(()=>{const Z=n=>`0000000${n}-19ca-4651-86e5-fa29dcdd09d1`,none=()=>{throw new DOMException('none','NotFoundError');};
  class Ch extends EventTarget{async startNotifications(){this.on=1;}fire(a){if(!this.on)return;this.value=new DataView(new Uint8Array(a).buffer);this.dispatchEvent(new Event('characteristicvaluechanged'));}async writeValueWithResponse(v){const a=[...new Uint8Array(v.buffer||v)];this.got?.(a);}async writeValue(v){return this.writeValueWithResponse(v);}}
