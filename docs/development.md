@@ -73,14 +73,53 @@ test of the local HTML using a clean profile. Follow [Validation](../.opencode/s
 for additional checks by subsystem. Tooling-only tasks need checks relevant
 to their changes; they don't need a new playable.
 
-After building, record the SHA-256 of `dist/GrandCyclissimo.html` before
-browser testing. Do not rebuild it between testing and packaging. After
-the checks pass, confirm the hash is unchanged, then copy that HTML into a
-fresh candidate directory (for example, under the ignored `dist/` in the
-task worktree). Write `SHA256SUMS.txt` beside it with
-`shasum -a 256 GrandCyclissimo.html > SHA256SUMS.txt` from that directory.
-Check the packaged hash against the tested hash. On Linux, `sha256sum` is
-an alternative. A changed build needs fresh verification.
+### Version and release notes
+
+- Use the version in `package.json` as the release version. For an approved
+  new version, choose `MAJOR.MINOR.PATCH` for breaking changes, features, or
+  fixes respectively, and update the matching version in `package-lock.json`
+  before building. `npm version <version> --no-git-tag-version` updates both
+  without making a commit or tag. An approved release can later use the
+  matching `v<version>` tag. The save schema version in `src/save.js` is separate.
+- Draft `RELEASE-NOTES.md` locally in the candidate directory from the changes
+  since the last verified download. Include the version and source commit,
+  player-visible changes (or say there are none), save compatibility, known
+  limitations, checks run, the download and checksum filenames, and the
+  verified recovery reference. Label a rehearsal as such; it is not a release.
+- Before publishing, have the owner confirm the license for original project
+  material. Check that each distributed copy carries the required notices for
+  bundled dependencies and fonts, including font subsets. Only use outside
+  images or sounds that are public domain or dedicated to the public domain
+  under CC0. Record their sources and retain the
+  [historical image credits](../assets/history/SOURCES.md). Upstream licenses
+  remain separate from the project license. If notices change the HTML,
+  verify the new bytes before packaging.
+
+### Package the tested bytes
+
+Record the SHA-256 of `dist/GrandCyclissimo.html` before browser testing.
+Do not rebuild it between testing and packaging. After checks pass, set
+`tested_sha256` below to the recorded hash and use a fresh directory under
+the ignored `dist/`:
+
+```sh
+(
+    set -eu
+    tested_sha256='paste the SHA-256 recorded before the smoke test'
+    candidate_dir=dist/release-vX.Y.Z
+    test "$(shasum -a 256 dist/GrandCyclissimo.html | cut -d ' ' -f 1)" = "$tested_sha256"
+    mkdir "$candidate_dir"
+    cp dist/GrandCyclissimo.html "$candidate_dir/GrandCyclissimo.html"
+    cmp dist/GrandCyclissimo.html "$candidate_dir/GrandCyclissimo.html"
+    cd "$candidate_dir"
+    printf '%s  GrandCyclissimo.html\n' "$tested_sha256" > SHA256SUMS.txt
+    shasum -a 256 -c SHA256SUMS.txt
+)
+```
+
+On Linux, `sha256sum` can be used in place of `shasum -a 256`. A checksum
+mismatch stops packaging. Keep the exact verified HTML and its checksum
+together, with the notes and any required distribution notices.
 
 Record in the handoff or candidate report: stable commit and playable hash;
 candidate source commit or base commit plus uncommitted changes; candidate
@@ -98,10 +137,24 @@ missing required check leaves the candidate unready for promotion.
   with explicit approval for that action. Bring changes to `main` through a
   reviewed pull request. If source or candidate bytes change after validation,
   verify the affected checks again before promotion.
-- For rollback, identify a verified earlier playable and hash. Check
-  save-format compatibility with synthetic data. Prepare a rollback candidate
-  in a separate worktree and use the same approval process; keep newer saves
-  safe and avoid rewriting history.
+
+### Recover a previous playable
+
+1. Identify the previous verified release artifact or the commit with the
+   previous playable, and obtain its recorded SHA-256. Keep the current
+   playable and newer saves backed up outside the repository.
+2. In a separate task worktree, copy the archived HTML into a fresh recovery
+   directory. To recover the tracked bytes by commit, use
+   `git show "${previous_commit}:play/GrandCyclissimo.html" > "$recovery_dir/GrandCyclissimo.html"`
+   with `previous_commit` and `recovery_dir` set. Compare with the recorded
+   hash; never substitute a rebuild for a verified artifact. If there is no
+   prior checksum record, do not treat the extracted file as already verified.
+3. Open the recovered HTML in a clean Chrome profile and try importing a
+   synthetic save exported by the newer build. If the older build cannot
+   load the save, keep the original save intact and report the incompatibility.
+4. Record the recovery commit, checksum and checks. Present the verified
+   recovery file for approval. If approved later, restore it through a
+   reviewed change without rewriting history or moving an existing tag.
 
 ## OpenCode
 
