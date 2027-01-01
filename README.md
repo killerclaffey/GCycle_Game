@@ -25,15 +25,28 @@ Save files can contain rider settings, personal records and recent ride history.
 
 ## Build
 
-From the repository root, with Node.js 20 or newer:
+From the repository root, with Node.js 24 or newer (Node 20.19+ and 22.13+ also work with the development tools):
 
     npm ci
     npm run build      # writes dist/GrandCyclissimo.html
-    npm test           # levels, saves, controllers, gears, ride physics
+    npm run test:fast  # saves, physics, workouts, bikes, controllers, and other core logic
+    npm test           # same core checks, then the longer race simulation
 
-Run browser checks from the repository root after building. They default to `/usr/bin/google-chrome`; set `CHROME` if Chrome is installed elsewhere. For example, on macOS, run the simulated Bluetooth trainer check with:
+### Browser smoke test
 
-    CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" node test/ble.mjs
+Run `npm run build` first, then `npm run test:smoke` to run the Playwright menu test against `dist/GrandCyclissimo.html`. Chrome defaults to `/usr/bin/google-chrome`; set `CHROME` to the executable path if it is installed elsewhere. For example, on macOS:
+
+    CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" npm run test:smoke
+
+The menu test uses a fresh browser profile and writes screenshots to `shots/`.
+
+### Local quality checks
+
+- `npm run check:syntax`: parse JavaScript in `src/`, `test/`, `tools/`, and the root build and lint scripts with Node.
+- `npm run lint`: use ESLint to catch issues such as duplicate keys, unreachable code and unsafe optional chaining. It does not autofix or enforce a new style on existing code.
+- `npm run check:types`: run TypeScript in no-emit mode on `src/util.js`, a JavaScript pilot with JSDoc annotations.
+
+For new files, use the defaults in `.editorconfig`: UTF-8, LF line endings, a final newline, and two-space indentation for JavaScript and JSON. Follow the surrounding style when editing existing files.
 
 ## Where things are
 
