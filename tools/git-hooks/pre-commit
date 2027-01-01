@@ -1,0 +1,6 @@
+#!/bin/sh
+
+if [ "$(git symbolic-ref --quiet HEAD)" = refs/heads/main ]; then
+    printf '%s\n' 'Direct commits on main are blocked. Work on a task branch in a separate Git worktree.' >&2
+    exit 1
+fi

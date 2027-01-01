@@ -6,3 +6,11 @@ shots
 *.fit
 *.tcx
 .env*
+
+# Personal game saves, numbered browser downloads, and dated backups
+Grand Cyclissimo save.json
+Grand Cyclissimo save ([0-9]*).json
+Grand Cyclissimo save, kept *.json
+Cycletropolis save.json
+Cycletropolis save ([0-9]*).json
+Cycletropolis save, kept *.json

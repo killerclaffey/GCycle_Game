@@ -50,7 +50,9 @@ jobs:
           version=$(node -p "require('./package.json').version")
           test "$RELEASE_TAG" = "v$version"
       - run: npm ci
+      - run: npm run check:syntax
       - run: npm run lint
+      - run: npm run check:types
       - run: npm test
       - run: npm run package
       - name: Check the downloadable game is up to date
