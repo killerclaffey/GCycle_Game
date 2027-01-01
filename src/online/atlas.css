@@ -1,0 +1,24 @@
+/* Only the embedded game receives the host's resolved theme. The road HUD
+   keeps its own contrast over changing skies, snow and shadows. */
+html[data-atlas] {
+ --night:14,26,38; --ink:#edf3f8; --dim:#c9d9e8; --ln:#7fa8c9;
+ --salmon:#ffd23e; --sun:#ffd23e; --ui:system-ui,sans-serif;
+ --panel:#22374d; --action:#ffd23e; --label:#0e1a26;
+}
+html[data-atlas="light"] #menu .side:has(.otabs) {
+ --panel:#fff; --ink:#0e1a26; --dim:#4a4438; --ln:#857a57;
+ --ice:#0e1a26; --action:#0e1a26; --label:#fff; --salmon:#0057b8;
+ --good:#255b31; --bad:#a63e11;
+}
+html[data-atlas] #menu .side:has(.otabs) {
+ color:var(--ink); background:var(--panel); border-radius:10px;
+ padding:16px; box-shadow:0 6px 22px #0003; --dis:system-ui,sans-serif;
+}
+html[data-atlas] .side:has(.otabs) .mh h1 {font-size:24px}
+html[data-atlas] .side .otabs {gap:4px 16px}
+html[data-atlas] .side .otabs button {font:600 16px/1.2 var(--ui); min-height:44px}
+html[data-atlas] #menu .side:has(.otabs) .btn:not(.q) {
+ background:var(--action); color:var(--label); min-height:44px; font:600 16px var(--ui);
+}
+html[data-atlas] .side:has(.otabs) .fld input {border:1px solid var(--ln);border-radius:8px;padding:10px;min-width:0}
+html[data-atlas] .side:has(.otabs) select option {background:var(--panel);color:var(--ink)}

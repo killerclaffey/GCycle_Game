@@ -5,9 +5,16 @@ if(parent===window||!document.referrer){
 }else{
  window.keep=new Promise(resolve=>{
   const origin=new URL(document.referrer).origin;
+  function applyTheme(value){
+   if(value==='dark'||value==='light')document.documentElement.dataset.atlas=value;
+  }
+  addEventListener('message',e=>{
+   if(e.source===parent&&e.origin===origin&&e.data?.type==='cyclissimo-theme')applyTheme(e.data.theme);
+  });
   function init(e){
    if(e.source!==parent||e.origin!==origin||e.data?.type!=='cyclissimo-load')return;
    removeEventListener('message',init);
+   applyTheme(e.data.theme);
    window.rideSession={progress:e.data.progress,origin};
    resolve();
   }
