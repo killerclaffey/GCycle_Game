@@ -2,11 +2,9 @@
 
 # Grand Cyclissimo
 
-[![CI](https://github.com/killerclaffey/GCycle_Game/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/killerclaffey/GCycle_Game/actions/workflows/ci.yml)
-
 A 3D riding game for smart trainers. It runs in one HTML file in Google Chrome or Microsoft Edge, with nothing to install.
 
-**[Play in your browser](https://killerclaffey.github.io/GCycle_Game/)** or download [the standalone game](https://github.com/killerclaffey/GCycle_Game/releases/latest/download/GrandCyclissimo.html) (or [`play/GrandCyclissimo.html`](play/GrandCyclissimo.html)) and open it in desktop Chrome or Edge. New riders start with 750 Spare Change. Buy your first bike in the Bike Shop, then connect a trainer over Bluetooth or ANT+ USB, or ride with the keyboard.
+**Play:** download [`play/GrandCyclissimo.html`](play/GrandCyclissimo.html) and open it in desktop Chrome or Edge. Wake your trainer and choose **Connect** under **Options → Devices** (over Bluetooth or ANT+ USB), or choose **Ride with the keyboard**. New riders start with 750 Spare Change to buy their first bike in the Bike Shop.
 
 **[Device setup and troubleshooting](docs/devices.md)** covers the Wattbike Atom, Garmin heart rate, Zwift controllers, platform limits and testing.
 
@@ -51,17 +49,7 @@ The browser checks use Chrome at `/usr/bin/google-chrome` (or `CHROME` if set). 
 
 For new files, use the defaults in `.editorconfig`: UTF-8, LF line endings, a final newline, and two-space indentation for JavaScript and JSON. Follow the surrounding style when editing existing files.
 
-[GitHub Actions](.github/workflows/ci.yml) checks pull requests and pushes to `main`. You can also start a run from the Actions tab. CI compares the build with the downloadable game before running the browser check. If a game change affects the build, run `npm run build` and copy `dist/GrandCyclissimo.html` to `play/GrandCyclissimo.html` in the same change.
-
 ESLint applies its recommended JavaScript rules. The [baseline](eslint-suppressions.json) tracks existing unused variables and redundant assignments by file and rule. Increases fail lint. When you remove an existing violation, run `npx eslint . --prune-suppressions` and commit the reduced baseline.
-
-## Builds and releases
-
-Download **GrandCyclissimo.html** from the [latest stable release](https://github.com/killerclaffey/GCycle_Game/releases/latest) or [rolling preview](https://github.com/killerclaffey/GCycle_Game/releases/tag/preview). Open the HTML file directly in Chrome or Edge. To check a download, save both assets in the same folder and run `sha256sum --check SHA256SUMS` there.
-
-CI keeps each passing build and its checksum as a workflow artifact for 14 days. Pull requests and manual runs with a blank release tag only build and test. Each passing push to the head of `main` refreshes the `preview` prerelease and publishes the tested HTML as the GitHub Pages homepage. Only the release job can write repository contents. The Pages job has separate deployment permissions. Browser saves on Pages are separate from saves in a downloaded copy. Use Options → Save file to transfer progress.
-
-For a stable release, update the package version and lockfile together with `npm version minor --no-git-tag-version` (or the appropriate bump), commit and push to `main`. After CI passes, create a signed tag matching the package version, for example `git tag -s v0.4.0 -m "Release notes here"`. Push that tag with `git push origin v0.4.0`. CI checks the version, reruns the build and tests, then publishes a stable GitHub Release using the tag notes. If publishing failed before creating the release, run CI manually on `main` with the existing tag in `release_tag`. This rebuilds the tagged commit and checks its version before publishing. Use a new version for corrections.
 
 ## Where things are
 
