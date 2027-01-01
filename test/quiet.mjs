@@ -1,6 +1,6 @@
 // Trailville's trails stay quiet: at most two other riders, spaced out, on mountain bikes. Its paved roads get a few more. node test/quiet.mjs [picture]
 import {chromium} from 'playwright-core';
-const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});const p=await b.newPage({viewport:{width:1280,height:720}});let bad=0;p.on('pageerror',e=>{bad++;console.log('ERR',e.stack.slice(0,700));});
+const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});const p=await b.newPage({viewport:{width:1280,height:720}});let bad=0;p.on('pageerror',e=>{bad++;console.log('ERR',e.stack.slice(0,700));});
 await p.addInitScript(()=>localStorage.setItem('cyclissimo.settings',JSON.stringify({world:'trail'})));
 await p.goto(`file://${process.cwd()}/dist/GrandCyclissimo.html?q=low`);await p.waitForFunction('window.GC?.home',null,{timeout:90000});
 const r=await p.evaluate(async()=>{GC.hold(true);GC.setDemo(true);const M=GC.M,out=[];for(const id of['t-the-full-suspension-of-disbelief','t-gravity-of-the-situation','t-coffee-first','t-the-big-ring']){if(id==='roam'){GC.go('roam');GC.startRide();}else{GC.pick(id);GC.startRide();}

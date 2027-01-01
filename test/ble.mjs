@@ -1,7 +1,7 @@
 // End to end: the built game against a simulated FTMS trainer that speaks real bytes
 import {own} from './own.mjs';
 import {chromium} from 'playwright-core';import assert from 'node:assert';
-const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
+const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
 const p=await b.newPage({viewport:{width:640,height:400}});await own(p);p.on('pageerror',e=>{console.log('PAGEERR',e.stack);process.exitCode=1;});
 await p.addInitScript(()=>{const K=window.KICKR={writes:[],power:200,cad:90,controlled:false,busy:0,overlap:0,refuse:false};
  class Ch extends EventTarget{constructor(u){super();this.u=u;}async startNotifications(){this.on=true;return this;}fire(a){if(!this.on)return;this.value=new DataView(new Uint8Array(a).buffer);this.dispatchEvent(new Event('characteristicvaluechanged'));}

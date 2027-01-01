@@ -1,6 +1,6 @@
 // How many riders and walkers are near you in the city, the towns and the country, in each world. node test/crowd.mjs
 import {chromium} from 'playwright-core';
-const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});const p=await b.newPage({viewport:{width:640,height:360}});let bad=0;p.on('pageerror',e=>{bad++;console.log('ERR',e.stack.slice(0,700));});
+const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});const p=await b.newPage({viewport:{width:640,height:360}});let bad=0;p.on('pageerror',e=>{bad++;console.log('ERR',e.stack.slice(0,700));});
 await p.goto(`file://${process.cwd()}/dist/GrandCyclissimo.html?q=medium`);await p.waitForFunction('window.GC?.home',null,{timeout:90000});
 const PLACE=['city','town','edge of town','country','boonies'];
 for(const w of['hub','cloud']){const r=await p.evaluate(async w=>{GC.hold(true);if(GC.M.W!==w)await GC.travel(w);GC.setDemo(true);const N=[0,1,2,3,4].map(()=>({n:0,r:0,w:0,c:0,rm:0}));let pops=0;

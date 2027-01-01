@@ -1,7 +1,7 @@
 // Clicks through the whole game in a real browser: menus, every ride mode, segments, junctions and ways out
 import {own} from './own.mjs';
 import {chromium} from 'playwright-core';import assert from 'node:assert';
-const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});const p=await b.newPage({viewport:{width:1440,height:900}});await own(p);let errs=0;p.on('pageerror',e=>{errs++;console.log('ERR',e.stack.slice(0,500));});p.on('console',m=>['error','warning'].includes(m.type())&&!/ReadPixels/.test(m.text())&&console.log(m.type(),m.text().slice(0,300)));
+const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});const p=await b.newPage({viewport:{width:1440,height:900}});await own(p);let errs=0;p.on('pageerror',e=>{errs++;console.log('ERR',e.stack.slice(0,500));});p.on('console',m=>['error','warning'].includes(m.type())&&!/ReadPixels/.test(m.text())&&console.log(m.type(),m.text().slice(0,300)));
 await p.goto(`file://${process.cwd()}/dist/GrandCyclissimo.html?q=low`);await p.waitForFunction('window.GC',null,{timeout:60000});await p.evaluate(()=>GC.hold(true));
 const shot=async n=>{await p.evaluate(()=>{for(let i=0;i<30;i++)GC.home.tick(.1);for(let i=0;i<3;i++)GC.tickOnly(.05);GC.frame(performance.now());});await p.screenshot({path:`shots/ui-${n}.png`});};
 await shot('ride');for(const t of['home','ride','roam','cave','rider','cafe','log','set']){await p.evaluate(t=>t==='home'?GC.goHome():GC.go(t),t);await shot(t);}
