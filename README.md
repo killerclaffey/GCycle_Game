@@ -87,3 +87,12 @@ For a stable release, update the package version and lockfile together with `npm
 - `tools/`: road network, route and map-drawing scripts
 
 All models, textures and maps are made by the code. The music is original, and the game sounds are made by the scripts in `tools/sound/`. The brands and places are made up, and the bike brands are jokes. The game is not connected to Zwift, Wahoo, SRAM or any bike maker.
+
+## Credits and licenses
+
+Open **Options → Credits** for the notices embedded in every game build.
+The original game code, artwork and audio are from [Grand Cyclissimo](https://github.com/s-pelak/GCycle_App)
+under the [MIT License](LICENSE). The historical photos are [public domain or CC0](assets/history/SOURCES.md).
+Three.js uses its own MIT license. The interface fonts use SIL OFL 1.1.
+The [logo lettering](assets/fonts/README.md) uses modified subsets under OFL 1.1 or Apache 2.0.
+Keep the notices with the game when distributing a copy.

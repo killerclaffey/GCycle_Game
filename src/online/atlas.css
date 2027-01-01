@@ -5,6 +5,7 @@ html[data-atlas] {
  --salmon:#ffd23e; --sun:#ffd23e; --ui:system-ui,sans-serif;
  --panel:#22374d; --action:#ffd23e; --label:#0e1a26;
 }
+html[data-atlas="light"] #credits,
 html[data-atlas="light"] #menu .side:has(.otabs) {
  --panel:#fff; --ink:#0e1a26; --dim:#4a4438; --ln:#857a57;
  --ice:#0e1a26; --action:#0e1a26; --label:#fff; --salmon:#0057b8;

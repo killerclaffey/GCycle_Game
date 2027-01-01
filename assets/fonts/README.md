@@ -1,4 +1,4 @@
-Logo lettering is cut from open fonts under the SIL Open Font License 1.1, a few letters each:
+Logo lettering uses modified font subsets. See [copyright notices](NOTICES.txt), [OFL 1.1](OFL-1.1.txt) and [Apache 2.0](Apache-2.0.txt). Chewy, Permanent Marker and Syncopate use Apache 2.0. The others use OFL 1.1.
 
 - `exl`: orbitron
 - `whinespace`: michroma
@@ -75,5 +75,3 @@ Logo lettering is cut from open fonts under the SIL Open Font License 1.1, a few
 - `wth`: syncopate
 - `pierogi`: oswald
 - `misch`: kanit
-
-License text: https://openfontlicense.org

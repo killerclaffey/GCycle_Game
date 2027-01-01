@@ -6,4 +6,6 @@ os.makedirs('assets/fonts',exist_ok=True)
 for k,(n,w,t) in F.items():
     if ONLY and k not in ONLY:continue
     subprocess.run([sys.executable,'-m','fontTools.subset',f'{sys.argv[1]}/{n}/files/{n}-latin-{w}-normal.woff2','--text='+t,'--flavor=woff2','--layout-features=kern',f'--output-file=assets/fonts/{k}.woff2'],check=True)
-open('assets/fonts/README.md','w').write('Logo lettering is cut from open fonts under the SIL Open Font License 1.1, a few letters each:\n\n'+''.join(f'- `{k}`: {n}\n' for k,(n,w,t) in F.items())+'\nLicense text: https://openfontlicense.org\n')
+from fontnotices import document
+document(F)
+open('assets/fonts/README.md','w').write('Logo lettering uses modified font subsets. See [copyright notices](NOTICES.txt), [OFL 1.1](OFL-1.1.txt) and [Apache 2.0](Apache-2.0.txt). Chewy, Permanent Marker and Syncopate use Apache 2.0. The others use OFL 1.1.\n\n'+''.join(f'- `{k}`: {n}\n' for k,(n,w,t) in F.items()))

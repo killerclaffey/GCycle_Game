@@ -1,0 +1,190 @@
+Each font below was modified by subsetting it for logo lettering. GC Lettering names identify renamed subsets.
+
+chewy  ·  Apache-2.0  ·  puff
+Copyright (c) 2010 by Font Diner, Inc DBA Sideshow. All rights reserved.
+
+permanent-marker  ·  Apache-2.0  ·  bs
+Copyright (c) 2010 by Font Diner, Inc. All rights reserved.
+
+syncopate  ·  Apache-2.0  ·  wth
+Copyright (c) 2010 by Brian J. Bonislawsky DBA Astigmatic (AOETI). All rights reserved. Available under the Apache 2.0 licence.
+http://www.apache.org/licenses/LICENSE-2.0.html
+
+abril-fatface  ·  OFL-1.1  ·  bat
+Copyright (c) 2011, Copyright (c) 2011, TypeTogether (www.type-together.com), with Reserved Font Names "Abril" and "Abril Fatface"
+
+alfa-slab-one  ·  OFL-1.1  ·  big
+Copyright 2016 The Alfa Slab One Project Authors (http://www.jmsole.cl | info@jmsole.cl), with Reserved Font Name "Alfa Slab".
+
+anton  ·  OFL-1.1  ·  maxx, old
+Copyright 2020 The Anton Project Authors (https://github.com/googlefonts/AntonFont.git)
+
+archivo-black  ·  OFL-1.1  ·  capitalized, havoc, scoot
+Copyright 2017 The Archivo Black Project Authors (https://github.com/Omnibus-Type/ArchivoBlack)
+
+audiowide  ·  OFL-1.1  ·  sph
+Copyright (c) 2012 by Brian J. Bonislawsky DBA Astigmatic (AOETI) (astigma@astigmatic.com), with Reserved
+Font Name "Audiowide"
+
+black-ops-one  ·  OFL-1.1  ·  gg
+Copyright 2022 The PinyonScript Project Authors (https://github.com/SorkinType/Black-Ops)
+
+bowlby-one  ·  OFL-1.1  ·  kinda
+Copyright (c) 2011 by vernon adams (vern@newtypography.co.uk), with Reserved Font Names "Bowlby" "Bowlby One" and "Bowlby One SC". This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: http://scripts.sil.org/OFL
+
+bungee  ·  OFL-1.1  ·  slow
+Copyright 2023 The Bungee Project Authors (https://github.com/djrrb/Bungee)
+
+chakra-petch  ·  OFL-1.1  ·  ind
+Copyright 2018 The Chakra Petch Project Authors (https://github.com/m4rc1e/Chakra-Petch.git)
+
+chango  ·  OFL-1.1  ·  guack
+Copyright (c) 2011 Fontstage (info@fontstage.com), with Reserved Font Name "Chango"
+
+cinzel  ·  OFL-1.1  ·  col
+Copyright 2020 The Cinzel Project Authors (https://github.com/NDISCOVER/Cinzel)
+
+comfortaa  ·  OFL-1.1  ·  garb
+Copyright 2011 The Comfortaa Project Authors (https://github.com/alexeiva/comfortaa), with Reserved Font Name "Comfortaa".
+
+days-one  ·  OFL-1.1  ·  alleged
+Copyright (c) 2009 by Alexander Kalachev, Alexey Maslov, Jovanny Lemonad. All rights reserved.
+
+dela-gothic-one  ·  OFL-1.1  ·  heavy, zz
+Copyright 2020 The Dela Gothic Project Authors (https://github.com/syakuzen/DelaGothic)
+
+exo-2  ·  OFL-1.1  ·  divot, shim
+Copyright 2013 The Exo 2 Project Authors (https://github.com/googlefonts/Exo-2.0)
+
+fredoka  ·  OFL-1.1  ·  crump
+Copyright 2016 The Fredoka Project Authors (https://github.com/hafontia/Fredoka-One)
+
+fugaz-one  ·  OFL-1.1  ·  torq
+Copyright (c) 2011 by LatinoType Limitada (info@latinotype.com),  with Reserved Font Names "Fugaz" and "Fugaz One"
+
+goldman  ·  OFL-1.1  ·  snz
+Copyright 2018 The Goldman Project Authors (https://github.com/magictype/goldman)
+
+graduate  ·  OFL-1.1  ·  nope
+Copyright 2012 The Graduate Project Authors (https://github.com/etunni/graduate) with Reserved Font Name "Graduate"
+
+josefin-sans  ·  OFL-1.1  ·  resv
+Copyright 2010 The Josefin Sans Project Authors (https://github.com/ThomasJockin/JosefinSansFont-master), with Reserved Font Name "Josefin Sans".
+
+jost  ·  OFL-1.1  ·  allow
+Copyright 2020 The Jost Project Authors (https://github.com/indestructible-type/Jost)
+
+kanit  ·  OFL-1.1  ·  misch
+Copyright 2020 The Kanit Project Authors (https://github.com/cadsondemak/kanit)
+
+kaushan-script  ·  OFL-1.1  ·  good
+Copyright (c) 2011, Pablo Impallari (www.impallari.com|impallari@gmail.com),
+Copyright (c) 2011, Igino Marini. (www.ikern.com|mail@iginomarini.com),
+with Reserved Font Name Kaushan Script.
+
+krona-one  ·  OFL-1.1  ·  med
+Copyright (c) 2011, Sorkin Type Co (www.sorkintype.com) with Reserved Font Name "Krona".
+
+lilita-one  ·  OFL-1.1  ·  decaf
+Copyright (c) 2011 Juan Montoreano (juan@remolacha.biz), with Reserved Font Names "Lilita One"
+
+limelight  ·  OFL-1.1  ·  jone
+Copyright (c) 2010 by Sorkin Type Co with Reserved Font Name Limelight.
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+lobster  ·  OFL-1.1  ·  bia
+Copyright 2010 The Lobster Project Authors (https://github.com/impallari/The-Lobster-Font), with Reserved Font Name "Lobster".
+
+michroma  ·  OFL-1.1  ·  frac, whinespace
+Copyright 2011 The Michroma Project Authors (https://github.com/googlefonts/Michroma-font)
+
+nunito  ·  OFL-1.1  ·  loaf
+Copyright 2014 The Nunito Project Authors (https://github.com/googlefonts/nunito)
+
+orbitron  ·  OFL-1.1  ·  cspd, exl
+Copyright 2018 The Orbitron Project Authors (https://github.com/theleagueof/orbitron), with Reserved Font Name: "Orbitron".
+
+oswald  ·  OFL-1.1  ·  pierogi
+Copyright 2016 The Oswald Project Authors (https://github.com/googlefonts/OswaldFont)
+
+outfit  ·  OFL-1.1  ·  sir
+Copyright 2021 The Outfit Project Authors (https://github.com/Outfitio/Outfit-Fonts)
+
+oxanium  ·  OFL-1.1  ·  pw
+Copyright 2019 The Oxanium Project Authors (https://github.com/sevmeyer/oxanium)
+
+pacifico  ·  OFL-1.1  ·  champ
+Copyright 2018 The Pacifico Project Authors (https://github.com/googlefonts/Pacifico)
+
+paytone-one  ·  OFL-1.1  ·  oy
+Copyright 2011 The Paytone Project Authors (https://github.com/googlefonts/paytoneFont)
+
+philosopher  ·  OFL-1.1  ·  willy
+Copyright 2011 The Philosopher Project Authors (https://github.com/alexeiva/philosopher)
+
+playfair-display  ·  OFL-1.1  ·  grov, vic
+Copyright 2017 The Playfair Display Project Authors (https://github.com/clauseggers/Playfair-Display), with Reserved Font Name "Playfair Display".
+
+racing-sans-one  ·  OFL-1.1  ·  zip
+Copyright (c) 2012, Pablo Impallari (www.impallari.com|impallari@gmail.com) and Rodrigo Fuenzalida (www.rfuenzalida.com), with Reserved Font Name Racing Sans.
+
+rammetto-one  ·  OFL-1.1  ·  kfc
+Copyright 2011 The Rammetto Project Authors (https://github.com/googlefonts/RammettoFont), with Reserved Font Name Rammetto.
+
+righteous  ·  OFL-1.1  ·  jel
+Copyright (c) 2011 by Brian J. Bonislawsky DBA Astigmatic (AOETI) (astigma@astigmatic.com), with Reserved
+Font Name "Righteous"
+
+rubik-wet-paint  ·  OFL-1.1  ·  stain
+Copyright 2020 The Rubik Filtered Project Authors (https://github.com/NaN-xyz/Rubik-Filtered)
+
+russo-one  ·  OFL-1.1  ·  blamed, noobhurt, wolv
+Copyright (c) 2011-2012, Jovanny Lemonad (jovanny.ru), with Reserved Font Name "Russo"
+
+rye  ·  OFL-1.1  ·  phil
+Copyright (c) 2010 by Sorkin Type Co with Reserved Font Name Rye.
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is copied below, and is also available with a FAQ at: http://scripts.sil.org/OFL
+
+saira  ·  OFL-1.1  ·  pin, shwal
+Copyright 2020 The Saira Project Authors (https://github.com/Omnibus-Type/Saira)
+
+saira-stencil-one  ·  OFL-1.1  ·  fallout, rink
+Copyright 2019 The Saira Stencil Project Authors (https://github.com/Omnibus-Type/Saira)
+
+shrikhand  ·  OFL-1.1  ·  winn
+Copyright (c) 2015 Jonny Pinhorn (jonpinhorn.typedesign@gmail.com)
+
+sora  ·  OFL-1.1  ·  lore
+Copyright 2019 The Sora Project Authors (https://github.com/sora-xor/sora-font)
+
+staatliches  ·  OFL-1.1  ·  closed, gath, prov
+Copyright 2018 The Staatliches Project Authors (https://github.com/googlefonts/staatliches)
+
+syne  ·  OFL-1.1  ·  argo
+Copyright 2019 The Syne Project Authors (https://gitlab.com/bonjour-monde/fonderie/syne-typeface)
+
+tilt-neon  ·  OFL-1.1  ·  neon
+Copyright 2019 The Tilt Project Authors (https://github.com/googlefonts/Tilt-Fonts)
+
+titan-one  ·  OFL-1.1  ·  socks
+Copyright (c) 2011 Rodrigo Fuenzalida (hello@rfuenzalida.com), with Reserved Font Name "Titan One"
+
+titillium-web  ·  OFL-1.1  ·  ched, incon, scram
+Copyright (c) 2009-2011 by Accademia di Belle Arti di Urbino and students of MA course of Visual design. Some rights reserved.
+
+unbounded  ·  OFL-1.1  ·  ditch
+Copyright 2022 The Unbounded Project Authors (https://github.com/googlefonts/unbounded)
+
+uncial-antiqua  ·  OFL-1.1  ·  rib
+Copyright (c) 2011 by Brian J. Bonislawsky DBA Astigmatic (AOETI) (astigma@astigmatic.com), with Reserved
+Font Name "Uncial Antiqua"
+
+varela-round  ·  OFL-1.1  ·  nerd
+Copyright 2023 The Varela Round Project Authors (https://github.com/alefalefalef/Varela-Round-Hebrew/), with Reserved Font Names 'Varela' and 'Varela Round'.
+
+yeseva-one  ·  OFL-1.1  ·  karen
+Copyright 2012 The Yeseva One Project Authors (lemonad@jovanny.ru), with Reserved Font Name "Yeseva".
