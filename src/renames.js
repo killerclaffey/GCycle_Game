@@ -1,6 +1,6 @@
 // IDs and saved-game fields that have been renamed. A saved game from before is brought up to date here, so nothing is lost.
 // Every ID is now its name from the game: 'superSaga' is the Loredale Super Saga. To rename one again, add the old ID here.
-// The game's earlier names. These are the only places they are still written down.
+// The game's earlier names. Apart from one check in keep.js, which runs before this, they are only written down here.
 export const OLD_APP='cycletropolis',OLD_PREFIX='rainshadow.',OLD_FILE='Cycletropolis save.json',OLD_DB='cycletropolis';
 const OLD_KEYS={'cycletropolis.owner':'cyclissimo.owner','cycletropolis.before-load':'cyclissimo.before-load'};
 // moves everything the browser keeps to its new name. What is already under the new name is left alone
