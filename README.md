@@ -4,26 +4,36 @@
 
 A 3D riding game for smart trainers. It runs in one HTML file in Google Chrome or Microsoft Edge, with nothing to install.
 
-**Play:** download [`play/GrandCyclissimo.html`](play/GrandCyclissimo.html) and open it in Chrome. Connect a trainer over Bluetooth, or ride with the keyboard.
+**Play:** download [`play/GrandCyclissimo.html`](play/GrandCyclissimo.html) and open it in desktop Chrome or Edge. Wake your trainer and choose **Connect** under **Options → Devices**, or choose **Ride with the keyboard**. New riders start with 750 Spare Change to buy their first bike in the Bike Shop.
 
 ## What works
 
 - Bluetooth smart trainers (FTMS), built around the Wahoo KICKR CORE: hills, ERG power and ERG heart rate
-- 24 virtual gears, the same on every bike: one button harder, one easier
+- Virtual shifting: most road and gravel bikes have 24 gears, most mountain bikes have 12, and some bikes have their own gearing
 - Zwift Play, Zwift Click, PlayStation and Xbox controllers
-- One river city, eight towns, 83 routes, free roam, climbs, sprints and power challenges with personal records
+- Routes and free roam across Crankwater Valley, Cloud County and Trailville, with climbs, sprints and power challenges tracked as personal records
+- Races against computer riders, plus workouts, tutorials and FTP tests in the Pain Cave
 - Switch between virtual gears, ERG and heart rate ERG while you ride; the shift buttons move the target
-- Levels and Spare Change, earned from real rides (nothing to spend it on yet)
-- Bikes and wheels that ride differently, and .fit files you can save after a ride
-- Autosave to a file after every ride and purchase, in a folder you pick under Options, Save file
+- Earn levels and Spare Change from real rides. Spend Spare Change on bikes in the Bike Shop, and on wheels, parts and servicing in the Garage
+- Export completed rides as `.fit` or `.tcx` files
+
+## Saves and privacy
+
+Progress is stored in your browser. For a portable backup, open **Options → Save file** in Chrome and choose a folder outside this repository. With folder access granted, the game writes `Grand Cyclissimo save.json` after rides and when you leave the Bike Shop or Garage with changes. Use **Load a save file** to restore a copy or move it to another computer.
+
+Save files can contain rider settings, personal records and recent ride history. Keep personal saves, backups and ride exports outside this public repository. Git ignores the game's standard save and backup names; a renamed copy may still show up in `git status`.
 
 ## Build
 
-    npm install
+From the repository root, with Node.js 20 or newer:
+
+    npm ci
     npm run build      # writes dist/GrandCyclissimo.html
     npm test           # levels, saves, controllers, gears, ride physics
 
-The browser checks in `test/` (`ride1.mjs`, `ble.mjs`, `opts.mjs` and others) drive the built file with a simulated trainer. They need Chrome at `/usr/bin/google-chrome`. Run them from this folder after a build.
+Run browser checks from the repository root after building. They default to `/usr/bin/google-chrome`; set `CHROME` if Chrome is installed elsewhere. For example, on macOS, run the simulated Bluetooth trainer check with:
+
+    CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" node test/ble.mjs
 
 ## Where things are
 
@@ -44,13 +54,12 @@ The browser checks in `test/` (`ride1.mjs`, `ble.mjs`, `opts.mjs` and others) dr
 - `src/parts.js`, `src/studio.js`: the parts you can fit and what each one does, and the studio they are fitted in
 - `src/mapmenu.js`: the 3D map that is the main menu
 - `src/races.js`: the 16 races, what they pay and how the field learns your level. `src/racesim.js` is how the other riders race: bunches, attacks, tired legs, sprints. `src/raceplay.js` puts a race in the game, and `src/race.css` is its look. `test/race.mjs` rides every race with pretend riders and fails if one gets too easy or too hard; `test/raceride.mjs` races one in Chrome
-- `src/medals.js`: every medal you own, in one record
 - `src/rider.js`, `src/social.js`: riders
 - `src/save.js`, `src/autosave.js`: the save file. A new thing kept in the browser has to be added to the list in `src/save.js`, or the tests fail
 - `src/online/`, `server/`: a scaffold for accounts, group rides and PR compares, see [docs/online.md](docs/online.md)
 - `src/map.js`, `src/routes.js`, `src/segs.js`: roads, routes, climbs and sprints
 - `src/world.js`, `src/kit.js`, `src/env.js`, `src/city.js`: land, models, sky, water, towns
-- `src/map.js`, `src/worlds.js`: the world you are in and how to add one. `src/hubmap.js` is Crankwater Valley, `src/cloudmap.js` is Cloud County. A world on the `DRAFT` list in `src/main.js` can be reached by road but is not on the menu yet. Its landmarks on the menu map go in `SITES` in `src/mapmenu.js`, and the road signs to other worlds in `WAYS`. The roads themselves are laid by `tools/ways.mjs`, which runs after a world's network is made
+- `src/map.js`, `src/worlds.js`: the world you are in and how to add one. `src/hubmap.js` is Crankwater Valley, `src/cloudmap.js` is Cloud County, and `src/trailmap.js` is Trailville. A world on the `DRAFT` list in `src/main.js` can be reached by road but is not on the menu yet. Its landmarks on the menu map go in `SITES` in `src/mapmenu.js`, and the road signs to other worlds in `WAYS`. The roads themselves are laid by `tools/ways.mjs`, which runs after a world's network is made
 - `src/house.js`, `src/studio.js`, `src/medal.js`: the house you come home to, the garage and its trophy case. The case reads the saved medals (`src/medals.js`)
 - `tools/`: road network, route and map-drawing scripts
 
