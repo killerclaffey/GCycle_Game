@@ -3,7 +3,15 @@
 import assert from 'node:assert';import {spawn} from 'node:child_process';import os from 'node:os';import * as M from '../src/map.js';import '../src/cloudmap.js';import '../src/trailmap.js';
 import {Path,step} from '../src/sim.js';import * as B from '../src/bikes.js';import * as GA from '../src/garage.js';import {loose} from '../src/surf.js';import {rng} from '../src/util.js';
 import {RACES,KINDS,prize,nextGrit,GRIT} from '../src/races.js';import {Race,courseOf,shelter,shapeOf,T} from '../src/racesim.js';import {award,tally} from '../src/medals.js';
-const N=+process.argv[2]||6,only=process.argv[3],KG=75,FTP=200,REF={road:'spectre',gravel:'gist',mtb:'xc'};
+const N=Number(process.argv[2]??6),only=process.argv[3],KG=75,FTP=200,REF={road:'spectre',gravel:'gist',mtb:'xc'};
+if(!Number.isSafeInteger(N)||N<1){
+ console.error('Usage: node test/race.mjs [positive whole number of seasons] [race id]');
+ process.exit(1);
+}
+if(only!==undefined&&!RACES.some(r=>r.id===only)){
+ console.error(`Unknown race ID: ${only}`);
+ process.exit(1);
+}
 let built='';const pct=x=>(100*x).toFixed(0)+'%';
 function setup(r,ftp=FTP,kg=KG){if(built!==r.w){M.useWorld(r.w);M.buildRoads();built=r.w;}const rt=M.ROUTES.find(q=>q.id===r.route);assert(rt,`${r.id}: no route ${r.route} in ${r.w}`);const p=new Path(rt.legs,true),f=Object.keys(GA.FRAMES).find(k=>GA.FRAMES[k].t===r.bike&&!GA.FRAMES[k].egg),b=GA.build(f),at=s=>{const q=p.at(s,{});return{grade:q.grade,surf:q.edge.surf,loose:loose(q.edge.surf)||q.edge.surf==='cobble',narrow:(q.edge.hw||9)<1.5};};
  return{course:courseOf(p.total,at,s=>B.crrOf(b,s)),ref:{m:B.massOf(b,kg),cda:B.cdaOf(b,kg)}};}
@@ -22,7 +30,21 @@ if(!only){// the pieces
  const a={};assert(award(a,'race','x',3).first);assert(award(a,'race','x',1).better);assert(!award(a,'race','x',2).better);assert.deepEqual(tally(a),[1,1,1]);assert.equal(a['race:x'].m,1);let g=GRIT.start;for(let i=0;i<50;i++)g=nextGrit(g,1,16);assert(g<=GRIT.max);}
 let bad=0;const fail=m=>{bad=1;console.log('FAIL',m);};
 // every race in a process of its own, a few at a time
-if(!only){const todo=[...RACES].sort((a,b)=>(b.km||b.laps*3)-(a.km||a.laps*3)).map(r=>r.id),out={};await Promise.all(Array.from({length:Math.min(8,os.cpus().length)},async()=>{for(let id;id=todo.shift();){out[id]='';const c=spawn(process.execPath,[process.argv[1],N,id,'q']);for(const s of[c.stdout,c.stderr])s.on('data',d=>out[id]+=d);const code=await new Promise(f=>c.on('close',f));if(code)bad=1;}}));for(const r of RACES)console.log(out[r.id].trimEnd());}
+if(!only){
+ const todo=[...RACES].sort((a,b)=>(b.km||b.laps*3)-(a.km||a.laps*3)).map(r=>r.id),out={};
+ await Promise.all(Array.from({length:Math.min(8,os.cpus().length)},async()=>{
+  for(let id;id=todo.shift();){
+   out[id]='';
+   const c=spawn(process.execPath,[process.argv[1],N,id,'q']);
+   for(const s of[c.stdout,c.stderr])s.on('data',d=>out[id]+=d);
+   c.on('error',e=>{out[id]+=`FAIL ${id}: ${e.message}\n`;});
+   const {code,signal}=await new Promise(resolve=>c.on('close',(code,signal)=>resolve({code,signal})));
+   if(code!==0)bad=1;
+   if(signal)out[id]+=`FAIL ${id}: simulation stopped by ${signal}\n`;
+  }
+ }));
+ for(const r of RACES)console.log(out[r.id].trimEnd());
+}
 else for(const r of RACES){if(r.id!==only)continue;const S=setup(r),run=(o,n=N)=>Array.from({length:Math.ceil(n)},(_,i)=>ride(r,S,100+i*7,o)),few=(o,n)=>run(o,n),good=run({}),human=run({human:1}),keen=few({cp:1.06,kick:2.2,human:1},N/2),soft=few({cp:.9,kick:1.7,human:1},N/2),lazy=few({lazy:.65},1);const av=(a,f)=>a.reduce((x,y)=>x+f(y),0)/a.length,pl=a=>a.map(x=>x.place).join(',');
  console.log(`${r.name} (${KINDS[r.kind].n}), ${(good[0].q.D/1000).toFixed(1)} km, ${(av(good,x=>x.t)/60).toFixed(0)} min\n   perfect: ${pl(good)} | human: ${pl(human)} |  weighted ${pct(av(good,x=>x.np))} average ${pct(av(good,x=>x.av))}, over FTP ${(av(good,x=>x.over)/60).toFixed(1)} min | +6%: ${pl(keen)} | -10%: ${pl(soft)} | easy: ${pl(lazy)} | of ${r.n}`);
  // the same rider, eight races in a row, with the field learning from each result

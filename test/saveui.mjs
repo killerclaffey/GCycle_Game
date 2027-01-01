@@ -6,7 +6,12 @@ const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/goog
 // a private folder of the test page stands in for the one a rider picks: Chrome's own picker can not be driven from here
 await c.addInitScript(()=>{window.showDirectoryPicker=async()=>(await navigator.storage.getDirectory()).getDirectoryHandle('saves',{create:true});for(const k of['queryPermission','requestPermission'])FileSystemHandle.prototype[k]=async()=>window.DENY?'denied':'granted';});
 const open=async(u=url)=>{const p=await c.newPage();await own(p);p.on('pageerror',e=>{console.log(e.stack.slice(0,600));bad=1;});await p.goto(u);await p.waitForFunction('window.GC',null,{timeout:120000});await p.evaluate(()=>GC.hold(true));return p;};
-const opts=async(p,t)=>{await p.evaluate(()=>GC.go('set'));await p.click(`[data-o=${t}]`);},ride=(p,n=300)=>p.evaluate(n=>{GC.pick('front-street-crit','day');GC.setDemo(true);GC.startRide();for(let i=0;i<n;i++)GC.tickOnly(.1);GC.endRide();},n),files=p=>p.evaluate(async()=>{const d=await(await navigator.storage.getDirectory()).getDirectoryHandle('saves',{create:true}),o={};for await(const [k,h] of d)o[k]=JSON.parse(await(await h.getFile()).text());return o;}),F='Grand Cyclissimo save.json';
+ const opts=async(p,t)=>{await p.evaluate(()=>GC.go('set'));await p.click(`[data-o=${t}]`);},ride=(p,n=300)=>p.evaluate(n=>{GC.pick('front-street-crit','day');GC.setDemo(true);GC.startRide();for(let i=0;i<n;i++)GC.tickOnly(.1);GC.endRide();},n),files=p=>p.evaluate(async()=>{const d=await(await navigator.storage.getDirectory()).getDirectoryHandle('saves',{create:true}),o={};for await(const [k,h] of d)o[k]=JSON.parse(await(await h.getFile()).text());return o;}),F='Grand Cyclissimo save.json';
+const openFile=async(p,text)=>{
+ const chooser=p.waitForEvent('filechooser');
+ await p.click('[data-sv=open]');
+ await(await chooser).setFiles({name:F,mimeType:'application/json',buffer:Buffer.from(text)});
+};
 const part=process.argv[2];
 if(part!=='online'){const p=await open();await ride(p);ok('spinner shows as the ride ends',await p.evaluate(()=>document.querySelector('#saving.on')?.textContent)==='Saving');await p.evaluate(()=>GC.frame(performance.now()));await p.screenshot({path:'shots/save-spin.png'});await p.waitForSelector('#saving.done');ok('says so when there is no folder yet',await p.textContent('#saving')==='Saved in this browser');await p.click('.modal [data-x]');
 await opts(p,'save');await p.click('[data-sv=choose]');await p.waitForSelector('[data-sv=choose].q');ok('picking a folder saves at once',(await files(p))[F]?.data.rides.length===1);await p.evaluate(()=>GC.frame(performance.now()));await p.screenshot({path:'shots/save-opt.png'});
@@ -17,7 +22,12 @@ await p.evaluate(()=>{for(const k of Object.keys(localStorage))if(k!=='cyclissim
 await p.click('.modal [data-x]');await opts(p,'save');await p.click('[data-sv=back]');await p.waitForSelector('.modal [data-y]');await Promise.all([p.waitForNavigation(),p.click('.modal [data-y]')]);await p.waitForFunction('window.GC');await p.evaluate(()=>GC.hold(true));ok('and one press brings it back',await p.evaluate(()=>JSON.parse(localStorage['cyclissimo.rides']).length)===4);
 // a cleared browser: the folder still has the progress
 await p.evaluate(()=>{localStorage.clear();indexedDB.deleteDatabase('cyclissimo');});await p.reload();await p.waitForFunction('window.GC');await p.evaluate(()=>GC.hold(true));await opts(p,'save');await p.click('[data-sv=choose]');await p.waitForSelector('.modal [data-y]');await p.screenshot({path:'shots/save-load.png'});await p.click('.modal [data-x]');await p.waitForFunction(()=>!document.querySelector('.modal'));await p.waitForSelector('[data-sv=choose].q');await p.waitForTimeout(400);let f=await files(p);ok('keeping an emptier browser keeps a copy of the fuller save',Object.keys(f).length===2&&Object.values(f).some(s=>s.data.rides?.length===4));
-const kept=Object.values(f).find(s=>s.data.rides?.length===4);fs.writeFileSync('/tmp/cyc-save.json',JSON.stringify(kept));{const w=p.waitForEvent('filechooser');await p.click('[data-sv=open]');await(await w).setFiles('/tmp/cyc-save.json');}await p.waitForSelector('.modal [data-y]');await Promise.all([p.waitForNavigation(),p.click('.modal [data-y]')]);await p.waitForFunction('window.GC');await p.evaluate(()=>GC.hold(true));ok('loading a file brings it all back',await p.evaluate(()=>JSON.parse(localStorage['cyclissimo.rides']).length)===4);
+ const kept=Object.values(f).find(s=>s.data.rides?.length===4);
+ const beforeLoad=await p.evaluate(()=>localStorage['cyclissimo.rides']||'[]');
+ await openFile(p,'{');
+ await p.locator('.sb .err').filter({hasText:'That file is not a Grand Cyclissimo save.'}).waitFor();
+ ok('a malformed file leaves browser progress alone',await p.evaluate(()=>localStorage['cyclissimo.rides']||'[]')===beforeLoad);
+ await openFile(p,JSON.stringify(kept));await p.waitForSelector('.modal [data-y]');await Promise.all([p.waitForNavigation(),p.click('.modal [data-y]')]);await p.waitForFunction('window.GC');await p.evaluate(()=>GC.hold(true));ok('loading a file brings it all back',await p.evaluate(()=>JSON.parse(localStorage['cyclissimo.rides']).length)===4);
 await opts(p,'save');await Promise.all([p.waitForNavigation(),p.click('[data-sv=undo]')]);await p.waitForFunction('window.GC');await p.evaluate(()=>GC.hold(true));ok('and undo takes it away again',await p.evaluate(()=>localStorage['cyclissimo.rides']||'[]')==='[]');
 await p.close();}
 /* two riders */
