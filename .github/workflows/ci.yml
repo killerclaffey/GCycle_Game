@@ -53,6 +53,7 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run package
+      - run: node test/public.mjs
       - name: Check the downloadable game is up to date
         run: |
           if ! cmp dist/GrandCyclissimo.html play/GrandCyclissimo.html; then

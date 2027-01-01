@@ -1,7 +1,7 @@
 // autosave after a ride, the spinner, picking a folder, portable download backup, merge vs replace, cross-build restore, loading a save, then two riders in a group ride. node test/saveui.mjs, or add save or online for one half
 import {own} from './own.mjs';
 import {chromium} from 'playwright-core';import http from 'node:http';import fs from 'node:fs';
-const srv=http.createServer((q,r)=>{r.setHeader('content-type','text/html');fs.createReadStream('dist/GrandCyclissimo.html').pipe(r);}).listen(0);await new Promise(r=>srv.once('listening',r));const url=`http://localhost:${srv.address().port}/?q=low&still&online=local`;
+const srv=http.createServer((q,r)=>{r.setHeader('content-type','text/html');fs.createReadStream('dist/prototype/GrandCyclissimo.html').pipe(r);}).listen(0);await new Promise(r=>srv.once('listening',r));const url=`http://localhost:${srv.address().port}/?q=low&still&online=local`;
 const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']}),c=await b.newContext({viewport:{width:1280,height:720},acceptDownloads:true});let bad=0;const ok=(n,v)=>{console.log(v?'ok  ':'FAIL',n);if(!v)bad=1;};fs.mkdirSync('shots',{recursive:true});
 // a private folder of the test page stands in for the one a rider picks: Chrome's own picker can not be driven from here
 await c.addInitScript(()=>{window.showDirectoryPicker=async()=>(await navigator.storage.getDirectory()).getDirectoryHandle('saves',{create:true});for(const k of['queryPermission','requestPermission'])FileSystemHandle.prototype[k]=async()=>window.DENY?'denied':'granted';});

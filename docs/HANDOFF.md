@@ -20,5 +20,5 @@
 
 ## Not finished
 
-- Online play is a scaffold with a pretend server: see `docs/online.md`.
+- Live rides use a relay. Email accounts and friends still use a pretend server: see `docs/online.md`.
 - Trainer and controller support was built against simulated devices. Check on real hardware before trusting it.

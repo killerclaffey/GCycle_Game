@@ -1,10 +1,33 @@
 # Accounts, cloud saves and group rides
 
-This is a scaffold. Everything works between two windows of one browser, against a pretend server. There is no real server yet, and players see none of it: the Online page in Options only appears with `?online=local` in the address.
+## Build boundaries
+
+GitHub Pages, releases and the downloadable HTML use the default solo build.
+No live client, account bridge, server address or multiplayer option ships in it.
+The page blocks network connections. Query parameters cannot enable online play.
+Run `npm run build && node test/public.mjs` to check the boundary.
+
+The separate `node build.mjs bikely` target writes to `dist/bikely/`.
+It runs inside the signed-in app. To test with no external services, build that
+target and run `node test/multiplayer.mjs`. The test simulates the shell and
+relay in Chrome. No contributor needs private infrastructure or credentials.
+
+## Live rides in the embedded build
+
+Choose a bike and route. Open Options → Online, enter a nickname and create
+a ride. Share the code privately with other signed-in riders. Each presses Ride.
+A group holds up to 12 riders and expires when the last connection leaves.
+The shell supplies a single-use ticket. The relay sees the nickname,
+appearance and riding telemetry. Progress shared with the shell is limited
+to version, XP, Spare Change, bikes, wheels and selected bike.
+
+## Local account prototype
+
+The separate email, friend and full-save prototype runs in two windows of one browser.
 
 ## Try it
 
-1. Open the built game with `?online=local` at the end of the address, twice, in two windows of the same browser.
+1. Run `node build.mjs prototype`. Open `dist/prototype/GrandCyclissimo.html` with `?online=local` at the end of the address, twice, in two windows of the same browser.
 2. In each, go to Options, Online, and sign in with any made-up email. The code is shown on screen, because nothing is sent.
 3. In one, press Make a group ride. Join it in the other with the code, then press Ride in both.
 4. Add the friend code `PRACT2` to compare PRs with a made-up rider.
@@ -25,7 +48,7 @@ Keep both windows visible. Chrome stops drawing hidden ones, so a rider in a hid
 | `src/online/screen.js` | The Online page |
 | `server/` | Database tables and rules for the real server. `sh test/schema.sh` checks them |
 
-## Adding the real server
+## Extending the local account prototype
 
 Write one class with the same methods as `LocalBackend`, and return it from `backendFor` in `screen.js`. Errors carry a plain message and, for a save that lost a race, `code: 'conflict'`.
 
@@ -51,4 +74,4 @@ Write one class with the same methods as `LocalBackend`, and return it from `bac
 - Keeping the group together, chat, a results table, and finding public rides
 - Oncoming riders, and riders on side roads
 - Cheating: PRs and positions are whatever a rider's own game says. Friends-only compares can live with that. A public leaderboard needs the server to check rides
-- A message's sender is checked for being in the group, not for being who the message says
+- In the local prototype a message's sender is checked for being in the group, not for being who the message says
