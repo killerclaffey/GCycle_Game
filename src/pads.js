@@ -56,12 +56,16 @@ export const PADACT={up:['Harder gear',[5,7]],down:['Easier gear',[4,6]],left:['
 export const padKind=id=>/054c|dualsense|dualshock|playstation|wireless controller/i.test(id)?'ps':/045e|xbox|xinput/i.test(id)?'xb':'std';
 const NM={ps:['✕','○','□','△','L1','R1','L2','R2','Create','Options','L3','R3','D-pad up','D-pad down','D-pad left','D-pad right','PS','Touchpad'],xb:['A','B','X','Y','LB','RB','LT','RT','View','Menu','Left stick','Right stick','D-pad up','D-pad down','D-pad left','D-pad right','Xbox','Share']};
 export const btnName=(i,k)=>(NM[k]||NM.xb)[i]||'Button '+i;
-export class GamePads{constructor(){this.map={};this.fn=()=>{};this.nav=()=>false;this.held={};this.list=[];this.capture=null;this.onState=()=>{};}
+export class GamePads{constructor(){this.map={};this.fn=()=>{};this.nav=()=>false;this.held={};this.list=[];this.key='';this.capture=null;this.onState=()=>{};}
  btns(a){return this.map[a]||PADACT[a][1];}
  get kind(){return this.list[0]?padKind(this.list[0].id):'xb';}
  get name(){const g=this.list[0];if(!g)return'';const k=padKind(g.id);return k==='ps'?'PlayStation controller':k==='xb'?'Xbox controller':g.id.replace(/\(.*?\)/g,'').trim().slice(0,32)||'Game controller';}
  set(a,i){for(const k in PADACT)this.map[k]=this.btns(k).filter(b=>b!==i);this.map[a]=[i];}
- poll(){let G=[];try{G=[...(navigator.getGamepads?.()||[])].filter(g=>g&&g.connected&&g.buttons.length>9);}catch{}const key=G.map(g=>g.id).join();if(key!==this.key){this.key=key;this.list=G;this.onState();}this.list=G;const now={};for(const g of G){g.buttons.forEach((b,i)=>{if(b.pressed||b.value>.5)now[i]=1;});const x=g.axes[0]||0,y=g.axes[1]||0;if(x<-.6)now.sl=1;if(x>.6)now.sr=1;if(y<-.6)now.su=1;if(y>.6)now.sd=1;}
+ poll(){let raw=null;try{raw=navigator.getGamepads?.();}catch{}
+  let n=0;if(raw)for(let i=0;i<raw.length;i++){const g=raw[i];if(g&&g.connected&&g.buttons.length>9)n++;}
+  if(!n){if(this.key){this.key='';this.list=[];this.held={};this.onState();}return;}
+  const G=[];let key='';for(let i=0;i<raw.length;i++){const g=raw[i];if(g&&g.connected&&g.buttons.length>9){G.push(g);key+=(key?',':'')+g.id;}}
+  if(key!==this.key){this.key=key;this.list=G;this.onState();}this.list=G;const now={};for(const g of G){g.buttons.forEach((b,i)=>{if(b.pressed||b.value>.5)now[i]=1;});const x=g.axes[0]||0,y=g.axes[1]||0;if(x<-.6)now.sl=1;if(x>.6)now.sr=1;if(y<-.6)now.su=1;if(y>.6)now.sd=1;}
   for(const k in now)if(!this.held[k]){const i=isNaN(k)?k:+k;if(this.capture&&typeof i==='number'){const f=this.capture;this.capture=null;f(i);continue;}const dir={12:'up',13:'down',14:'left',15:'right',su:'up',sd:'down',sl:'left',sr:'right',0:'ok',1:'back'}[i];if(dir&&typeof dir==='string'&&!['ok','back'].includes(dir)){const t=performance.now();if(this.dirT&&this.dirT.d===dir&&this.dirT.k!==k&&t-this.dirT.t<140)continue;this.dirT={d:dir,k,t};}if(this.nav(dir,i))continue;if(i==='sl')this.fn('left');else if(i==='sr')this.fn('right');else for(const a in PADACT)if(this.btns(a).includes(i)){this.fn(a);break;}}
   this.held=now;}
  rumble(ms=40,w=.35){for(const g of this.list)g.vibrationActuator?.playEffect?.('dual-rumble',{duration:ms,weakMagnitude:w,strongMagnitude:w*.6})?.catch?.(()=>{});}
