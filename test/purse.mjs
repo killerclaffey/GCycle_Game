@@ -5,4 +5,4 @@ const s=seed([{dist:3e4,up:400,kj:600,segs:[['a',1,2,1],['b',1,2,0]]},{demo:true
 assert.equal(s.xp,rideXp(3e4,400));assert.equal(s.c,600/EARN.kj+EARN.pr+EARN.seg);console.log('purse ok, 30 km with 400 m up is',s.xp,'XP and',s.c,'change');
 
 // steady: an hour of pedaling earns the same whatever the power, and a bit more uphill
-import{trickle,START_CHANGE}from'../src/purse.js';assert.equal(trickle(3600,0),240);assert.equal(trickle(3600,.06),360);assert.equal(START_CHANGE,750);
+import{trickle,START_CHANGE}from'../src/purse.js';assert.equal(trickle(3600,0),120);assert.equal(trickle(3600,.06),180);assert.equal(START_CHANGE,750);

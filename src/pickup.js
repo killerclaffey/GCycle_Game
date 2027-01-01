@@ -1,6 +1,6 @@
 // A gold coin standing in your lane now and then. Ride through it for Spare Change. The first comes early so you learn what it is
 import * as THREE from 'three';
-export const GRAB={first:1200,every:6000,ahead:90,reach:3.2};
+export const GRAB={first:5000,every:25000,ahead:90,reach:3.2};
 export class Pickup{
  constructor(scene){const m=new THREE.MeshStandardMaterial({color:'#f4b740',metalness:.55,roughness:.32,emissive:'#7a4f00'}),g=this.g=new THREE.Group(),c=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.08,24).rotateX(Math.PI/2),m),r=new THREE.Mesh(new THREE.TorusGeometry(.42,.045,8,28),m),h=new THREE.Mesh(new THREE.CylinderGeometry(.16,.16,.1,18).rotateX(Math.PI/2),new THREE.MeshStandardMaterial({color:'#17191c',roughness:.8}));g.add(c,r,h);g.visible=false;scene.add(g);this.next=GRAB.first;this.t=0;this.on=false;}
  reset(){this.next=GRAB.first;this.on=false;this.g.visible=false;}
