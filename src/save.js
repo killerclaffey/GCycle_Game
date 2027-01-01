@@ -5,7 +5,7 @@ import {levelOf} from './purse.js';
 export const VERSION=1,APP='cycletropolis',PREFIX='rainshadow.';
 // Every key the game keeps in the browser is in one of these two lists. test/save.mjs fails when a new one is in neither.
 export const KEYS=['settings','purse','rides','prs','pbs','done','stamps','eggs','kits','wear','padmap','trio','rode-cloud','serial','tricks','trickn','medals','races','training'];
-export const NOT_SAVED=['trlog','devices','ant','intro']; // the trainer log, the remembered Bluetooth devices and having seen the opening film only mean something on this computer
+export const NOT_SAVED=['trlog','devices','ant','profiles','intro']; // the trainer log, the remembered Bluetooth devices and having seen the opening film only mean something on this computer
 const SETS=['done','stamps','eggs','kits','rode-cloud'];
 
 export function collect(ls,at=new Date()){const data={};for(const k of KEYS){const v=ls.getItem(PREFIX+k);if(v!==null)try{data[k]=JSON.parse(v);}catch{}}return{app:APP,v:VERSION,at:at.toISOString(),data};}
