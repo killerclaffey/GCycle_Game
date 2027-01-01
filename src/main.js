@@ -1,6 +1,6 @@
 import {embedded} from './online/embedded.js';
 import {live} from './online/live.js';
-const session=window.rideSession?embedded(window.rideSession):null;
+const session=import.meta.bikely&&window.rideSession?embedded(window.rideSession):null;
 const localStorage=session?.storage??window.localStorage;
 import {snapshot,restore,profilesUI,binding,buttonsUI,pressed,assistance,assistedGrade} from './ride-controls.js';
 import './still.js';import {plan,settle,waiting} from './geopool.js';import {Person,CROWD} from './people.js';import{EARN,levelOf,rideXp,seed,trickle,START_CHANGE}from'./purse.js';
@@ -557,11 +557,14 @@ const tireOf=()=>bike.type==='mtb'&&bike.rub.grade||bike.rub.use,bestLine=m=>m?`
 const BEST=new Map(),bestOn=id=>{const k=M.W+id;if(!BEST.has(k)){const p=new Path(M.ROUTES.find(r=>r.id===id).legs,true),dirt=p.L.reduce((a,g)=>a+(g.e.lvl&&!/paved|brick/.test(g.e.surf)?g.len:0),0)/p.total;BEST.set(k,B.bestWith(p,S.kg,S.ftp*.75,0,dirt>.2?'mtb':undefined));}return BEST.get(k);};
 const fitNote=(r,av)=>{const t=Math.round((r.fitJ||0)/Math.max(60,av));if(r.test||Math.abs(t)<5)return'';return`<p>${t<0?`Your bike and tires suited these roads. They saved you about ${fTs(-t)}.`:`Another bike or tires would suit these roads better. Yours cost you about ${fTs(t)}.`}${t>0&&kind==='route'?` ${bestLine(bestOn(sel))}.`:''}</p>`;};
 const careNote=()=>{const n=WR.needs(wear[S.bike]);return n.length?`<p>Your ${GA.FRAMES[S.bike].n} needs work: ${n.map(k=>WR.JOBS[k].n.toLowerCase()).join(', ')}. The Garage has a stand free.</p>`:'';};
-// the save file and, group rides. The local account demo uses ?online=local
+// Live and prototype rides use separate build targets.
 const ask=(t,h,yes,no)=>new Promise(res=>{const m=el('div','modal',`<div class="card" role="dialog" aria-label="${esc(t)}"><h2>${t}</h2>${h}<div class="row"><button class="btn go" data-y>${yes}</button><button class="btn q" data-x>${no}</button></div></div>`);document.body.append(m);const end=v=>{m.remove();res(v);};m.querySelector('[data-y]').onclick=()=>end(true);m.querySelector('[data-x]').onclick=()=>end(false);m.querySelector('[data-x]').focus();});
 const saver=session?.saver??new Autosave({isDur:isPower,changed:()=>{if(mode==='menu'&&tab==='set'&&optTab==='save')menu();},confirm:ask});
 onStore=k=>saver?.touch?.(k);
-let online=null;function mkOnline(){const b=session?null:backendFor(q0.get('online'));online=(b?makeOnline:live)({backend:b,segs:()=>SEGS,windows:WINDOWS,isDur:isPower,start:()=>({name:S.name==='You'?'Rider':S.name,look:S.look}),refresh:()=>{if(mode==='menu'&&tab==='set'&&optTab==='online')menu();},fmt:{dist:m=>`${fD(m)} ${uD()}`,up:m=>`${fE(m)} ${uE()}`,time:fT,seg:fTs},
+let online=null;function mkOnline(){if(!import.meta.bikely&&!import.meta.prototypeRide)return;
+ const b=import.meta.prototypeRide?backendFor(q0.get('online')):null;
+ if(!b&&!session)return;
+ online=(import.meta.bikely?live:makeOnline)({backend:b,segs:()=>SEGS,windows:WINDOWS,isDur:isPower,start:()=>({name:S.name==='You'?'Rider':S.name,look:S.look}),refresh:()=>{if(mode==='menu'&&tab==='set'&&optTab==='online')menu();},fmt:{dist:m=>`${fD(m)} ${uD()}`,up:m=>`${fE(m)} ${uE()}`,time:fT,seg:fTs},
  here:()=>({world:M.W,route:sel,name:`${M.ROUTES.find(r=>r.id===sel).name} in ${M.NAME}`}),find:g=>`${M.worlds().find(m=>m.k===g.world)?.ROUTES.find(r=>r.id===g.route)?.name||'Free roam'} in ${M.hasWorld(g.world)?M.worldName(g.world):'another world'}`,
  ride(g,i){if(needBike())return false;const go=()=>{startAt=null;const r=M.ROUTES.find(r=>r.id===g.route);kind=r?'route':'free';if(r)sel=r.id;workout='none';useDemo=trainer.state!=='on'&&pedals.state!=='on';demo.on=true;startRide();me.s+=i*4;ride.lapS=me.s;GC.snap();toast(`Group ride: ${g.name}. Riders with a gold name are real.`);};if(!M.hasWorld(g.world)){toast('This build does not have that world.');return false;}g.world===M.W?go():travel(g.world,()=>{S.world=g.world;save();go();});},
  group:{scene,bots,me:()=>me,PH,path:()=>path,riding:()=>mode==='ride'&&!ride.stop,power:()=>powS,cadence:()=>cadS,toast,tag:n=>{const t=el('div','tag');t.textContent=n;$('#hud').prepend(t);return t;}}});}

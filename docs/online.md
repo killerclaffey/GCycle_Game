@@ -1,19 +1,25 @@
 # Accounts, cloud saves and group rides
 
-## Live group rides
+## Build boundaries
 
-Pick a bike and a route. Open Options → Online, enter a nickname and create a ride.
-Share the ten-character code privately. Each rider joins and presses Ride.
-The hosted game uses its own relay. In the standalone HTML, enter the trusted
-server origin (including https://) before connecting. Solo play needs no network.
-Rooms hold up to 12 and expire when the last connection leaves. A dropped
-connection leaves you riding solo. Rejoin from Options after ending the ride.
+GitHub Pages, releases and the downloadable HTML use the default solo build.
+No live client, account bridge, server address or multiplayer option ships in it.
+The page blocks network connections. Query parameters cannot enable online play.
+Run `npm run build && node test/public.mjs` to check the boundary.
 
-The relay sees your nickname, appearance and live riding telemetry. It never
-needs your save. When embedded by Bikely, the game runs with an isolated
-in-memory profile and sends only version, XP, Spare Change, bikes, wheels and
-the selected bike to the parent frame. Other details are session-only.
-Run GAME_URL=https://your-host/cyclissimo/ node test/multiplayer.mjs against a running relay.
+The separate `node build.mjs bikely` target writes to `dist/bikely/`.
+It runs inside the signed-in app. To test with no external services, build that
+target and run `node test/multiplayer.mjs`. The test simulates the shell and
+relay in Chrome. No contributor needs private infrastructure or credentials.
+
+## Live rides in the embedded build
+
+Choose a bike and route. Open Options → Online, enter a nickname and create
+a ride. Share the code privately with other signed-in riders. Each presses Ride.
+A group holds up to 12 riders and expires when the last connection leaves.
+The shell supplies a single-use ticket. The relay sees the nickname,
+appearance and riding telemetry. Progress shared with the shell is limited
+to version, XP, Spare Change, bikes, wheels and selected bike.
 
 ## Local account prototype
 
@@ -21,7 +27,7 @@ The separate email, friend and full-save prototype runs in two windows of one br
 
 ## Try it
 
-1. Open the built game with `?online=local` at the end of the address, twice, in two windows of the same browser.
+1. Run `node build.mjs prototype`. Open `dist/prototype/GrandCyclissimo.html` with `?online=local` at the end of the address, twice, in two windows of the same browser.
 2. In each, go to Options, Online, and sign in with any made-up email. The code is shown on screen, because nothing is sent.
 3. In one, press Make a group ride. Join it in the other with the code, then press Ride in both.
 4. Add the friend code `PRACT2` to compare PRs with a made-up rider.

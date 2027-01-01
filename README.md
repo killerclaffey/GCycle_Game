@@ -41,6 +41,13 @@ The browser check uses Chrome at `/usr/bin/google-chrome` (or `CHROME` if set). 
 
 ESLint applies its recommended JavaScript rules. The [baseline](eslint-suppressions.json) tracks existing unused variables and redundant assignments by file and rule. Increases fail lint. When you remove an existing violation, run `npx eslint . --prune-suppressions` and commit the reduced baseline.
 
+### Contributing without a server
+
+The default build, downloadable HTML and GitHub Pages game are standalone.
+No private account or infrastructure is needed to contribute. The optional
+[embedded build and local test harness](docs/online.md) have separate outputs.
+The public release workflow publishes only the standalone build.
+
 ## Builds and releases
 
 Download **GrandCyclissimo.html** from the [latest stable release](https://github.com/killerclaffey/GCycle_Game/releases/latest) or [rolling preview](https://github.com/killerclaffey/GCycle_Game/releases/tag/preview). Open the HTML file directly in Chrome or Edge. To check a download, save both assets in the same folder and run `sha256sum --check SHA256SUMS` there.

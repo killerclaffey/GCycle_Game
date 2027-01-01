@@ -1,0 +1,17 @@
+// This build requires the Bikely shell. The relay sets frame-ancestors to its exact origin.
+if(parent===window||!document.referrer){
+ window.keep=new Promise(()=>{});
+ addEventListener('DOMContentLoaded',()=>{document.body.textContent='Open Indoor ride in Bikely to play.';});
+}else{
+ window.keep=new Promise(resolve=>{
+  const origin=new URL(document.referrer).origin;
+  function init(e){
+   if(e.source!==parent||e.origin!==origin||e.data?.type!=='cyclissimo-load')return;
+   removeEventListener('message',init);
+   window.rideSession={progress:e.data.progress,origin};
+   resolve();
+  }
+  addEventListener('message',init);
+  parent.postMessage({type:'cyclissimo-ready'},origin);
+ });
+}

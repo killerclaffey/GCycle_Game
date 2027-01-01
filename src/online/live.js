@@ -1,11 +1,19 @@
+import {worlds} from '../map.js';
 import {GroupRide} from './group.js';
 import {cleanLook,cleanName} from './protocol.js';
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
 export function live(c){
- const hosted=location.pathname==='/cyclissimo/';
- const fields={server:hosted?location.origin:'',nickname:'Rider',code:''};
- let socket,room,active=false,error='',timer;
+ const fields={nickname:'Rider',code:''};
+ let socket,room,active=false,error='',timer,request;
+ const origin=window.rideSession.origin;
+ addEventListener('message',e=>{
+  if(e.source!==parent||e.origin!==origin||!request||e.data?.type!=='cyclissimo-ticket'||e.data.request!==request.id)return;
+  const {create,code}=request;
+  request=null;
+  if(!e.data.ticket)return reset('Sign in to Bikely to start a ride.');
+  openRoom(create,code,e.data.ticket);
+ });
  const backend={now:Date.now,channel:()=>({
   send:p=>{if(socket?.readyState===1&&socket.bufferedAmount<8192)socket.send(JSON.stringify(p));},
   close:()=>{}
@@ -14,26 +22,29 @@ export function live(c){
  function reset(msg=''){
   clearTimeout(timer);
   const old=socket;
-  socket=null;room=null;error=msg;active=false;G.leave();old?.close();c.refresh();
+  socket=null;request=null;room=null;error=msg;active=false;G.leave();old?.close();c.refresh();
  }
  function connect(create){
-  if(socket)return;
+  if(socket||request)return;
   const code=fields.code.trim().toUpperCase();
   if(!create&&!/^[A-F0-9]{10}$/.test(code))return reset('Enter the ten characters of the ride code.');
+  request={id:crypto.randomUUID(),create,code};
+  parent.postMessage({type:'cyclissimo-ticket',request:request.id},origin);
+  error='';c.refresh();
+  timer=setTimeout(()=>reset('Connection timed out.'),16000);
+ }
+ function openRoom(create,code,ticket){
   let ws;
-  try{
-   const u=new URL('/cyclissimo/live',fields.server);
-   if(!['http:','https:'].includes(u.protocol)||u.username||u.password)throw Error();
-   u.protocol=u.protocol==='https:'?'wss:':'ws:';
-   ws=new WebSocket(u);
-  }catch{return reset('Enter the server address including https:// or http://.');}
+  try{ws=new WebSocket('wss://'+location.host+'/cyclissimo/live');}
+  catch{return reset('Connection unavailable.');}
+  clearTimeout(timer);
   socket=ws;error='';c.refresh();
   timer=setTimeout(()=>reset('Connection timed out.'),12000);
   ws.onopen=()=>{
    if(socket!==ws)return;
    const {world,route}=c.here();
    ws.send(JSON.stringify({...(create?{type:'create',world,route}:{type:'join',code}),
-    name:cleanName(fields.nickname),look:cleanLook(c.start().look)}));
+    ticket,name:cleanName(fields.nickname),look:cleanLook(c.start().look)}));
   };
   ws.onclose=e=>{
    if(socket!==ws)return;
@@ -48,6 +59,7 @@ export function live(c){
     if(!Array.isArray(p.members)||p.members.length>12||!p.members.every(m=>typeof m?.id==='string')||
       !p.members.some(m=>m.id===p.you)||typeof p.id!=='string'||typeof p.world!=='string'||typeof p.route!=='string')return;
     clearTimeout(timer);
+    if(!worlds().some(w=>w.k===p.world&&w.ROUTES.some(r=>r.id===p.route)))return reset('This course is unavailable.');
     room={...p,name:'Group '+p.id};
     G.id=p.you;
     G.members=new Map(p.members.map(m=>[m.id,m]));
@@ -65,9 +77,8 @@ export function live(c){
     (room?`<div class="svf"><small>Share this ride code</small><b>${esc(room.id)}</b><span>${esc(c.find(room))}</span>
      <span>${room.members.map(m=>esc(cleanName(m.name))).join(', ')}</span></div>
      <div class="row">${button('ride','Ride')}${button('leave','Leave group')}</div>`:
-     socket?'Connecting… '+button('leave','Cancel'):
+     socket||request?'Connecting… '+button('leave','Cancel'):
      `<p class="hint">Anyone with the code can join. Share your nickname, appearance, road position, speed, watts and cadence with up to 11 other riders.</p>
-      ${hosted?'':input('server','Ride server address',200)}
       ${input('nickname','Nickname',18)}
       <p class="hint">Create a ride on ${esc(h.name)}. Pick a different course under Routes.</p>
       ${button('make','Create group ride')}
