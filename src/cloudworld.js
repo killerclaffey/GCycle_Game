@@ -150,7 +150,7 @@ export class CloudWorld extends World{
  shoreline(){const R=rng(31);
   // sailboats, docks and the hot springs
   {const cols=['#ff6f59','#fff3df','#f4b740','#7cd3e0'],B=[[],[],[],[]];let n=0;for(let i=0;i<4000&&n<26;i++){const x=-1300+R()*2700,z=-4300+R()*3700;if(M.shore(x,z)>-55||Math.hypot(x-HOLE[0],z-HOLE[1])<70||z>damZ(x)-50||Object.values(this.spans).length&&this.dRoad(x,z)<60)continue;B[n%4].push([x,z,R()*6,x*.1]);n++;}
-   const I=B.map((l,ci)=>{if(!l.length)return null;const m=new THREE.InstancedMesh(K.sailboat(cols[ci]),this.pm,l.length);m.castShadow=false;m.receiveShadow=true;m.frustumCulled=false;this.root.add(m);return{m,l};}).filter(Boolean);
+   const sm=this.pm2||(this.pm2=mat({side:THREE.DoubleSide}));const I=B.map((l,ci)=>{if(!l.length)return null;const m=new THREE.InstancedMesh(K.sailboat(cols[ci]),sm,l.length);m.castShadow=false;m.receiveShadow=true;m.frustumCulled=false;this.root.add(m);return{m,l};}).filter(Boolean);
    const o=new THREE.Object3D();let wasVis=true;
    this.anim.push((t,pos)=>{const p=pos||U.cam.value,vis=p.x>-2900&&p.x<3000&&p.z>-5900&&p.z<1000;if(!vis){if(wasVis){wasVis=false;for(const b of I)b.m.visible=false;}return;}wasVis=true;
     for(const {m,l} of I){m.visible=true;for(let i=0;i<l.length;i++){const [x,z,ry,ph]=l[i];o.position.set(x,LV+.1+Math.sin(t*.9+ph)*.14,z);o.rotation.set(0,ry,Math.sin(t*.7+ph)*.05,'YXZ');o.scale.setScalar(1.3);o.updateMatrix();m.setMatrixAt(i,o.matrix);}m.instanceMatrix.needsUpdate=true;}});}
