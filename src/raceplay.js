@@ -9,7 +9,7 @@ const names=a=>a.length<2?a[0]:a.slice(0,-1).join(', ')+' and '+a.at(-1);
 export const medalSVG=m=>m?`<svg class="rmed" viewBox="0 0 24 24" role="img" aria-label="${MEDALS[m].n}"><path d="M7 2h4l1 5 1-5h4l-3 9h-4z" fill="#d8dde2"/><circle cx="12" cy="15.500" r="6.500" fill="${MEDALS[m].c}"/><text x="12" y="18.600" text-anchor="middle" font-size="8.500" font-weight="700" fill="#1a1a1a">${m}</text></svg>`:'';
 const ZC=f=>f<=.55?'#9fb6b1':f<=.75?'#7cd3e0':f<=.9?'#8db548':f<=1.05?'#f4b740':f<=1.2?'#ff8f4d':'#ff5a4a';
 export class RacePlay{
- // c: {S,bots,me(),PH,path(),ride(),purse(coins),store,banner,toast,audio(),demo(),fD,uD,fE,uE,start(route),again(id),end(),crowd(),wet(),slope(),bot(i),normP}
+ // c: {S,bots,me(),PH,path(),ride(),pay(spareChange),store,banner,toast,audio(),demo(),fD,uD,fE,uE,start(route),again(id),end(),crowd(),wet(),slope(),bot(i),normP}
  constructor(c){this.c=c;this.sel={};this.q=null;this.st='';this.rec=c.store.get('races',{});this.med=c.medals;this.shape={};}
  /* ---- the list ---- */
  list(w=M.W){return RACES.filter(r=>r.w===w);}
@@ -66,7 +66,7 @@ export class RacePlay{
   const h=`<div class="rh"><b>${line?r.n:i+1}<small>${line?' riders':` of ${r.n}`}</small></b><span>${r.laps>1?`Lap ${lapN} of ${r.laps}`:r.name}<br>${D(left)} to go</span></div>${line||this.msgT>0?`<p class="rm" role="status">${this.msg}</p>`:last?.me?'<p class="rm bad">You are last on the road</p>':''}${rows.map(z=>{const g=z.me?0:q.gap(z);return`<div class="rr${z.me?' me':''}"><i>${T.indexOf(z)+1}</i><span>${z.name}</span>${r.kind==='points'?`<u>${z.pts} ${z.pts===1?'pt':'pts'}</u>`:''}<em>${z.me?'':Math.abs(g)<.15?'with you':g<0?`${sec(g)} up`:`${sec(g)} back`}</em></div>`;}).join('')}`;if(h!==this.key){this.key=h;this.el.innerHTML=h;}}
  /* ---- the finish ---- */
  finish(){const c=this.c,r=this.r,q=this.q,ride=c.ride(),t=q.me.fin??q.t,main=Math.max(...q.ai.map(z=>z.x)),off=q.me.fin!==undefined&&!q.solo&&main-q.me.x>400,res=q.result(),me=res.find(z=>z.me),real=!c.demo()&&!ride.test,place=me.place,had=medalOf(this.med,'race',r.id),pay=real?prize(place,had):0;this.st='done';let first=false,better=false;
-  if(real){const z=this.rec[r.id]||{n:0},n={...z,n:z.n+1,p:Math.min(z.p||99,place),g:+nextGrit(z.g,place,r.n,off).toFixed(3),d:Date.now()};if(!me.out)n.t=+Math.min(z.t||1e9,t).toFixed(1);this.rec[r.id]=n;c.store.set('races',this.rec);if(place<=3&&!me.out||place<=3&&r.kind==='devil'){({first,better}=award(this.med,'race',r.id,place));c.store.set('medals',this.med);}c.coins(pay);}
+  if(real){const z=this.rec[r.id]||{n:0},n={...z,n:z.n+1,p:Math.min(z.p||99,place),g:+nextGrit(z.g,place,r.n,off).toFixed(3),d:Date.now()};if(!me.out)n.t=+Math.min(z.t||1e9,t).toFixed(1);this.rec[r.id]=n;c.store.set('races',this.rec);if(place<=3&&!me.out||place<=3&&r.kind==='devil'){({first,better}=award(this.med,'race',r.id,place));c.store.set('medals',this.med);}c.pay(pay);}
   const w=ride.rows.slice(this.c0).map(a=>a[1]),n=Math.max(1,w.length),av=w.reduce((a,b)=>a+b,0)/n,np=c.normP(ride.rows.slice(this.c0))||av;let s=0,b1=0;for(let i=0;i<w.length;i++){s+=w[i]-(w[i-60]||0);if(i>=59)b1=Math.max(b1,s/60);}ride.name=r.name;ride.race={id:r.id,p:place,n:r.n};
   this.res={r,res,place,t,pay,real,medal:place<=3?place:0,first,better,had,work:{av:Math.round(av),np:Math.round(np),over:w.filter(x=>x>c.S.ftp).length,one:Math.round(b1)}};this.release();c.audio()[place<=3?'play':'fanfare'](place<=3?'level-up':undefined);this.show();}
  // give the riders back to the road

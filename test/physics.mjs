@@ -8,7 +8,7 @@ for(const [k,w] of[['road',2.13],['gravel',2.205],['mtb',2.337]]){const f=Object
 // Virtual gears on a pretend KICKR: brake force from the slope it was sent, at the speed its own wheel turns. The watts at the
 // pedals must be the watts of the virtual gear at every cadence, whatever chainring is on the bike, and each shift must feel alike.
 const kickr=(q,cad,roll)=>{const v=cad*roll/60;return Math.max(0,(85*9.8067*(q.grade+q.crr)+.5*q.cw*v*v)*v);};
-for(const fk of['sfive','gist','fairly'])for(const G of[-.02,0,.05,.09]){const b=GA.build(fk),L=B.gearsOf(b.type),o={circ:b.circ,grade:G,crr:b.crr.road,cda:B.cdaOf(b,75),m:B.massOf(b,75)};const W=L.map(g=>B.gearPower({...o,ratio:g.ratio,cad:80}));
+for(const fk of['five','gist','meh'])for(const G of[-.02,0,.05,.09]){const b=GA.build(fk),L=B.gearsOf(b.type),o={circ:b.circ,grade:G,crr:b.crr.road,cda:B.cdaOf(b,75),m:B.massOf(b,75)};const W=L.map(g=>B.gearPower({...o,ratio:g.ratio,cad:80}));
  console.log(fk,`${G*100}% at 80 rpm:`,W.map((w,i)=>`${i+1}:${w.toFixed(0)}`).join(' '));
  for(const roll of[5.1,7.5])for(const cad of[60,80,95])L.forEach((g,i)=>{const w=B.gearPower({...o,ratio:g.ratio,cad}),q=B.gearSim({...o,ratio:g.ratio,cad:80,roll});if(q.grade<.2&&q.grade>-.1&&q.cw<2.45&&w<900)assert(Math.abs(kickr(q,cad,roll)-w)<Math.max(8,w*.03),`${fk} ${G} gear ${i+1} at ${cad}: ${kickr(q,cad,roll)} for ${w}`);});
  if(G>=0&&b.type!=='mtb'){const st=W.slice(1).map((w,i)=>w/W[i]);assert(Math.max(...st)-Math.min(...st)<.075,'even steps '+st.map(x=>x.toFixed(2)));}}

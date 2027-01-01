@@ -16,7 +16,7 @@ export class CloudFolk{
  // c: {scene,bots,me(),PH,ftp(),path(),world(),toast,banner,fanfare,tag(),win()}
  constructor(c){this.c=c;const add=(r,name,sp)=>{c.scene.add(r.g);r.g.visible=false;const b={r,name,sp,off:1,wkg:3,ph:{v:0,m:80,cda:.32,crr:.006},s:0,lat:1.7,home:1.7,t:0,cad:90,tag:c.tag(name),p:{},vis:false,gap:1e6,by:this};c.bots.push(b);return b;};
   {const g=new THREE.Group(),lean=new THREE.Group(),m=new THREE.Mesh(dale(),mat({side:THREE.DoubleSide}));m.castShadow=m.receiveShadow=true;lean.add(m);g.add(lean);this.dale=add({g,lean,look:{},near(){},update(dt,v){m.position.y=Math.abs(Math.sin((this.q=(this.q||0)+dt*17)))*.02;},setLook(){},setMood(){}},'Dale','dale');this.dale.draw=1.9;this.dale.len=5.1;}
-  const {name:_,...L}=TUMBLE;this.gang=TW.map(([n,l],i)=>add(new Rider({...L,...l,fid:'sfive',own:1,bike:['#8f5f38','#c2473c','#6f7f5a','#d9b67a'][i]},{bot:true}),n,'gang'));
+  const {name:_,...L}=TUMBLE;this.gang=TW.map(([n,l],i)=>add(new Rider({...L,...l,fid:'five',own:1,bike:['#8f5f38','#c2473c','#6f7f5a','#d9b67a'][i]},{bot:true}),n,'gang'));
   this.star=add(new Rider({fc:2,skin:'#f0cdb0',hair:'#17120f',style:'short',jersey:'#2f62b5',accent:'#2f62b5',pattern:'plain',shorts:'#1a1c22',helmet:'#2f62b5',socks:'#1a1c22',bike:'#d5dade',build:'slim',fid:'session'},{bot:true}),'Star Schlep','star');
   {const h=this.star.r.hd,m=h.material;for(const s of[-1,1]){const e=new THREE.Mesh(K.paint(new THREE.ConeGeometry(.0125,.048,8),'#f0cdb0'),m);e.position.set(s*.083,.026,-.016);e.rotation.set(-.25,0,-s*.32);h.add(e);}}
   this.all=[this.dale,...this.gang,this.star];this.reset();}

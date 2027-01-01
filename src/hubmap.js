@@ -1,4 +1,4 @@
-// Cycletropolis and the country around it: an original map. x = east, z = south, metres.
+// Crankwater and the country around it: an original map. x = east, z = south, metres.
 import {NET} from './net.js';
 import {clamp,lerp,sstep,fbm,ridge,vnoise,hash2} from './util.js';
 export const HALF=6144, CELL=8, N=HALF*2/CELL+1;

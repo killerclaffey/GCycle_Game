@@ -4,7 +4,7 @@
 
 A 3D riding game for smart trainers. It runs in one HTML file in Google Chrome or Microsoft Edge, with nothing to install.
 
-**Play:** download [`play/Cycletropolis.html`](play/Cycletropolis.html) and open it in Chrome. Connect a trainer over Bluetooth, or ride with the keyboard.
+**Play:** download [`play/GrandCyclissimo.html`](play/GrandCyclissimo.html) and open it in Chrome. Connect a trainer over Bluetooth, or ride with the keyboard.
 
 ## What works
 
@@ -20,7 +20,7 @@ A 3D riding game for smart trainers. It runs in one HTML file in Google Chrome o
 ## Build
 
     npm install
-    npm run build      # writes dist/Cycletropolis.html
+    npm run build      # writes dist/GrandCyclissimo.html
     npm test           # levels, saves, controllers, gears, ride physics
 
 The browser checks in `test/` (`ride1.mjs`, `ble.mjs`, `opts.mjs` and others) drive the built file with a simulated trainer. They need Chrome at `/usr/bin/google-chrome`. Run them from this folder after a build.
@@ -37,7 +37,8 @@ The browser checks in `test/` (`ride1.mjs`, `ble.mjs`, `opts.mjs` and others) dr
 - `src/medals.js`: the medals you have won
 - `src/keep.js`: makes sure the saved game is there when the game is opened as a file
 - `src/bikes.js`, `src/sim.js`: gears, shift feel, ride physics
-- `src/garage.js`, `src/bikekit.js`, `src/logos.js`: bikes, wheels and their logos
+- `src/garage.js`, `src/bikekit.js`, `src/logos.js`: bikes, wheels and their logos. Everything about one bike (name, price, numbers, shape, colors, top tier) is one entry in `src/garage.js`. Its ID is its name, so `superSaga` is the Loredale Super Saga
+- `src/renames.js`: IDs and saved-game fields that have been renamed. Rename an ID and add the old one here, or saved games lose it
 - `src/showroom.js`, `src/cloth.js`, `src/covers.js`: the Bike Shop and the Garage, and the sheets the bikes hide under
 - `src/wear.js`: how bikes wear and get dirty as you ride, and what a service puts right
 - `src/parts.js`, `src/studio.js`: the parts you can fit and what each one does, and the studio they are fitted in

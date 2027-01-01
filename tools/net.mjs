@@ -29,7 +29,7 @@ const R=(id,a,b,ro={},o={},via=[])=>{const P=[N[a],...via,N[b]];let p=[];for(let
 // cut a finished road at the point nearest q and put a junction there
 const cut=(id,k,q)=>{const i=E.findIndex(e=>e.id===id),e=E[i],p=e.raw;let b=1e12,n=0;p.forEach((v,j)=>{const d=(v[0]-q[0])**2+(v[1]-q[1])**2;if(j>4&&j<p.length-5&&d<b){b=d;n=j;}});N[k]=p[n].map(v=>Math.round(v*2)/2);const {raw,p:_,...o}=e;const A=[...p.slice(0,n),N[k]],B=[N[k],...p.slice(n+1)];E.splice(i,1,{...o,id,b:k,p:pack(A),raw:A},{...o,id:id+'x',a:k,p:pack(B),raw:B});};
 
-// ---------- Cycletropolis: a small river town on a point of land between two rivers. Only the main streets are ridden.
+// ---------- Crankwater: a small river town on a point of land between two rivers. Only the main streets are ridden.
 const G=(u,v)=>M.fromGrid(0,u,v).map(q=>Math.round(q*2)/2);
 Object.assign(N,{Fa:G(0,-384),Fm:G(0,-192),Fb:G(0,64),Ca:G(128,-384),Cb:G(128,64),Se:[284,-108],So:[112,372],Wm:[-322,-300],Wf:[-338,14],Ww:[-778,40],Ea:[446,-140]});
 const city={city:1,mg:.1},av=(n,o)=>({name:n,...city,...o}),rd=(n,o)=>({name:n,...o});
