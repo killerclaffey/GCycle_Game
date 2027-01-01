@@ -64,7 +64,7 @@
   },
   "src/cloudworld.js": {
     "no-unused-vars": {
-      "count": 15
+      "count": 14
     }
   },
   "src/cockpit.js": {
@@ -129,7 +129,7 @@
   },
   "src/hubmap.js": {
     "no-unused-vars": {
-      "count": 4
+      "count": 1
     }
   },
   "src/intro.js": {
@@ -154,7 +154,7 @@
   },
   "src/main.js": {
     "no-unused-vars": {
-      "count": 16
+      "count": 12
     },
     "no-useless-assignment": {
       "count": 1
@@ -221,11 +221,6 @@
       "count": 5
     }
   },
-  "src/sim.js": {
-    "no-unused-vars": {
-      "count": 1
-    }
-  },
   "src/social.js": {
     "no-unused-vars": {
       "count": 2
@@ -264,24 +259,11 @@
   "src/trickui.js": {
     "no-unused-vars": {
       "count": 2
-    },
-    "no-useless-assignment": {
-      "count": 1
-    }
-  },
-  "src/verge.js": {
-    "no-unused-vars": {
-      "count": 2
     }
   },
   "src/weather.js": {
     "no-unused-vars": {
       "count": 1
-    }
-  },
-  "src/world.js": {
-    "no-unused-vars": {
-      "count": 4
     }
   },
   "src/wrap.js": {
