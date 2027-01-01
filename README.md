@@ -25,6 +25,8 @@ Save files can contain rider settings, personal records and recent ride history.
 
 ## Build
 
+Use a separate task worktree for development. See [Development and release candidates](docs/development.md) for the worktree, validation, promotion, and rollback workflow.
+
 From the repository root, with Node.js 24 or newer (Node 20.19+ and 22.13+ also work with the development tools):
 
     npm ci
@@ -38,7 +40,7 @@ Run `npm run build` first, then `npm run test:smoke` to run the Playwright menu 
 
     CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" npm run test:smoke
 
-The menu test uses a fresh browser profile and writes screenshots to `shots/`.
+The menu test uses a fresh browser profile and writes screenshots to `shots/`. Other browser checks in `test/`, such as `ble.mjs` and `opts.mjs`, also use the built file and simulate devices where applicable.
 
 ### Local quality checks
 
