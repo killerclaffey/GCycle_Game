@@ -51,6 +51,20 @@ are separate controls and require owner approval. A worktree shares Git refs
 and history with the stable checkout; keep all Git write operations within
 the task's authorization.
 
+## Check build repeatability
+
+Use the same source and `package-lock.json` for both builds. Record the OS and
+architecture, `node --version`, and `npm --version`; use those same versions
+for both runs.
+
+1. Start without a `dist/GrandCyclissimo.html` from an earlier build. Run
+   `npm ci` and `npm run build`. Move the first HTML to a fresh scratch path.
+2. Run `npm ci` and `npm run build` again in the same task worktree. Compare
+   both HTML files with `cmp` and record their SHA-256 checksums. A mismatch
+   means the builds are not repeatable under these conditions.
+3. Smoke-test the second build in place and confirm its checksum is unchanged
+   afterward. Keep that exact HTML if it becomes a release candidate.
+
 ## Validate and keep the exact candidate
 
 For a game change, build and test inside the task worktree. At minimum run

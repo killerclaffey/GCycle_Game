@@ -1,50 +1,36 @@
 # Current handoff
 
-## Phase 4: regression coverage and test runners
+## Phase 5: reproducible builds
 
-- Worktree: `GCycle_Development/phase-4`, branch `setup/phase-4`, based on
-  `007e46e` (Phases 1–3 combined). See the
-  [development workflow](docs/development.md) for worktree isolation,
-  validation, and playable promotion.
-- `test/race.mjs` rejects invalid season counts and unknown race IDs. An
-  interrupted race subprocess now fails the full simulation run.
-- New regression cases cover merging overlapping saves into the newest 60
-  rides and rejecting a malformed import without changing browser progress.
-  The browser save test passes synthetic files to Chrome from memory instead
-  of writing to a shared temporary filename.
-- Gameplay and `play/GrandCyclissimo.html` are unchanged. Keep real saves and
-  exports outside the public repo.
-
-## Commands and prerequisites
-
-- Run `npm ci` in the worktree. Use Node 24+ (or 20.19+ on Node 20, or 22.13+
-  on Node 22). ESLint and TypeScript are development-only dependencies.
-- `npm run test:fast` runs the eight core scripts, including saves and physics.
-  `npm test` runs those same scripts in order, followed by the existing
-  three-season race simulation.
-- `npm run build` writes `dist/GrandCyclissimo.html`. Run it before
-  `npm run test:smoke`, which uses the existing Playwright menu test and writes
-  screenshots under `shots/`. Chrome defaults to `/usr/bin/google-chrome`.
-  On macOS use
-  `CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" npm run test:smoke`.
-- With the same build and `CHROME` setting, `node test/saveui.mjs` runs the
-  synthetic save and local group-ride browser checks. Append `save` or
-  `online` to run only that part.
-- `npm run check:syntax` parses 208 JavaScript files with Node. `npm run lint`
-  runs a small set of ESLint correctness rules. `npm run check:types` checks
-  the JSDoc in `src/util.js` in strict no-emit mode. EditorConfig sets
-  whitespace defaults for new files.
+- Worktree: `GCycle_Development/phase-5`, branch `setup/phase-5`, based on
+  Phase 4 commit `0196512`. `build.mjs` now sorts bundled font filenames
+  before embedding them so filesystem enumeration cannot reorder the CSS.
+  The [development workflow](docs/development.md#check-build-repeatability)
+  documents how to repeat the check.
+- The source game, `package-lock.json`, and `play/GrandCyclissimo.html` are
+  unchanged. No dependencies were added.
 
 ## Verification
 
-- On macOS with Node v26.15.0: clean `npm ci --offline --no-audit --no-fund`
-  passed with the existing esbuild install-script policy warning. Syntax,
-  lint, type checks, `git diff --check`, and `npm test` passed, including all
-  16 races. The race runner returned a failure for bad arguments and when a
-  race subprocess was deliberately terminated.
-- The clean build, menu smoke test, and both halves of `test/saveui.mjs`
-  passed with Chrome 159.0.8154.113. The built HTML matched
-  `play/GrandCyclissimo.html` byte for byte. Real hardware was not tested.
+- macOS 27.2.1 (arm64), Node v26.15.0, npm 11.21.3. Both runs started with
+  no existing `dist/GrandCyclissimo.html` and used `npm ci --offline --no-audit
+  --no-fund` followed by `npm run build`. npm emitted the existing esbuild
+  install-script policy warning; both builds succeeded.
+- Both builds (`dist/reproducibility/first.html` and
+  `dist/GrandCyclissimo.html`), an extra build with reversed font enumeration
+  (`dist/reproducibility/reversed-fonts.html`), and the tracked playable
+  matched byte for byte. Their SHA-256 is
+  `b7b0752d311cd9899168f404a674fc1b2833d2f2341c9b45cc7f3f7595a3f222`.
+  The unchanged lockfile SHA-256 is
+  `f4f0af614d917f1a42135cf92999f4a34621febe06ff42c8cd491e8209d91a5e`.
+- The second clean build passed the menu smoke test (`menu ok`) in
+  Chrome 159.0.8154.113:
+  `CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" npm run test:smoke`.
+  Its checksum was unchanged afterward. Syntax, lint and `git diff --check`
+  also passed. Other platforms and toolchain versions were not checked.
+- Phase 4 passed the full logic suite and the synthetic browser save and
+  local group-ride tests. These and real hardware checks were not run in
+  Phase 5.
 
 ## Follow-up
 
