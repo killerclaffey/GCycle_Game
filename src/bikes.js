@@ -44,7 +44,7 @@ export function rideTime(path,b,kg,P,wet=0){const m=massOf(b,kg),cda=cdaOf(b,kg)
 let REP=null;
 const reps=()=>REP??=(()=>{const mean=(L,k,d=0)=>L.reduce((a,x)=>a+(x[k]??d),0)/L.length,B={},T={};
  for(const k in FRAMES){const f=FRAMES[k];if(f.spec!=='fun'&&!f.egg)(B[f.t+' '+f.spec]??=[]).push(build(k));}
- for(const k in TIRES)if(k!=='stock'&&['road','gravel','mtb'].includes(TIRES[k].t))(T[TIRES[k].t+' '+(TIRES[k].use||TIRES[k].grade)]??=[]).push({...TIRES[k],...rubber({road:'regular',gravel:'gist',mtb:'goody'}[TIRES[k].t],k)});
+ for(const k in TIRES)if(k!=='stock'&&['road','gravel','mtb'].includes(TIRES[k].t))(T[TIRES[k].t+' '+(TIRES[k].use||TIRES[k].grade)]??=[]).push({...TIRES[k],...rubber({road:'spectre',gravel:'gist',mtb:'twoShoes'}[TIRES[k].t],k)});
  const o=[];for(const q in B){const [t,spec]=q.split(' '),b=B[q];for(const r in T){const [t2,u]=r.split(' ');if(t2!==t)continue;const L=T[r],sm=mean(L,'sm',1),ro=mean(L,'ro',1),c=n=>mean(b.map(x=>x.crr),n);
   o.push({use:u,b:{type:t,spec,kg:mean(b,'kg')+mean(L,'kg'),cda:mean(b,'cda'),eff:1,crr:{road:c('road')*sm,gravel:c('gravel')*ro,cobble:c('cobble')*ro,trail:c('trail')*ro},rub:{use:L[0].use,grade:L[0].grade,w:mean(L,'w'),g:mean(L,'g')}}});}}
  return o;})();

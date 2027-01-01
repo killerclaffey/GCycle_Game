@@ -1,8 +1,8 @@
 Logo lettering is cut from open fonts under the SIL Open Font License 1.1, a few letters each:
 
 - `exl`: orbitron
-- `park`: michroma
-- `part`: archivo-black
+- `whinespace`: michroma
+- `capitalized`: archivo-black
 - `sir`: outfit
 - `lore`: sora
 - `ditch`: unbounded
@@ -43,14 +43,14 @@ Logo lettering is cut from open fonts under the SIL Open Font License 1.1, a few
 - `winn`: shrikhand
 - `snz`: goldman
 - `grov`: playfair-display
-- `pain`: russo-one
-- `ally`: days-one
+- `noobhurt`: russo-one
+- `alleged`: days-one
 - `willy`: philosopher
 - `frac`: michroma
 - `sph`: audiowide
 - `pin`: saira
 - `oy`: paytone-one
-- `nuke`: saira-stencil-one
+- `fallout`: saira-stencil-one
 - `jone`: limelight
 - `stain`: rubik-wet-paint
 - `closed`: staatliches

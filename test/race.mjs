@@ -3,7 +3,7 @@
 import assert from 'node:assert';import {spawn} from 'node:child_process';import os from 'node:os';import * as M from '../src/map.js';import '../src/cloudmap.js';import '../src/trailmap.js';
 import {Path,step} from '../src/sim.js';import * as B from '../src/bikes.js';import * as GA from '../src/garage.js';import {loose} from '../src/surf.js';import {rng} from '../src/util.js';
 import {RACES,KINDS,prize,nextGrit,GRIT} from '../src/races.js';import {Race,courseOf,shelter,shapeOf,T} from '../src/racesim.js';import {award,tally} from '../src/medals.js';
-const N=+process.argv[2]||6,only=process.argv[3],KG=75,FTP=200,REF={road:'regular',gravel:'gist',mtb:'xc'};
+const N=+process.argv[2]||6,only=process.argv[3],KG=75,FTP=200,REF={road:'spectre',gravel:'gist',mtb:'xc'};
 let built='';const pct=x=>(100*x).toFixed(0)+'%';
 function setup(r,ftp=FTP,kg=KG){if(built!==r.w){M.useWorld(r.w);M.buildRoads();built=r.w;}const rt=M.ROUTES.find(q=>q.id===r.route);assert(rt,`${r.id}: no route ${r.route} in ${r.w}`);const p=new Path(rt.legs,true),f=Object.keys(GA.FRAMES).find(k=>GA.FRAMES[k].t===r.bike&&!GA.FRAMES[k].egg),b=GA.build(f),at=s=>{const q=p.at(s,{});return{grade:q.grade,surf:q.edge.surf,loose:loose(q.edge.surf)||q.edge.surf==='cobble',narrow:(q.edge.hw||9)<1.5};};
  return{course:courseOf(p.total,at,s=>B.crrOf(b,s)),ref:{m:B.massOf(b,kg),cda:B.cdaOf(b,kg)}};}

@@ -74,23 +74,23 @@ const makeStorage=({persistResult=true}={})=>{
  };
 };
 
-const ride=(d,name='Crit')=>({name,date:new Date(d).toISOString(),t:600,dist:5000,up:40,av:210,np:220,kj:126,demo:false,segs:[],bike:'endure'});
+const ride=(d,name='Crit')=>({name,date:new Date(d).toISOString(),t:600,dist:5000,up:40,av:210,np:220,kj:126,demo:false,segs:[],bike:'spectre'});
 
 // 1. Mirroring writes to IDB + OPFS and rotates previous copy into mirror_prev
 {
- const ls=makeLS({purse:{xp:500,c:400,b:['endure'],w:['aged']},rides:[ride('2026-12-01')],stamps:['port']});
+ const ls=makeLS({purse:{xp:500,spareChange:400,bikes:['spectre'],wheels:['aged50']},rides:[ride('2026-12-01')],stamps:['port']});
  const idb=makeIDB(),storage=makeStorage();
  const mirror=new SaveMirror({ls,idb,storage,debounceMs:10});
  const ok1=await mirror.mirror();
  assert.equal(ok1,true,'first mirror write succeeds');
  assert(storage._files.has(OPFS_FILE),'OPFS backup written');
- const kv=idb._dbs.get('cycletropolis').get('kv');
+ const kv=idb._dbs.get('cyclissimo').get('kv');
  assert(typeof kv.get(MIRROR_KEY)==='string','IDB mirror stored');
  assert.equal(verify(JSON.parse(kv.get(MIRROR_KEY))),'ok','mirrored save passes integrity check');
 
  // Add a second ride -> previous snapshot moves to mirror_prev
  ls.setItem(PREFIX+'rides',JSON.stringify([ride('2026-12-02'),ride('2026-12-01')]));
- ls.setItem(PREFIX+'purse',JSON.stringify({xp:900,c:500,b:['endure','regular'],w:['aged']}));
+ ls.setItem(PREFIX+'purse',JSON.stringify({xp:900,spareChange:500,bikes:['spectre','five'],wheels:['aged50']}));
  await mirror.mirror();
  assert(typeof kv.get(PREV_KEY)==='string','previous mirror rotated to mirror_prev');
  assert.equal(parse(kv.get(PREV_KEY)).data.rides.length,1);
@@ -110,7 +110,7 @@ const ride=(d,name='Crit')=>({name,date:new Date(d).toISOString(),t:600,dist:500
  const res=await mirror.restoreIfEmpty();
  assert.equal(res.restored,true);
  assert.equal(collect(ls).data.rides.length,2);
- assert.deepEqual(collect(ls).data.purse.b,['endure','regular']);
+ assert.deepEqual(collect(ls).data.purse.bikes,['spectre','five']);
 
  // 4. Partial localStorage (settings kept, rides lost) reports 'partial' and does NOT silently overwrite
  ls.removeItem(PREFIX+'rides');
@@ -129,7 +129,7 @@ const ride=(d,name='Crit')=>({name,date:new Date(d).toISOString(),t:600,dist:500
 
 // 6. Intentional reset suppresses stale recovery
 {
- const ls=makeLS({purse:{xp:500,c:400,b:['endure']},rides:[ride('2026-12-01')]});
+ const ls=makeLS({purse:{xp:500,spareChange:400,bikes:['spectre']},rides:[ride('2026-12-01')]});
  const idb=makeIDB(),storage=makeStorage();
  const mirror=new SaveMirror({ls,idb,storage});
  await mirror.mirror();
@@ -142,7 +142,7 @@ const ride=(d,name='Crit')=>({name,date:new Date(d).toISOString(),t:600,dist:500
 
 // 7. Persistent storage request + debounced schedule/flush
 {
- const ls=makeLS({purse:{xp:200,c:600,b:['endure']}});
+ const ls=makeLS({purse:{xp:200,spareChange:600,bikes:['spectre']}});
  const idb=makeIDB(),storage=makeStorage({persistResult:true});
  const mirror=new SaveMirror({ls,idb,storage,debounceMs:50});
  assert.equal(await mirror.checkPersisted(),false);
@@ -150,15 +150,15 @@ const ride=(d,name='Crit')=>({name,date:new Date(d).toISOString(),t:600,dist:500
  mirror.schedule();
  mirror.schedule();
  await mirror.flush();
- const kv=idb._dbs.get('cycletropolis').get('kv');
- assert.equal(parse(kv.get(MIRROR_KEY)).data.purse.b[0],'endure');
+ const kv=idb._dbs.get('cyclissimo').get('kv');
+ assert.equal(parse(kv.get(MIRROR_KEY)).data.purse.bikes[0],'spectre');
 }
 
 // 8. Cross-build persistence & merge simulation: Build A -> portable JSON -> Build B (new isolated origin)
 {
  const buildA=makeLS({
-  settings:{name:'Rider A',kg:68,ftp:265,units:'km',bike:'sfive'},
-  purse:{xp:3200,c:1150,b:['endure','sfive'],w:['aged','aero']},
+  settings:{name:'Rider A',kg:68,ftp:265,units:'km',bike:'five'},
+  purse:{xp:3200,spareChange:1150,bikes:['spectre','five'],wheels:['aged50','fourOhSure']},
   rides:[ride('2026-12-01','Valley Loop')],
   prs:{bigblue:{t:39.2,w:440,n:3,d:1}},
   pbs:{5:910,60:450},
@@ -176,8 +176,8 @@ const ride=(d,name='Crit')=>({name,date:new Date(d).toISOString(),t:600,dist:500
 
  // Build C already rode a new ride & bought a gravel bike before importing Build A's backup -> merge keeps both!
  const buildC=makeLS({
-  settings:{name:'Rider A',kg:68,ftp:270,units:'km',bike:'asparagus'},
-  purse:{xp:400,c:300,b:['asparagus'],w:['aged']},
+  settings:{name:'Rider A',kg:68,ftp:270,units:'km',bike:'cumference'},
+  purse:{xp:400,spareChange:300,bikes:['cumference'],wheels:['aged50']},
   rides:[ride('2026-12-05','New Build Ride')],
   stamps:['kettle'],
  });
@@ -185,11 +185,24 @@ const ride=(d,name='Crit')=>({name,date:new Date(d).toISOString(),t:600,dist:500
  apply(buildC,merged);
  const final=collect(buildC).data;
  assert.equal(final.rides.length,2,'both builds rides kept');
- assert.deepEqual([...final.purse.b].sort(),['asparagus','endure','sfive'],'both builds bikes kept');
+ assert.deepEqual([...final.purse.bikes].sort(),['cumference','five','spectre'],'both builds bikes kept');
  assert.deepEqual([...final.stamps].sort(),['kettle','moss','port'],'both builds stamps kept');
  assert.equal(final.purse.xp,3200,'highest XP kept');
  assert.equal(final.settings.ftp,270,'newer build settings kept');
  assert.equal(final.training.own.length,1,'custom workouts preserved');
+}
+
+// 9. Legacy v1 Cycletropolis backup migrates & merges cleanly into v2 Grand Cyclissimo build
+{
+ const legacyV1=JSON.stringify({
+  app:'cycletropolis',v:1,at:'2026-12-01T12:00:00.000Z',
+  data:{settings:{bike:'regular',wh:{road:'aged'}},purse:{xp:1500,c:820,b:['regular','sfive'],w:['aged']},rides:[ride('2026-12-01','Legacy Ride')]},
+ });
+ const upgraded=parse(legacyV1);
+ assert.equal(upgraded.app,'grand-cyclissimo');
+ assert.equal(upgraded.v,2);
+ assert.deepEqual(upgraded.data.purse.bikes,['spectre','five']);
+ assert.equal(upgraded.data.purse.spareChange,820);
 }
 
 console.log('save-persistence ok');

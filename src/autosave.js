@@ -1,17 +1,18 @@
 // Autosave: when a ride ends, or the rider leaves the shop or garage with something changed, the whole save goes to one file in a folder the rider picked, with a wheel turning in the corner.
 // Progress is always kept in the browser (localStorage + IndexedDB rolling mirror) as well. The save file is what survives new builds, a cleared browser, or a new computer.
 import {KEYS,collect,parse,apply,about,ahead,merge,heal,hasProgress} from './save.js';
-import {SaveMirror,kvOp} from './save-mirror.js';
-export const FILE='Grand Cyclissimo save.json',OLD='Cycletropolis save.json';export const UNDO='cycletropolis.before-load';
+import {OLD_FILE,OLD_DB} from './renames.js';
+import {SaveMirror,kvOp,MIRROR_KEY,PREV_KEY} from './save-mirror.js';
+export const FILE='Grand Cyclissimo save.json',UNDO='cyclissimo.before-load';
 const WHEEL=`<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20" fill="none" stroke="currentColor" stroke-width="5"/><g stroke="currentColor" stroke-width="1.800">${Array.from({length:10},(_,i)=>{const a=i*Math.PI/5;return`<path d="M24 24L${(24+18*Math.cos(a)).toFixed(1)} ${(24+18*Math.sin(a)).toFixed(1)}"/>`;}).join('')}</g><circle cx="24" cy="24" r="4" fill="currentColor"/><path d="M24 4a20 20 0 0117.300 10" fill="none" stroke="#ff6f59" stroke-width="5"/></svg>`;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),wait=ms=>new Promise(r=>setTimeout(r,ms));
 const KEY_SET=new Set(KEYS);
 // the picked folder is remembered in IndexedDB, the one place a folder can be kept
-const db=(mode,f)=>kvOp(mode,f);
+const db=(mode,f,name)=>kvOp(mode,f,globalThis.indexedDB,name);
 
 const summaryLine=(label,q)=>{
  const a=about(q);
- const parts=[`level ${a.level}`,`${a.coins.toLocaleString('en-US')} Spare Change`];
+ const parts=[`level ${a.level}`,`${a.spareChange.toLocaleString('en-US')} Spare Change`];
  if(a.bikes)parts.push(`${a.bikes} ${a.bikes===1?'bike':'bikes'}`);
  parts.push(`${a.rides} ${a.rides===1?'ride':'rides'}`);
  parts.push(`${a.prs} PRs`);
@@ -33,6 +34,8 @@ const askMerge=(title,html,no='Cancel')=>new Promise(res=>{
  m.querySelector('[data-m]').focus();
 });
 
+// a folder or mirror saved before the game was renamed is remembered under the old name: bring it across
+async function oldFolder(){if(typeof indexedDB==='undefined'||typeof indexedDB.databases!=='function')return;if(!(await indexedDB.databases()).some(d=>d.name===OLD_DB))return;for(const k of['dir','wrote',MIRROR_KEY,PREV_KEY]){if(await db('readonly',s=>s.get(k))!==undefined)continue;const v=await db('readonly',s=>s.get(k),OLD_DB);if(v!==undefined)await db('readwrite',s=>s.put(v,k));}}
 export class Autosave{
  // o: {isDur(id), changed(), confirm(title,html,yes,no) -> Promise<boolean>}
  constructor(o){
@@ -52,6 +55,7 @@ export class Autosave{
  }
 
  async _boot(){
+  await oldFolder().catch(()=>{});
   const [d,persisted]=await Promise.all([db('readonly',s=>s.get('dir')).catch(()=>null),this.mirror.checkPersisted()]);
   this.persisted=persisted;
   if(d){
@@ -94,7 +98,6 @@ export class Autosave{
   this.dirty=false;this.folderSave=null;this.backupSave=null;this.lost=false;
   return Promise.all([this.mark(null),this.mirror.markReset()]);
  }
-
  // Chrome forgets the permission when the game closes, unless the rider chose "Allow on every visit". Asking needs a recent click
  async allowed(ask){if(!this.dir)return this.ok=false;const m={mode:'readwrite'};let p=await this.dir.queryPermission(m);if(p!=='granted'&&ask)try{p=await this.dir.requestPermission(m);}catch{}return this.ok=p==='granted';}
  // a ride ended, or something changed in the shop or garage. Saves that come close together wait their turn
@@ -106,7 +109,7 @@ export class Autosave{
   catch(e){this.err=e.name==='NotFoundError'?'The save folder is gone. Pick it again.':`The save file could not be written (${e.message}).`;msg='Saved in this browser only';}
   await wait(Math.max(0,1500-(performance.now()-t)));this.spin(msg,true);this.o.changed();}
  // the game had another name for a while: a save from then is read when there is no newer one
- async read(){for(const n of[FILE,OLD])try{return await(await(await this.dir.getFileHandle(n)).getFile()).text();}catch(e){if(e.name!=='NotFoundError')throw e;}return null;}
+ async read(){for(const n of[FILE,OLD_FILE])try{return await(await(await this.dir.getFileHandle(n)).getFile()).text();}catch(e){if(e.name!=='NotFoundError')throw e;}return null;}
  async put(name,text){const h=await this.dir.getFileHandle(name,{create:true}),w=await h.createWritable();try{await w.write(text);}catch(e){await w.abort().catch(()=>{});throw e;}await w.close();}
  // The file may hold progress this browser does not have. If this browser wrote that file itself, its own progress has been lost: Chrome
  // sometimes opens a game file with empty storage (see keep.js). The file then stays the good one and only gains the new ride.
@@ -120,7 +123,7 @@ export class Autosave{
  async sync(){try{if(this.folderSave)await this.load(this.folderSave,'Newer save in your folder');else await this.back();}catch(e){this.err=e.message;}this.o.changed();}
  async recover(){try{if(this.backupSave)await this.load(this.backupSave,'Recover browser backup?');}catch(e){this.err=e.message;}this.o.changed();}
  async saveNow(){await this.save();if(!this.err&&!this.lost)this.notice=this.dir?'Saved to your folder.':'Saved in this browser.';this.o.changed();}
- async choose(){let d;try{d=await showDirectoryPicker({id:'cycletropolis',mode:'readwrite',startIn:'documents'});}catch(e){if(e.name==='AbortError')return;this.err=e.message;this.o.changed();return;}
+ async choose(){let d;try{d=await showDirectoryPicker({id:'cyclissimo',mode:'readwrite',startIn:'documents'});}catch(e){if(e.name==='AbortError')return;this.err=e.message;this.o.changed();return;}
   this.dir=d;this.ok=true;this.err='';this.notice='';this.folderSave=null;await db('readwrite',s=>s.put(d,'dir')).catch(()=>{});this.mirror.requestPersist().then(p=>{this.persisted=p;}).catch(()=>{});
   try{const t=await this.read();if(t){let s=null;try{s=parse(t);}catch{}if(s&&ahead(s,collect(localStorage),this.o.isDur)&&await this.load(s,'There is already a save in this folder','Keep what I have here'))return;}await this.write(true);}catch(e){this.err=`The save file could not be written (${e.message}).`;}this.o.changed();}
  async again(){if(await this.allowed(true))try{await this.write();this.err='';this.notice='';}catch(e){this.err=e.message;}this.o.changed();}
@@ -158,7 +161,7 @@ export class Autosave{
   const bA=this.backupSave&&about(this.backupSave);
   const stats=[`${cur.bikes} ${cur.bikes===1?'bike':'bikes'}`,`${cur.rides} ${cur.rides===1?'ride':'rides'}`,`${cur.prs} PRs`,`${cur.medals} ${cur.medals===1?'medal':'medals'}`,`${cur.stamps} ${cur.stamps===1?'stamp':'stamps'}`].join(' · ');
   const tiers=['Browser storage','IndexedDB backup',...(this.persisted?['Persistent']:[]),...(this.dir&&this.ok?['Auto-sync folder']:[])].join(' · ');
-  return`<div class="svf"><small>Your progress</small><b>Level ${cur.level} · ${cur.coins.toLocaleString('en-US')} Spare Change</b><span>${stats}</span></div>
+  return`<div class="svf"><small>Your progress</small><b>Level ${cur.level} · ${cur.spareChange.toLocaleString('en-US')} Spare Change</b><span>${stats}</span></div>
   <div class="svf"><small>Save folder</small><b>${!this.can?'Not in this browser':this.dir?esc(this.dir.name):'No folder yet'}</b><span>${!this.can?'This browser cannot auto-sync to a folder. Use Download backup below to keep a portable file across builds.':!this.dir?'Pick a folder once and the game auto-saves there, so your progress carries straight into new builds.':this.ok?esc(FILE):'Chrome will ask for your OK at the next save. Choose Allow on every visit to stop it asking.'}</span><div class="row">${this.can?`${this.dir&&!this.ok?b('again','Allow',0):''}${b('choose',this.dir?'Change location':'Choose a folder',this.dir)}${this.dir&&this.ok?b('now','Save now'):''}`:''}${b('copy','Download backup')}${b('open','Load a save file')}${undo}</div></div>
   ${this.err?`<div class="err">${esc(this.err)}</div>`:''}
   ${this.notice?`<div class="err ok">${esc(this.notice)}</div>`:''}
@@ -166,7 +169,7 @@ export class Autosave{
   ${!this.lost&&fA?`<div class="err ok">Your save folder has newer progress (level ${fA.level}, ${fA.rides} ${fA.rides===1?'ride':'rides'}, ${fA.bikes} ${fA.bikes===1?'bike':'bikes'}). <button class="lnk" data-sv="sync">Load or merge it</button></div>`:''}
   ${!this.lost&&!fA&&bA?`<div class="err">A browser backup has more progress (level ${bA.level}, ${bA.rides} ${bA.rides===1?'ride':'rides'}, ${bA.bikes} ${bA.bikes===1?'bike':'bikes'}). <button class="lnk" data-sv="recover">Recover it</button></div>`:''}
   <div class="svf"><small>Protection</small><b>${D?`Last synced ${D.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}`:this.dir?'Not yet synced this visit':'Saved in this browser'}</b><span>${tiers}. Saves after rides and bike shop or garage changes.</span></div>
-  <p class="hint">One file holds your level, Spare Change, bikes, wheels, PRs, medals, stamps, kits, custom workouts, settings and last 60 rides. To carry progress into a new build of Cycletropolis, link the same save folder or click Download backup, then load it in the new build — if both have progress, you can merge them.</p>`;
+  <p class="hint">One file holds your level, Spare Change, bikes, wheels, PRs, medals, stamps, kits, custom workouts, settings and last 60 rides. To carry progress into a new build of Grand Cyclissimo, link the same save folder or click Download backup, then load it in the new build — if both have progress, you can merge them.</p>`;
  }
  click(k){this[{choose:'choose',again:'again',open:'open',undo:'undo',back:'back',copy:'copy',now:'saveNow',sync:'sync',recover:'recover'}[k]]?.();}
 }

@@ -55,8 +55,8 @@ jobs:
       - run: npm run package
       - name: Check the downloadable game is up to date
         run: |
-          if ! cmp dist/Cycletropolis.html play/Cycletropolis.html; then
-            echo "::error::Run npm run build and copy dist/Cycletropolis.html to play/Cycletropolis.html."
+          if ! cmp dist/GrandCyclissimo.html play/GrandCyclissimo.html; then
+            echo "::error::Run npm run build and copy dist/GrandCyclissimo.html to play/GrandCyclissimo.html."
             exit 1
           fi
       - name: Check a mixed-device ride and first bike purchase in Chrome
@@ -66,7 +66,7 @@ jobs:
         with:
           name: game-${{ steps.source.outputs.revision }}
           path: |
-            dist/Cycletropolis.html
+            dist/GrandCyclissimo.html
             dist/SHA256SUMS
           if-no-files-found: error
           retention-days: 14
@@ -76,7 +76,7 @@ jobs:
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: |
           mkdir -p "$RUNNER_TEMP/site"
-          cp dist/Cycletropolis.html "$RUNNER_TEMP/site/index.html"
+          cp dist/GrandCyclissimo.html "$RUNNER_TEMP/site/index.html"
       - name: Upload the playable site
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
@@ -142,7 +142,7 @@ jobs:
             test "$(jq -r .object.sha <<< "$tag")" = "$REVISION"
             jq -r .message <<< "$tag" | sed '/^-----BEGIN .*SIGNATURE-----$/,$d' > notes.md
           fi
-          gh release create "$RELEASE_TAG" Cycletropolis.html SHA256SUMS \
+          gh release create "$RELEASE_TAG" GrandCyclissimo.html SHA256SUMS \
             --verify-tag --notes-file notes.md --title "Grand Cyclissimo $RELEASE_TAG"
       - name: Update rolling preview
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
@@ -156,13 +156,13 @@ jobs:
             exit 0
           fi
           title="Grand Cyclissimo preview"
-          notes="Test build of [$GITHUB_SHA]($GITHUB_SERVER_URL/$GH_REPO/commit/$GITHUB_SHA). Download Cycletropolis.html and open it in Chrome or Edge. This preview changes with each successful main build."
+          notes="Test build of [$GITHUB_SHA]($GITHUB_SERVER_URL/$GH_REPO/commit/$GITHUB_SHA). Download GrandCyclissimo.html and open it in Chrome or Edge. This preview changes with each successful main build."
           if gh release view preview --json isPrerelease --jq .isPrerelease > preview-status; then
             test "$(cat preview-status)" = true
-            gh release upload preview Cycletropolis.html SHA256SUMS --clobber
+            gh release upload preview GrandCyclissimo.html SHA256SUMS --clobber
             gh api --method PATCH "repos/$GH_REPO/git/refs/tags/preview" -f sha="$GITHUB_SHA" -F force=true
             gh release edit preview --title "$title" --notes "$notes" --prerelease --latest=false
           else
-            gh release create preview Cycletropolis.html SHA256SUMS --target "$GITHUB_SHA" \
+            gh release create preview GrandCyclissimo.html SHA256SUMS --target "$GITHUB_SHA" \
               --title "$title" --notes "$notes" --prerelease --latest=false
           fi

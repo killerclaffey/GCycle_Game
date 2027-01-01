@@ -1,15 +1,15 @@
-// Durable local shadow backup for rider progress: IndexedDB rolling mirror (in the existing 'cycletropolis' kv store)
+// Durable local shadow backup for rider progress: IndexedDB rolling mirror (in the existing 'cyclissimo' kv store)
 // plus best-effort Origin Private File System (OPFS) mirror and Persistent Storage request.
 // Keeps progress recoverable if localStorage is partially or completely lost, without touching file-picker folder state.
 import {KEYS,PREFIX,collect,parse,apply,ahead,hasProgress} from './save.js';
 
-export const DB_NAME='cycletropolis',STORE_NAME='kv';
-export const MIRROR_KEY='mirror',PREV_KEY='mirror_prev',RESET_KEY='mirror_reset',OPFS_FILE='cycletropolis-mirror.json';
+export const DB_NAME='cyclissimo',STORE_NAME='kv';
+export const MIRROR_KEY='mirror',PREV_KEY='mirror_prev',RESET_KEY='mirror_reset',OPFS_FILE='cyclissimo-mirror.json',OLD_OPFS_FILE='cycletropolis-mirror.json';
 
-export function kvOp(mode,fn,idb=globalThis.indexedDB){
+export function kvOp(mode,fn,idb=globalThis.indexedDB,name=DB_NAME){
  if(!idb)return Promise.resolve(undefined);
  return new Promise((res,rej)=>{
-  const q=idb.open(DB_NAME,1);
+  const q=idb.open(name,1);
   q.onupgradeneeded=()=>{if(!q.result.objectStoreNames.contains(STORE_NAME))q.result.createObjectStore(STORE_NAME);};
   q.onerror=()=>rej(q.error);
   q.onsuccess=()=>{
@@ -39,8 +39,10 @@ async function readOPFS(storage=globalThis.navigator?.storage){
  if(!storage?.getDirectory)return null;
  try{
   const root=await storage.getDirectory();
-  const h=await root.getFileHandle(OPFS_FILE);
-  return await(await h.getFile()).text();
+  for(const n of[OPFS_FILE,OLD_OPFS_FILE]){
+   try{const h=await root.getFileHandle(n);return await(await h.getFile()).text();}catch{}
+  }
+  return null;
  }catch{return null;}
 }
 
@@ -55,7 +57,7 @@ export class SaveMirror{
   this.storage=o.storage!==undefined?o.storage:globalThis.navigator?.storage;
   this.isDur=o.isDur||(()=>false);
   this.debounceMs=o.debounceMs??400;
-  this.undoKey=o.undoKey||'cycletropolis.before-load';
+  this.undoKey=o.undoKey||'cyclissimo.before-load';
   this.timer=null;
   this.busy=Promise.resolve();
   this.last=null;

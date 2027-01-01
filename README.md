@@ -6,7 +6,7 @@
 
 A 3D riding game for smart trainers. It runs in one HTML file in Google Chrome or Microsoft Edge, with nothing to install.
 
-**[Play in your browser](https://killerclaffey.github.io/GCycle_Game/)** or download [the standalone game](https://github.com/killerclaffey/GCycle_Game/releases/latest/download/Cycletropolis.html) and open it in Chrome. New riders start with 750 Spare Change. Buy your first bike in the Bike Shop, then connect a trainer over Bluetooth or ANT+ USB, or ride with the keyboard.
+**[Play in your browser](https://killerclaffey.github.io/GCycle_Game/)** or download [the standalone game](https://github.com/killerclaffey/GCycle_Game/releases/latest/download/GrandCyclissimo.html) (or [`play/GrandCyclissimo.html`](play/GrandCyclissimo.html)) and open it in Chrome. New riders start with 750 Spare Change. Buy your first bike in the Bike Shop, then connect a trainer over Bluetooth or ANT+ USB, or ride with the keyboard.
 
 **[Device setup and troubleshooting](docs/devices.md)** covers the Wattbike Atom, Garmin heart rate, Zwift controllers, platform limits and testing.
 
@@ -30,20 +30,20 @@ Use Node.js 22.13 or newer in the 22.x series to match CI. Run these commands fr
     npm ci               # install the locked dependencies
     npm run lint         # check JavaScript in the game, tests and tools
     npm test             # run the Node test suite
-    npm run build        # write dist/Cycletropolis.html
+    npm run build        # write dist/GrandCyclissimo.html
     npm run package      # build the game and dist/SHA256SUMS
     npm run check        # run lint, tests and packaging in sequence
     npm run test:browser # test a mixed-device ride and the first bike purchase
 
-The browser check uses Chrome at `/usr/bin/google-chrome`. It needs no physical devices. Further checks in `test/` include `devices.mjs`, `ble.mjs` and `opts.mjs`.
+The browser check uses Chrome at `/usr/bin/google-chrome` (or `CHROME` if set). It needs no physical devices. Further checks in `test/` include `devices.mjs`, `ble.mjs` and `opts.mjs`.
 
-[GitHub Actions](.github/workflows/ci.yml) checks pull requests and pushes to `main`. You can also start a run from the Actions tab. CI compares the build with the downloadable game before running the browser check. If a game change affects the build, run `npm run build` and copy `dist/Cycletropolis.html` to `play/Cycletropolis.html` in the same change.
+[GitHub Actions](.github/workflows/ci.yml) checks pull requests and pushes to `main`. You can also start a run from the Actions tab. CI compares the build with the downloadable game before running the browser check. If a game change affects the build, run `npm run build` and copy `dist/GrandCyclissimo.html` to `play/GrandCyclissimo.html` in the same change.
 
 ESLint applies its recommended JavaScript rules. The [baseline](eslint-suppressions.json) tracks existing unused variables and redundant assignments by file and rule. Increases fail lint. When you remove an existing violation, run `npx eslint . --prune-suppressions` and commit the reduced baseline.
 
 ## Builds and releases
 
-Download **Cycletropolis.html** from the [latest stable release](https://github.com/killerclaffey/GCycle_Game/releases/latest) or [rolling preview](https://github.com/killerclaffey/GCycle_Game/releases/tag/preview). Open the HTML file directly in Chrome or Edge. To check a download, save both assets in the same folder and run `sha256sum --check SHA256SUMS` there.
+Download **GrandCyclissimo.html** from the [latest stable release](https://github.com/killerclaffey/GCycle_Game/releases/latest) or [rolling preview](https://github.com/killerclaffey/GCycle_Game/releases/tag/preview). Open the HTML file directly in Chrome or Edge. To check a download, save both assets in the same folder and run `sha256sum --check SHA256SUMS` there.
 
 CI keeps each passing build and its checksum as a workflow artifact for 14 days. Pull requests and manual runs with a blank release tag only build and test. Each passing push to the head of `main` refreshes the `preview` prerelease and publishes the tested HTML as the GitHub Pages homepage. Only the release job can write repository contents. The Pages job has separate deployment permissions. Browser saves on Pages are separate from saves in a downloaded copy. Use Options → Save file to transfer progress.
 
@@ -62,7 +62,8 @@ For a stable release, update the package version and lockfile together with `npm
 - `src/medals.js`: the medals you have won
 - `src/keep.js`: makes sure the saved game is there when the game is opened as a file
 - `src/bikes.js`, `src/sim.js`: gears, shift feel, ride physics
-- `src/garage.js`, `src/bikekit.js`, `src/logos.js`: bikes, wheels and their logos
+- `src/garage.js`, `src/bikekit.js`, `src/logos.js`: bikes, wheels and their logos. Everything about one bike (name, price, numbers, shape, colors, top tier) is one entry in `src/garage.js`. Its ID is its name, so `superSaga` is the Loredale Super Saga
+- `src/renames.js`: IDs and saved-game fields that have been renamed. Rename an ID and add the old one here, or saved games lose it
 - `src/showroom.js`, `src/cloth.js`, `src/covers.js`: the Bike Shop and the Garage, and the sheets the bikes hide under
 - `src/wear.js`: how bikes wear and get dirty as you ride, and what a service puts right
 - `src/parts.js`, `src/studio.js`: the parts you can fit and what each one does, and the studio they are fitted in
