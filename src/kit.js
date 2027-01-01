@@ -1,13 +1,13 @@
 // Geometry kit: every model in the game is generated here in code.
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {rng,vnoise,clamp,lerp} from './util.js';
+import {rng,vnoise,clamp,lerp} from './util.js';import {everything} from './still.js';
 export const C=h=>new THREE.Color(h);
 // Light graphics keep the simple shapes: no shingles, siding or loose leaves. Set once, before a world is built
 let FINE=1;export const fine=v=>{FINE=v;};
 // A piece in two versions: the full one carries a simple one (userData.lo), and near() shows the simple one in the parts of the world the rider is far from
 const both=f=>{const g=f();if(FINE){FINE=0;const l=f();FINE=1;g.userData.lo=l;l.userData.hi=g;}return g;};
-export function near(w,p){if(!w.two){w.two=[];w.root.updateMatrixWorld(true);w.root.traverse(m=>{if(m.isMesh&&m.geometry.userData.lo){const s=m.boundingSphere||(m.geometry.computeBoundingSphere(),m.geometry.boundingSphere.clone().applyMatrix4(m.matrixWorld));w.two.push([m,s.center,s.radius,m.geometry,m.geometry.userData.lo]);}});}
+export function near(w,p){if(!w.two){w.two=[];everything(w.root);w.root.traverse(m=>{if(m.isMesh&&m.geometry.userData.lo){const s=m.boundingSphere||(m.geometry.computeBoundingSphere(),m.geometry.boundingSphere.clone().applyMatrix4(m.matrixWorld));w.two.push([m,s.center,s.radius,m.geometry,m.geometry.userData.lo]);}});}
  if(w.tp&&Math.hypot(p.x-w.tp[0],p.z-w.tp[1])<12)return;w.tp=[p.x,p.z];for(const [m,c,r,a,b] of w.two)m.geometry=Math.hypot(c.x-p.x,c.z-p.z)-r<60?a:b;}
 // paint(g,color,{top,ao}) flat or vertical-gradient vertex colour
 export function paint(g,color,o={}){

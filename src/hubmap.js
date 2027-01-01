@@ -40,9 +40,9 @@ export const fromGrid=(f,u,v)=>{const g=GRID[f];return[g.o[0]+u*g.u[0]+v*g.v[0],
 const inTown=(x,z)=>{if(x>-190&&x<420&&z>-640&&z<260&&!(x>330&&z>-300))return Math.hypot(x-CORE[0],(z-CORE[1])*.8)*1.35;const w=Math.hypot((x+560)*.95,(z+90)*.8);if(x<-200&&w<330)return 445+w*.55;const q=Math.hypot(x-330,(z-560)*.95);if(q<330&&z>200)return 445+q*.6;return 999;};
 export function city(x,z){const c=inTown(x,z);if(c>690)return null;const f=gridOf(x,z),[p,q]=toGrid(f,x,z),i=Math.floor((p+4)/64),j=Math.floor((q+4)/64),u=p+4-i*64,v=q+4-j*64;return{c,f,i,j,u,v,street:u<8||v<8,park:hash2(i+400+f*77,j+811)<.12&&c>120};}
 export const RK=Object.keys(REGIONS),NR=RK.length;
-const tmpW=new Float64Array(NR);
+const tmpW=new Float64Array(NR),RG=RK.map(k=>REGIONS[k]);
 export function regionWeights(x,z,out=tmpW){let s=0;const wx=x+fbm(x*.0016,z*.0016,2)*330,wz=z+fbm(x*.0016+9,z*.0016+4,2)*330;
- for(let i=0;i<NR;i++){const r=REGIONS[RK[i]];let d=Math.hypot(wx-r.x,wz-r.z)/r.r;if(i===1)d=Math.min(d,Math.hypot(wx-930,wz-20)/420+.12); // a belt of forest starts across the Skitter
+ for(let i=0;i<NR;i++){const r=RG[i],a=wx-r.x,b=wz-r.z;let d=Math.sqrt(a*a+b*b)/r.r;if(i===1){const a=wx-930,b=wz-20;d=Math.min(d,Math.sqrt(a*a+b*b)/420+.12);} // a belt of forest starts across the Skitter
   const w=1/Math.pow(.14+d,5.2);out[i]=w;s+=w;}
  for(let i=0;i<NR;i++)out[i]/=s;return out;}
 export function regionAt(x,z){const w=regionWeights(x,z);let b=0;for(let i=1;i<NR;i++)if(w[i]>w[b])b=i;return RK[b];}

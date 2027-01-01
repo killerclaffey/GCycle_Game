@@ -1,4 +1,4 @@
-import {buildJunctions} from './junctions.js';
+import {everything} from './still.js';import {buildJunctions} from './junctions.js';
 import {buildFiller} from './filler.js';
 import {buildLocal} from './local.js';
 import * as THREE from 'three';
@@ -58,7 +58,9 @@ export class World{
   this.tMat=m;const CN=32,cnt=(N-1)/CN;const w=new Float64Array(M.NR),c=col(0),a=col(0),b=col(0);
   // colour and normals for the whole grid
   const G=new Float32Array(N*N*3),F=new Float32Array(N*N);
-  for(let j=0;j<N;j++)for(let i=0;i<N;i++){const k=j*N+i,x=i*CELL-HALF,z=j*CELL-HALF,h=H[k];M.regionWeights(x,z,w);const il=Math.max(0,i-1),ir=Math.min(N-1,i+1),jl=Math.max(0,j-1),jr=Math.min(N-1,j+1);
+  // which region a point belongs to changes slowly, so it is worked out at every fourth point and blended between
+  const NR=M.NR,n4=(N-1)/4+1,W4=new Float32Array(n4*n4*NR);for(let j=0;j<n4;j++)for(let i=0;i<n4;i++){M.regionWeights(i*4*CELL-HALF,j*4*CELL-HALF,w);W4.set(w,(j*n4+i)*NR);}
+  for(let j=0;j<N;j++)for(let i=0;i<N;i++){const k=j*N+i,x=i*CELL-HALF,z=j*CELL-HALF,h=H[k];{const p=Math.min(i>>2,n4-2),q=Math.min(j>>2,n4-2),a=i/4-p,b=j/4-q,c0=(1-a)*(1-b),c1=a*(1-b),c2=(1-a)*b,c3=a*b,o=(q*n4+p)*NR,u=o+n4*NR;for(let r=0;r<NR;r++)w[r]=W4[o+r]*c0+W4[o+NR+r]*c1+W4[u+r]*c2+W4[u+NR+r]*c3;}const il=Math.max(0,i-1),ir=Math.min(N-1,i+1),jl=Math.max(0,j-1),jr=Math.min(N-1,j+1);
    const sl=Math.hypot(H[j*N+ir]-H[j*N+il],H[jr*N+i]-H[jl*N+i])/(2*CELL);const n=fbm(x*.006,z*.006,3)*.5+.5;c.setRGB(0,0,0);for(let r=0;r<M.NR;r++){a.copy(P[r][0]).lerp(P[r][1],n);c.r+=a.r*w[r];c.g+=a.g*w[r];c.b+=a.b*w[r];}
    this.tint(c,{x,z,h,sl,n,w,k,d:D[k],F});
    G[k*3]=c.r;G[k*3+1]=c.g;G[k*3+2]=c.b;}
@@ -305,7 +307,7 @@ export class World{
   for(let j=Math.max(0,d0);j<=Math.min(this.CN-1,d1);j++)for(let i=Math.max(0,c0);i<=Math.min(this.CN-1,c1);i++)for(const q of this.cells[j*this.CN+i]){const s=this.sp[q[0]],dx=q[1]-px,dz=q[3]-pz,d2=dx*dx+dz*dz;if(d2>(s.far+20)**2)continue;const n=d2<s.near*s.near&&s.a<1200;const m=n?s.i0:s.i1,k=n?s.a++:s.b++;if(k>=m.instanceMatrix.count){s.b--;continue;}const e=m.instanceMatrix.array,o=k*16,S=q[5],c=Math.cos(q[4])*S,v=Math.sin(q[4])*S;e[o]=c;e[o+1]=0;e[o+2]=-v;e[o+3]=0;e[o+4]=0;e[o+5]=S;e[o+6]=0;e[o+7]=0;e[o+8]=v;e[o+9]=0;e[o+10]=c;e[o+11]=0;e[o+12]=q[1];e[o+13]=q[2]-.1;e[o+14]=q[3];e[o+15]=1;const C=m.instanceColor.array;C[k*3]=q[6];C[k*3+1]=q[7];C[k*3+2]=q[8];}
   for(const s of this.sp){s.i0.count=s.a;s.i1.count=s.b;for(const m of[s.i0,s.i1]){m.instanceMatrix.needsUpdate=true;m.instanceColor.needsUpdate=true;}}}
  // things that would be smaller than a couple of dots on the screen are not drawn. Checked about once a second
- specks(t,pos){if(t-this.spT<1&&t>=this.spT)return;this.spT=t;if(this.spN!==this.root.children.length){this.spN=this.root.children.length;this.root.updateMatrixWorld();const L=this.sp_=[],own=new Set([...this.chunks.map(c=>c.me),...this.lands.flatMap(l=>l.me)]);this.root.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||!o.frustumCulled||own.has(o))return;const g=o.geometry;g.boundingSphere||g.computeBoundingSphere();const e=o.matrixWorld.elements,s=g.boundingSphere;L.push([o,s.center.clone(),s.radius*Math.hypot(e[0],e[1],e[2])/.0016]);});}
+ specks(t,pos){if(t-this.spT<1&&t>=this.spT)return;this.spT=t;if(this.spN!==this.root.children.length){this.spN=this.root.children.length;everything(this.root);const L=this.sp_=[],own=new Set([...this.chunks.map(c=>c.me),...this.lands.flatMap(l=>l.me)]);this.root.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||!o.frustumCulled||own.has(o))return;const g=o.geometry;g.boundingSphere||g.computeBoundingSphere();const e=o.matrixWorld.elements,s=g.boundingSphere;L.push([o,s.center.clone(),s.radius*Math.hypot(e[0],e[1],e[2])/.0016]);});}
   for(const [o,c,r] of this.sp_){const e=o.matrixWorld.elements,x=e[0]*c.x+e[4]*c.y+e[8]*c.z+e[12]-pos.x,z=e[2]*c.x+e[6]*c.y+e[10]*c.z+e[14]-pos.z;o.layers.mask=x*x+z*z<r*r?1:0;}}
  update(t,pos){this.specks(t,pos);for(const f of this.anim)f(t);
   if(!this.lp||Math.hypot(pos.x-this.lp[0],pos.z-this.lp[1])>30){this.lp=[pos.x,pos.z];this.refill(pos.x,pos.z);for(const [m,c,f] of this.culls||[])m.visible=Math.hypot(c.x-pos.x,c.z-pos.z)<this.far*f+130;const k=this.q.lod;for(const c of this.chunks){const d=Math.hypot(c.X-pos.x,c.Z-pos.z);const l=d<700*k?0:d<1500*k?1:d<2800*k?2:3;if(l!==c.l){c.l=l;c.me.geometry.setIndex(this.IX[l]);}}for(const L of this.lands){let v=3;for(const c of L.l)v=Math.min(v,c.l);v=v<2?0:v-1;if(L.v!==v){L.v=v;L.me[0].visible=v===1;L.me[1].visible=v===2;for(const c of L.l)c.me.visible=!v;}}}
