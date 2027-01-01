@@ -7,7 +7,7 @@ import LOGO from '../assets/logo/logo-stacked-on-dark.svg'; // the title card
 import drais from '../assets/history/drais.webp';import steam from '../assets/history/steam.webp';import wheel from '../assets/history/wheel.webp';import abreast from '../assets/history/abreast.webp';import rover from '../assets/history/rover.webp';import tour from '../assets/history/tour.webp';import eight from '../assets/history/eight.webp';
 const V=(x,y,z)=>new THREE.Vector3(x,y,z),cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),mix=(a,b,k)=>a+(b-a)*k,ez=k=>{k=cl(k);return k*k*(3-2*k);};
 export const BAR=240/126,END=47; // seconds in a bar of the score, and how many bars there are
-const DREAM='ytho',WHEELS='foursure',CHAIR='lawnchair';
+const DREAM='yTho',WHEELS='fourOhSure',CHAIR='lawnChair';
 const GARY={...DEF,fc:1,skin:'#e6b08a',hair:'#c9c4bd',style:'short',jersey:'#8db548',accent:'#e35d9a',pattern:'dots',shorts:'#5a3150',helmet:'#f4b740',bike:'#e35d9a',socks:'#fff3df',tache:1,build:'strong',fid:DREAM,pt:0,own:0,wid:WHEELS,fit:{}};
 /* ---- the people who made it, apparently ---- */
 const IDENT='<g class="arm"><path fill-rule="evenodd" d="M-13-54A13 13 0 0 1 13-54L10 24A10 10 0 0 1-10 24ZM-5 24A5 5 0 1 0 5 24A5 5 0 1 0-5 24ZM-4.5-32L-3.6 6H3.6L4.5-32Z"/><g class="ped" transform="translate(0 -54)"><path d="M10-4H22V4H10Z"/><path fill-rule="evenodd" d="M24-20H58L64-14V14L58 20H24L19 14V-14ZM27-13V-5H56V-13ZM27 5V13H56V5Z"/><path d="M24-24h5v4h-5ZM39-24h5v4h-5ZM54-24h5v4h-5ZM24 20h5v4h-5ZM39 20h5v4h-5ZM54 20h5v4h-5Z"/></g></g>'; // a crank arm and a flat pedal, and also a P
@@ -72,11 +72,11 @@ const SHOTS={
   // a look at somebody else's bicycle, in the middle of the race. s swings the light, p and q are where the camera goes, t what it looks at
   fork:look('megasnore',{p:[-1.0,.62,1.5],q:[-.72,.74,1.36],t:[0,.55,.5],u:[0,.62,.46],f:24,at:[[-.09,.62,.5],[-.06,.36,.62]]}),
   red:look('portafoglio',{p:[-.62,1.0,1.42],q:[-.2,.96,1.5],t:[0,.72,.36],u:[0,.76,.38],f:22,at:[[0,.82,.44]]}),
-  half:look('butterknife',{p:[1.15,.72,1.35],q:[.95,.5,1.5],t:[0,.58,.5],u:[.03,.5,.52],f:25,at:[[.08,.6,.52],[.08,.38,.62]]}),
-  copper:look('superlight',{p:[-.85,.34,.05],q:[-.72,.4,-.3],t:[0,.3,-.06],u:[0,.33,-.24],f:27,at:[[-.07,.28,-.02],[-.07,.34,-.42]]}),
-  tail:look('overdraft',{p:[-1.0,.6,-1.25],q:[-1.15,.78,-.95],t:[0,.42,-.4],u:[0,.52,-.24],f:25,at:[[-.05,.34,-.42],[0,.7,-.2]]}),
+  half:look('excalibutter',{p:[1.15,.72,1.35],q:[.95,.5,1.5],t:[0,.58,.5],u:[.03,.5,.52],f:25,at:[[.08,.6,.52],[.08,.38,.62]]}),
+  copper:look('nonnaAlloy',{p:[-.85,.34,.05],q:[-.72,.4,-.3],t:[0,.3,-.06],u:[0,.33,-.24],f:27,at:[[-.07,.28,-.02],[-.07,.34,-.42]]}),
+  tail:look('macrell',{p:[-1.0,.6,-1.25],q:[-1.15,.78,-.95],t:[0,.42,-.4],u:[0,.52,-.24],f:25,at:[[-.05,.34,-.42],[0,.7,-.2]]}),
  // one more thing
- chair:{len:3,seq:1,set(){bike=bikeOf(CHAIR,'aged');root.add(bike.g);cover('drop','dream');lamp.visible=true;lamp.scale.z=5.4;},at(t,k,dt){const go=.55;if(t>=go&&sheet.visible)pull(dt);if(t>go+1.25)sheet.visible=false;const l=mix(.5,1,ez((t-go-.15)/.9));lampM.color.set('#fff3df').multiplyScalar(l);lit(l);shadow.scale.x=mix(1.5,1,ez(t-go));const u=ez((t-.3)/4.8);root.rotation.y=mix(-.3,-.7,u);roll(mix(-1.1,.5,ez((t-1)/3.8)));shine((t-1.9)/1.4,SPOTS,.42,2.2);eye([mix(-5.8,-4.6,u),mix(.9,.65,u),.25],[0,mix(.6,.5,u),mix(0,-.06,u)],mix(23,21,u));}}};
+ chair:{len:3,seq:1,set(){bike=bikeOf(CHAIR,'aged50');root.add(bike.g);cover('drop','dream');lamp.visible=true;lamp.scale.z=5.4;},at(t,k,dt){const go=.55;if(t>=go&&sheet.visible)pull(dt);if(t>go+1.25)sheet.visible=false;const l=mix(.5,1,ez((t-go-.15)/.9));lampM.color.set('#fff3df').multiplyScalar(l);lit(l);shadow.scale.x=mix(1.5,1,ez(t-go));const u=ez((t-.3)/4.8);root.rotation.y=mix(-.3,-.7,u);roll(mix(-1.1,.5,ez((t-1)/3.8)));shine((t-1.9)/1.4,SPOTS,.42,2.2);eye([mix(-5.8,-4.6,u),mix(.9,.65,u),.25],[0,mix(.6,.5,u),mix(0,-.06,u)],mix(23,21,u));}}};
 return{scene,cam,SHOTS,open(n){clear();SHOTS[n].set();}};}
 // keep the picture as wide as it was framed when the window is narrow
 const fit=f=>{const a=innerWidth/innerHeight;return a>=1.6?f:Math.min(100,2*Math.atan(Math.tan(f*Math.PI/360)*Math.min(2.4,1.6/a))*180/Math.PI);};

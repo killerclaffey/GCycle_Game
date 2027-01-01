@@ -88,7 +88,7 @@ const hasBottle=k=>{if(!(k in BKit.BOTTLE)){BKit.frame(k,undefined,1);BKit.BOTTL
 const CARBON=k=>G.priceOf(k)>=2000;
 const FUN=['winn','puff','rib','prov','crump'];
 // Bought before every kind of bike had its own list. They still fit where they were sold, for whoever has them
-const OLD={tires:['thick','quick','race'],group:['ultimato','rouge','durable','champ']},was=(part,kind,F)=>!F.fat&&!F.one&&!!OLD[part]?.includes(kind)&&(part==='tires'||F.t==='gravel');
+const OLD={tires:['marathonMinus','coarseAPro','gp5001'],group:['ultimato','rouge','durable','champ']},was=(part,kind,F)=>!F.fat&&!F.one&&!!OLD[part]?.includes(kind)&&(part==='tires'||F.t==='gravel');
 // what the shop offers this bike. some wheels bring their own spokes, and expensive bikes come with carbon bars. has: what the rider owns, as part:kind
 export function kinds(part,k,wid,has){const P=PARTS[part],W=G.WHEELS[wid],F=G.FRAMES[k];let L=Object.keys(P.k).filter(x=>!P.k[x].t||part==='tires'||P.k[x].t.includes(F.t));
  if(F.one&&['group','cass','pulley'].includes(part))return{L:[],why:{group:'One gear, already chosen. There is nothing here to upgrade, and it knows that.',cass:'One cog. That is the cassette.',pulley:'No derailleur, no pulleys, no opinions about pulleys.'}[part]};

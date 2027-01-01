@@ -7,4 +7,4 @@ export const need=l=>400+150*(l-1);
 export function levelOf(xp){let l=1,r=Math.max(0,xp);while(r>=need(l)){r-=need(l);l++;}return{l,u:r/need(l),left:Math.ceil(need(l)-r)};}
 export const rideXp=(m,up)=>m/1000*EARN.xpKm+up*EARN.xpUp;
 // First time here: past trainer rides count too
-export function seed(rides){let xp=0,c=0;for(const r of rides)if(!r.demo){xp+=rideXp(r.dist||0,r.up||0);c+=(r.kj||0)/EARN.kj;for(const q of r.segs||[])c+=q[3]?EARN.pr:EARN.seg;}return{xp,c};}
+export function seed(rides){let xp=0,spareChange=0;for(const r of rides)if(!r.demo){xp+=rideXp(r.dist||0,r.up||0);spareChange+=(r.kj||0)/EARN.kj;for(const q of r.segs||[])spareChange+=q[3]?EARN.pr:EARN.seg;}return{xp,spareChange};}
