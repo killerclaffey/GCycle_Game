@@ -17,7 +17,7 @@ import results from'../assets/sound/results.ogg';
 import shop from'../assets/sound/shop.ogg';
 // The menu theme and the game sounds are rendered by tools/sound/*.py. Road, bike and weather sounds are made live.
 const SFX={'pr':z_pr,'segment-start':z_segment_start,'segment-finish':z_segment_finish,'level-up':z_level_up,'spare-change':z_spare_change,'power-up':z_power_up,'turn-ahead':z_turn_ahead,'turn-picked':z_turn_picked,'gear-shift':z_gear_shift,'secret-found':z_secret_found},// file, where the loop starts, how long it is, and how loud to play it (the Bike Shop file is 3 dB hotter than the rest)
-LOOP={theme:[theme,.12,45.714286],cave:[cavetune,.12,57.6],showroom:[showroom,.12,54.33961,.7],garage:[garage,.12,71.111111],shop:[shop,.12,55.384626],results:[results,.12,62.608685]};
+LOOP={theme:[theme,.12,45.714286],cave:[cavetune,.12,85.333333],showroom:[showroom,.12,54.33961,.7],garage:[garage,.12,71.111111],shop:[shop,.12,65.454545],results:[results,.12,62.608685]};
 const FADE=1.2;
 export class Audio{constructor(){this.vol={music:.5,fx:.7};}
  start(){if(this.c){this.c.resume();return;}const c=this.c=new(window.AudioContext||window.webkitAudioContext)();this.m=c.createDynamicsCompressor();this.m.connect(c.destination);this.mus=c.createGain();this.fx=c.createGain();this.mus.connect(this.m);this.fx.connect(this.m);this.setVol();
