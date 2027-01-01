@@ -23,7 +23,7 @@ A 3D riding game for smart trainers. It runs in one HTML file in Google Chrome o
     npm run build      # writes dist/GrandCyclissimo.html
     npm test           # levels, saves, controllers, gears, ride physics
 
-The browser checks in `test/` (`ride1.mjs`, `ble.mjs`, `opts.mjs` and others) drive the built file with a simulated trainer. They need Chrome at `/usr/bin/google-chrome`. Run them from this folder after a build.
+The browser checks in `test/` (`ride1.mjs`, `ble.mjs`, `opts.mjs` and others) drive the built file, with simulated devices where applicable. Set `CHROME` if Chrome is not at `/usr/bin/google-chrome`. Run them from the task worktree after a build. See [Development and release candidates](docs/development.md) for the worktree, validation and promotion workflow.
 
 ## Where things are
 
