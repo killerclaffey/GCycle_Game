@@ -28,4 +28,21 @@ assert(ahead(x,y)&&ahead(y,x)&&!ahead(x,merge(x,y,dur))&&!ahead(x,x));assert.equ
  moveKeys(ls,PREFIX);assert.deepEqual(Object.fromEntries(k),{'cyclissimo.purse':'1','cyclissimo.eggs':'3',other:'4'});
  // every renamed ID exists, and no new one is also an old one
  for(const[map,table]of[[BIKE_RENAMES,FRAMES],[WHEEL_RENAMES,WHEELS],[TIRE_RENAMES,TIRES]])for(const[was,now]of Object.entries(map)){assert(table[now],`no such ID ${now}`);assert(!table[was]&&!map[now],`${was} is still in use`);}}
+
+// Two devices may sync overlapping ride history. Keep the newer copy of a
+// duplicate ride, then retain the newest 60 distinct rides in date order.
+{
+  const date = i => Date.UTC(2026, 10, 1 + i);
+  const olderRides = Array.from({ length: 45 }, (_, i) => ride(date(i)));
+  const newerRides = Array.from({ length: 45 }, (_, i) => ride(date(i + 30), { dist: 5500 }));
+  const older = S('2027-01-15', { rides: olderRides });
+  const newer = S('2027-01-16', { rides: newerRides });
+  const joined = merge(older, newer).data.rides;
+  const expected = Array.from({ length: 60 }, (_, i) => {
+    const day = 74 - i;
+    return ride(date(day), { dist: day >= 30 ? 5500 : 5000 });
+  });
+  assert.deepEqual(joined, expected);
+  assert.deepEqual(merge(newer, older).data.rides, expected);
+}
 console.log(`save ok, ${KEYS.length} keys`);
