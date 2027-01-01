@@ -4,13 +4,17 @@
 
 A 3D riding game for smart trainers. It runs in one HTML file in Google Chrome or Microsoft Edge, with nothing to install.
 
-**Play:** download [`play/Cycletropolis.html`](play/Cycletropolis.html) and open it in Chrome. Connect a trainer over Bluetooth, or ride with the keyboard.
+**Play:** download [`play/Cycletropolis.html`](play/Cycletropolis.html) and open it in Chrome. Connect a trainer over Bluetooth or ANT+ USB, or ride with the keyboard.
+
+**[Device setup and troubleshooting](docs/devices.md)** covers the Wattbike Atom, Garmin heart rate, Zwift controllers, platform limits and testing.
 
 ## What works
 
-- Bluetooth smart trainers (FTMS), built around the Wahoo KICKR CORE: hills, ERG power and ERG heart rate
-- 24 virtual gears, the same on every bike: one button harder, one easier
-- Zwift Play, Zwift Click, PlayStation and Xbox controllers
+- Bluetooth FTMS and experimental ANT+ FE-C trainer control for hills, ERG power and ERG heart rate
+- Separate Bluetooth and ANT+ power, cadence and heart rate sensors, live readings and local pairing profiles
+- Up to 24 virtual gears with adjustable spacing
+- Remappable Zwift Play, Click and Ride inputs, plus PlayStation and Xbox controllers
+- Simulation, Hybrid and Arcade riding modes
 - One river city, eight towns, 83 routes, free roam, climbs, sprints and power challenges with personal records
 - Switch between virtual gears, ERG and heart rate ERG while you ride; the shift buttons move the target
 - Levels and Spare Change, earned from real rides (nothing to spend it on yet)
@@ -29,7 +33,8 @@ The browser checks in `test/` (`ride1.mjs`, `ble.mjs`, `opts.mjs` and others) dr
 
 - `src/main.js`, `src/ui.css`: game loop, menus, ride screen
 - `src/trainer.js`, `src/pads.js`: Bluetooth trainer, power meter, heart rate and controllers
-- `src/devices.js`: the one Connect button, works out what a device is and remembers it
+- `src/devices.js`: Bluetooth discovery and remembered devices
+- `src/ant.js`, `src/equipment.js`, `src/ride-controls.js` for WebUSB, sensor assignments and controller settings
 - `src/clean.css`: the clean look on every screen, loaded last; `test/clean.mjs` pictures each screen and `test/contrast.py` measures how readable the words are
 - `src/cave.js`, `src/cave.css`: the Pain Cave screens, and what runs while you train. A new section goes in with `cave.add`
 - `src/workouts.js`: the workout library and what the builder does. A workout is one line of text, such as `10m 45-75, 3x(8m 90, 4m 55)`
