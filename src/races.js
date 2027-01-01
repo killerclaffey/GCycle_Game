@@ -47,9 +47,9 @@ export const RACES=[
  {id:'regret',w:'trail',route:'t-chain-of-regret',laps:1,kind:'xc',bike:'mtb',n:16,name:'Chain of Regret Marathon',train:'Sweet spot',why:'One long, rocky climb a little under your threshold, then hold it together to the line.',blurb:'One lap. You will not ask for another.',
   plan:{roll:90,base:.8,climb:.91,desc:.45,surges:[],end:.06}}];
 export const raceOf=id=>RACES.find(r=>r.id===id);
-// Prizes go by how long the race should take, so a long one pays more. A steady hour of riding earns about 200, and that still counts on top.
-export const PRIZE={1:4,2:2.6,3:1.8,done:.7}; // Spare Change a minute
-export const prize=(place,min,had=0)=>{const k=PRIZE[place]||PRIZE.done,full=Math.round(k*min/5)*5;return had&&had<=place?Math.round(full*.5/5)*5:full;}; // half for a medal you already have
+// Prizes by finishing place, each one less than the one before, like a real purse. Riding still earns on top.
+export const PRIZE=[250,175,125,90,70,55,45,40,35,25]; // tenth and lower get the last one
+export const prize=(place,had=0)=>{const full=PRIZE[Math.min(place,PRIZE.length)-1];return had&&had<=place?Math.round(full*.5/5)*5:full;}; // half for a medal you already have
 // The field learns. A win makes the next one a little harder, a day off the back a little easier. g is kept for each race
 export const GRIT={min:.86,max:1.12,start:.98};
 export const nextGrit=(g,place,n,dropped)=>Math.min(GRIT.max,Math.max(GRIT.min,(g??GRIT.start)+(place===1?.02:place<=3?.007:dropped?-.03:place>n*.6?-.02:place>5?-.01:0)));

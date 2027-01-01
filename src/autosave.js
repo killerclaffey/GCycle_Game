@@ -1,7 +1,7 @@
 // Autosave: when a ride ends, or the rider leaves the shop or garage with something changed, the whole save goes to one file in a folder the rider picked, with a wheel turning in the corner.
 // Progress is always in the browser as well. The file is what survives a cleared browser or a new computer.
 import {collect,parse,apply,about,ahead,heal} from './save.js';
-export const FILE='Grand Cyclissimo save.json',OLD='Cycletropolis save.json';const UNDO='cycletropolis.before-load';
+export const FILE='Grand Cyclissimo save.json',OLD='Cycletropolis save.json';export const UNDO='cycletropolis.before-load';
 const WHEEL=`<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20" fill="none" stroke="currentColor" stroke-width="5"/><g stroke="currentColor" stroke-width="1.800">${Array.from({length:10},(_,i)=>{const a=i*Math.PI/5;return`<path d="M24 24L${(24+18*Math.cos(a)).toFixed(1)} ${(24+18*Math.sin(a)).toFixed(1)}"/>`;}).join('')}</g><circle cx="24" cy="24" r="4" fill="currentColor"/><path d="M24 4a20 20 0 0117.300 10" fill="none" stroke="#ff6f59" stroke-width="5"/></svg>`;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),wait=ms=>new Promise(r=>setTimeout(r,ms));
 // the picked folder is remembered in IndexedDB, the one place a folder can be kept
