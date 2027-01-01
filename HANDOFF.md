@@ -32,10 +32,18 @@
   local group-ride tests. These and real hardware checks were not run in
   Phase 5.
 
-## Follow-up
+## Remaining phases
 
-- GitHub Actions is for Phase 6. See [the earlier handoff](docs/HANDOFF.md)
-  for parked work.
+- **Phase 6 — GitHub Actions:** automate the existing build and validation
+  checks in CI. Confirm which checks and triggers to use with the owner.
+- No phases beyond Phase 6 are defined in the current plan.
+
+Ask the owner for explicit approval before starting any later phase,
+including creating its worktree.
+
+## Separate follow-up
+
+- See [the earlier handoff](docs/HANDOFF.md) for parked work.
 - Track the save-protection defect separately: `ahead()` in `src/save.js` can
   miss file-only purchases, personal records and power bests before
   `src/autosave.js` overwrites an existing save.
