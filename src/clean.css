@@ -128,3 +128,4 @@ body:has(#saving.on) .mbike{opacity:0}.mbike{transition:opacity .3s}
 .segl .cmp{display:flex}.segl .cmp span{flex:1}.segl .cmp b{width:104px;text-align:right;margin:0}.segl .cmp b.win{color:var(--sun)}.segl .cmp.hd{border-top:0}.segl .cmp.hd b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tag.real{color:var(--sun)}
 
 #menu .det .bw{font-weight:600}
+#readings{white-space:pre-line;overflow-wrap:anywhere;font-variant-numeric:tabular-nums} .sec .row:has([data-radio]){flex-wrap:wrap;gap:8px;margin-block:8px}
