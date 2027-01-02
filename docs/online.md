@@ -18,8 +18,15 @@ Choose a bike and route. Open Options → Online, enter a nickname and create
 a ride. Share the code privately with other signed-in riders. Each presses Ride.
 A group holds up to 12 riders and expires when the last connection leaves.
 The shell supplies a single-use ticket. The relay sees the nickname,
-appearance and riding telemetry. Progress shared with the shell is limited
-to version, XP, Spare Change, bikes, wheels and selected bike.
+appearance and riding telemetry. The save service stores rider preferences, garage inventory and fit, wear,
+training and game records in one revision. The device partition keeps graphics,
+pairing records, equipment profiles, controller bindings, trainer logs, intro
+state and recent game ride summaries in the browser. A ride becomes an activity
+only after explicit review and confirmation. The shell remounts the game after
+a confirmed save when graphics or profile changes require a restart.
+
+Run `node test/embedded-save.mjs` after the embedded build to exercise purchase
+recovery, profile and graphics restarts, and isolation between synthetic riders.
 
 ## Local account prototype
 
