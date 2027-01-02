@@ -28,3 +28,33 @@ change(reopened,.35);reopened.saver.flush();
 assert.deepStrictEqual(messages[2],{...progress,menuMusic:.35});
 for(const menuMusic of [null,'0',-1,2,Infinity,{}])assert.throws(()=>open({...progress,menuMusic}));
 console.log('online ok');
+
+// All local state is scoped by the host. Only the explicit projection crosses origins.
+const partition=new Map();
+globalThis.window={localStorage:{getItem:k=>partition.get(k)??null,setItem:(k,v)=>partition.set(k,v)}};
+const deviceKey='aaaaaaaa-0000-4000-8000-000000000000';
+const rider=P.embedded({origin,progress,deviceKey});
+const write=(k,v)=>{rider.storage.setItem('cyclissimo.'+k,JSON.stringify(v));rider.saver.touch(k);};
+write('settings',{hrM:210,ftp:248,look:{fc:'2',jersey:'#444444',mesh:{}},quality:'high',music:0,dbg:{},bike:'spectre',
+ fit:{spectre:{group:{k:'rival',c:'stock',scene:{}}}},wh:{road:'aged50'}});
+write('purse',{xp:3,spareChange:300,bikes:['spectre'],wheels:['aged50'],parts:['group:rival']});
+write('devices',[{name:'sensor'}]);write('profiles',[]);write('trlog','private');write('rides',[{name:'Private ride'}]);
+write('pbs',{5:350});write('done',['front-street-crit']);write('kits',['port']);
+write('training',{own:[],got:['shift'],best:{},ftp:[],n:{}});
+await Promise.resolve();
+const saved=messages.at(-1);
+assert.deepEqual(saved.preferences,{hrM:210,ftp:248,look:{fc:'2',jersey:'#444444'}});
+assert.deepEqual(saved.garage.fit.spectre.group,{k:'rival',c:'stock'});
+assert.deepEqual(saved.garage.parts,['group:rival']);
+assert.equal(saved.spareChange,300);
+assert(!/devices|profiles|trlog|rides|quality|dbg|mesh|scene/.test(JSON.stringify(saved)));
+const resumed=P.embedded({origin,deviceKey,progress:saved});
+const stored=k=>JSON.parse(resumed.storage.getItem('cyclissimo.'+k));
+assert.equal(stored('settings').quality,'high');
+assert.equal(stored('settings').hrM,210);
+assert.deepEqual(stored('pbs'),{5:350});
+assert.deepEqual(stored('kits'),['port']);
+assert.deepEqual(stored('training').got,['shift']);
+assert.deepEqual(stored('done'),['front-street-crit']);
+assert.equal(stored('rides')[0].name,'Private ride');
+assert.equal(P.embedded({origin,deviceKey:deviceKey.replace('a','b'),progress:null}).storage.getItem('cyclissimo.devices'),null);
