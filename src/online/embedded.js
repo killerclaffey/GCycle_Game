@@ -1,5 +1,5 @@
 import {FRAMES,WHEELS} from '../garage.js';
-// Embedded rides use a per-frame store. Only the six progress fields cross the frame boundary.
+// Embedded rides use a per-frame store. Only the six progress fields enter the save. FIT exports require a separate user action.
 export function embedded({progress,origin}){
  const data=new Map();
  const storage={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v),removeItem:k=>data.delete(k)};
@@ -20,6 +20,16 @@ export function embedded({progress,origin}){
   const value=JSON.stringify(state);
   if(previous!==value){parent.postMessage({type:'cyclissimo-progress',progress:state},origin);previous=value;}
  }
- return {storage,saver:{touch(k){if(!timer&&(k==='purse'||k==='settings'))timer=setTimeout(save,1000);},
+ function offerRide(makeFile){
+  const button=document.createElement('button');
+  button.className='btn q';
+  button.textContent='Review in Bikely';
+  button.onclick=()=>{
+   const file=makeFile().slice().buffer;
+   parent.postMessage({type:'cyclissimo-fit',file},origin,[file]);
+  };
+  return button;
+ }
+ return {storage,offerRide,saver:{touch(k){if(!timer&&(k==='purse'||k==='settings'))timer=setTimeout(save,1000);},
   save,flush:save,html:()=>'<p class="hint">Bikely saves XP, Spare Change, bikes, wheels and your selected bike. Other settings last for this session.</p>'}};
 }
