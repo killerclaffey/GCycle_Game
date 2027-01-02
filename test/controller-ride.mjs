@@ -43,6 +43,19 @@ try{
  await p.waitForFunction(()=>window.GC,null,{timeout:90000});
  await p.evaluate(()=>{GC.hold(true);GC.go('set');});
  const click=s=>p.evaluate(s=>document.querySelector(s).click(),s);
+ await click('[data-o=tr]');
+ const max=async value=>p.evaluate(v=>{
+  const el=document.querySelector('[data-i=hrM]');
+  el.value=v;el.dispatchEvent(new Event('change',{bubbles:true}));
+  return el.value;
+ },value);
+ assert.equal(await max('300'),'230');
+ assert.equal(await max('210'),'210');
+ assert.equal(await max(''),'210');
+ await click('[data-o=snd]');await click('[data-o=tr]');
+ assert.equal(await p.inputValue('[data-i=hrM]'),'210');
+ await p.reload();await p.waitForFunction(()=>window.GC,null,{timeout:90000});
+ assert.equal(await p.evaluate(()=>{GC.hold(true);GC.go('set');return GC.S.hrM;}),210);
  await click('[data-o=dev]');await click('[data-do=conn]');
  await p.waitForFunction(()=>GC.trainer.fresh());
  await click('[data-radio=open]');await p.waitForSelector('[data-radio="120-55-1"]',{state:'attached'});
@@ -63,6 +76,8 @@ try{
   return [GC.trainer.power,GC.trainer.cadence,GC.hr.bpm,paused,GC.ride.t>before,GC.gear.n-start,GC.ride.sprint];
  });
  assert.deepEqual(out,[200,85,143,true,true,1,5]);
+ // 143 bpm is Z2 at 210 and Z3 at the default maximum of 185.
+ assert.equal(await p.textContent('#gear .zn'),'Z2');
  assert.deepEqual(errors,[]);
  console.log('Mixed BLE and ANT+ ride, button remap, pause/resume, Click shift and Arcade sprint passed');
 }finally{await b.close();}
