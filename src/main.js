@@ -27,7 +27,14 @@ import {clamp,lerp,sstep,angDiff,rng} from './util.js';
 const $=s=>document.querySelector(s),el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!==undefined)e.innerHTML=h;return e;};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let onStore=null,ridesCache=null;
-const store={get(k,d){try{return JSON.parse(localStorage.getItem(PREFIX+k))??d;}catch{return d;}},set(k,v){try{localStorage.setItem(PREFIX+k,JSON.stringify(v));if(k==='rides')ridesCache=null;onStore?.(k);}catch{}}};
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(PREFIX+k))??d;}catch{return d;}},set(k,v){try{localStorage.setItem(PREFIX+k,JSON.stringify(v));if(k==='rides')ridesCache=null;onStore?.(k);}catch{
+ if(!session&&!document.getElementById('save-error')){
+  const warning=el('div','gl','Browser storage failed. Changes may be lost. Free space before continuing.');
+  warning.id='save-error';warning.setAttribute('role','alert');
+  warning.style.cssText='position:fixed;top:0;left:0;right:0;z-index:9999;padding:12px;text-align:center';
+  document.body.append(warning);
+ }
+}}};
 moveKeys(localStorage,PREFIX);modernizeStore(localStorage,PREFIX); // a saved game from before a rename is brought up to date first
 const getRides=()=>ridesCache??(ridesCache=store.get('rides',[]));
 const QS={low:{full:4,far:620,near:80,grass:32,gstep:2,lod:.7,pr:1,sh:1024,post:false,bots:10,peds:16,cars:4},medium:{full:7,far:950,near:120,grass:48,gstep:1.7,lod:1,pr:1.5,sh:2048,post:true,bots:14,peds:34,cars:10},high:{full:15,far:1350,near:165,grass:62,gstep:1.45,lod:1.3,pr:2,sh:2048,post:true,bots:16,peds:48,cars:10}};

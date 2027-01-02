@@ -23,7 +23,10 @@ try {
   }
   const courier=dialog.locator('svg');
   assert.equal(await courier.evaluate(el=>getComputedStyle(el).animationDuration),'0.68s');
-  await p.waitForTimeout(750);
+  // Browser startup can stall the first animation frame on software rendering.
+  // Keep the duration assertion above and observe the actual finished state.
+  await p.waitForFunction(()=>document.querySelector('#credits svg')?.getAnimations()
+    .some(a=>a.animationName==='dispatch'&&a.playState==='finished'),null,{timeout:5000});
   assert.equal(await courier.evaluate(el=>getComputedStyle(el).opacity),'0');
   await p.keyboard.press('Escape');
   await dialog.waitFor({state:'detached'});

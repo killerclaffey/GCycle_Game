@@ -206,3 +206,19 @@ const ride=(d,name='Crit')=>({name,date:new Date(d).toISOString(),t:600,dist:500
 }
 
 console.log('save-persistence ok');
+
+// Preferences deserve a backup before the first bike purchase or ride.
+{
+ const prefs={hrM:210,music:0,fx:.15,real:false};
+ const ls=makeLS({settings:prefs}),idb=makeIDB(),storage=makeStorage();
+ const mirror=new SaveMirror({ls,idb,storage});
+ assert.equal(await mirror.mirror(),true);
+ ls.clear();
+ assert.equal(await mirror.mirror(),false);
+ assert.equal((await mirror.restoreIfEmpty(()=>false)).restored,false);
+ assert.equal((await mirror.restoreIfEmpty()).restored,true);
+ assert.deepEqual(collect(ls).data.settings,prefs);
+ const partial=makeLS({settings:{music:.25}});
+ const next=merge(collect(ls,new Date(0)),collect(partial,new Date(1)));
+ assert.deepEqual(next.data.settings,{...prefs,music:.25});
+}
