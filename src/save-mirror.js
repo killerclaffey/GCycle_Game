@@ -106,7 +106,7 @@ export class SaveMirror{
   let prev=null;
   if(typeof rawPrev==='string')try{prev=parse(rawPrev);}catch{}
   if(!explicit&&prev&&ahead(prev,cur,this.isDur))return false;
-  if(!explicit&&!hasProgress(cur)&&!prev)return false;
+  if(!explicit&&!hasProgress(cur)&&!cur.data.settings&&!cur.data.padmap)return false;
   const text=JSON.stringify(cur);
   if(rawPrev===text&&!explicit)return true;
   await this.kv('readwrite',s=>{
@@ -164,15 +164,16 @@ export class SaveMirror{
   // Only consult OPFS if IDB has a record or IDB is unavailable; prevents stale OPFS from interfering when IDB was intentionally wiped
   const hasIdb=await this.kv('readonly',s=>s.get(MIRROR_KEY));
   const backup=await this.readBest({includeOPFS:!!hasIdb||!this.idb});
-  if(!backup||!hasProgress(backup)||!ahead(backup,cur,this.isDur))return{status:'ok',backup:null};
   const empty=isStorageEmpty(this.ls)&&!this.ls.getItem(this.undoKey);
+  const preferences=empty&&(backup?.data.settings||backup?.data.padmap);
+  if(!preferences&&(!backup||!hasProgress(backup)||!ahead(backup,cur,this.isDur)))return{status:'ok',backup:null};
   return{status:empty?'empty':'partial',backup};
  }
 
  // Auto-restore ONLY when localStorage is completely empty and an IDB backup exists (safe for pre-boot recovery)
- async restoreIfEmpty(){
+ async restoreIfEmpty(ready=()=>true){
   const r=await this.checkRecovery();
-  if(r.status!=='empty'||!r.backup)return{restored:false,backup:r.backup,status:r.status};
+  if(r.status!=='empty'||!r.backup||!ready()||!isStorageEmpty(this.ls))return{restored:false,backup:r.backup,status:r.status};
   apply(this.ls,r.backup);
   return{restored:true,backup:r.backup,status:'restored'};
  }

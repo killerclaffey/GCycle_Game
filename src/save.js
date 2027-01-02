@@ -111,6 +111,9 @@ export const better=(a,b,dur)=>!b||(dur?a.w>b.w:a.t<b.t);
 // Nothing earned is lost: best PRs, best power, every ride, stamp and kit. Settings and Spare Change follow the newer save,
 // because spending can not be told apart from never having earned
 export function merge(a,b,isDur=()=>false){const [n,o]=a.at>=b.at?[a,b]:[b,a],N=n.data,O=o.data,d={...O,...N};
+ // A newer client can have only some preferences. Preserve older missing
+ // fields while letting deliberate changes (including false and zero) win.
+ if(N.settings&&O.settings)d.settings={...O.settings,...N.settings};
  for(const k of SETS)if(N[k]||O[k])d[k]=[...new Set([...(O[k]||[]),...(N[k]||[])])];
  if(N.purse&&O.purse){d.purse={...O.purse,...N.purse,xp:Math.max(N.purse.xp,O.purse.xp)};for(const k of['wheels','bikes','parts'])if(N.purse[k]||O.purse[k])d.purse[k]=[...new Set([...(O.purse[k]||[]),...(N.purse[k]||[])])];}
  if(N.prs&&O.prs){d.prs={...N.prs};for(const k in O.prs){const p=O.prs[k],q=d.prs[k];d.prs[k]=q?{...(better(p,q,isDur(k))?p:q),n:Math.max(p.n,q.n)}:p;}}
